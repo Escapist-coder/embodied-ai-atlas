@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>前置知识入口 — 具身智能图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="site-header is-scrolled">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-en">embodied atlas</span>
+        <span class="brand-zh">具身图谱</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="./index.html">总览</a>
+        <a href="./prerequisites.html" class="is-active">前置知识</a>
+        <a href="./roadmap.html">3D 演进路线</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./roadmap.html" class="btn btn-sm btn-primary">进入 3D 演进路线 →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage-main">
+    <section class="section section-paper">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>PRE / 前置知识与打卡接口（骨架预留）</span>
+            </div>
+            <h1 class="section-title">前置准备模块</h1>
+            <p class="section-desc">
+              按当前规划，这里先保留<strong>干净的模块槽位与本地打卡接口</strong>，具体学什么后续再填入 <code>js/roadmap-data.js</code> 的 <code>PREREQ_SLOTS</code>。
+            </p>
+          </div>
+
+          <div class="readiness-panel bracket-card">
+            <div class="readiness-top">
+              <span class="mono-label">CHECK-IN HOOK · 打卡接口</span>
+              <span class="readiness-pct" id="prereqPct">0%</span>
+            </div>
+            <div class="hairline-progress">
+              <div class="hairline-progress-fill" id="prereqProgressFill"></div>
+            </div>
+            <div class="readiness-foot">
+              <span id="prereqStatusText">已勾选 0 / 8 项占位</span>
+              <a href="./roadmap.html" class="text-link-btn">去走 3D 演进路 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="prereq-grid" id="prereqGrid"></div>
+
+        <div class="prereq-next-bar bracket-card">
+          <div>
+            <span class="mono-label">NEXT STEP</span>
+            <p>前置准备就绪后，直接进入第一视角 3D 演进道路（上方联动 2D 曲线分枝导航）。</p>
+          </div>
+          <div class="prereq-next-actions">
+            <a href="./index.html" class="btn btn-ghost">← 返回首页</a>
+            <a href="./roadmap.html" class="btn btn-primary">进入 3D 演进路线 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/prerequisites.js"></script>
+</body>
+</html>

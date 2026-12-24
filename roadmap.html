@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 演进路线 — 具身智能图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/roadmap.css" />
+</head>
+<body class="roadmap-body" data-theme="light">
+  <!-- Full-viewport 3D First-Person Road Canvas -->
+  <canvas id="roadCanvas" class="road-canvas" aria-label="第一视角 3D 具身演进道路"></canvas>
+
+  <!-- Top Pinned 2D Curved Branching Map HUD -->
+  <header class="map-hud" id="mapHud">
+    <div class="map-hud-left">
+      <a href="./index.html" class="hud-back-btn" title="返回首页">← 首页</a>
+      <div class="hud-branch-meta">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span class="hud-branch-label" id="hudBranchLabel">主干 · 共同起点</span>
+      </div>
+      <div class="hud-legend">
+        <span><i class="lg-dot lg-unvisited"></i>未经过</span>
+        <span><i class="lg-dot lg-visited"></i>已经过</span>
+        <span><i class="lg-dot lg-learned"></i>已学完</span>
+      </div>
+    </div>
+
+    <div class="map-hud-center">
+      <div class="map2d-wrap" id="map2dContainer"></div>
+    </div>
+
+    <div class="map-hud-right">
+      <button type="button" class="hud-btn" id="toggleMapExpandBtn" title="展开/收起 2D 地图">展开地图</button>
+      <button type="button" class="hud-btn" id="toggleThemeBtn" title="切换纸质白 / 暗室黑">暗室模式</button>
+      <div class="hud-menu-wrap">
+        <button type="button" class="hud-btn" id="menuBtn" aria-expanded="false">进度 ▾</button>
+        <div class="hud-popover" id="menuPopover" hidden>
+          <div class="popover-stat" id="popoverStat">已经过 1 / 18 · 已学 0</div>
+          <button type="button" class="popover-item" id="exportBtn">导出进度 JSON</button>
+          <label class="popover-item file-label">
+            导入进度 JSON
+            <input type="file" id="importInput" accept="application/json" hidden />
+          </label>
+          <button type="button" class="popover-item" id="resetPosBtn">回到起点 M1</button>
+          <button type="button" class="popover-item is-danger" id="resetAllBtn">清空全部记录</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottom-centered stacked HUD prompts (prevents overlap at any viewport size) -->
+  <div class="hud-prompt-stack">
+    <!-- Fork Junction Branch Selector (shows cleanly near fork node 05) -->
+    <div class="fork-overlay" id="forkOverlay" hidden>
+      <div class="fork-title">
+        <span class="sq-dot sq-dot-accent" aria-hidden="true"></span>
+        <span>前方到达双系统分叉口 M7 — 选择接下来要走进的专题路线</span>
+      </div>
+      <div class="fork-choices">
+        <button type="button" class="fork-btn is-selected" data-branch="branch-a">
+          <span class="fork-dir">←</span>
+          <span class="fork-name">VLA 进阶</span>
+          <span class="fork-sub">π0.5 · RTC · π*0.6 · FAR-1</span>
+        </button>
+        <button type="button" class="fork-btn" data-branch="branch-b">
+          <span class="fork-dir">↑</span>
+          <span class="fork-name">世界模型 / WAM</span>
+          <span class="fork-sub">Dreamer · JEPA · Cosmos</span>
+        </button>
+        <button type="button" class="fork-btn" data-branch="branch-c">
+          <span class="fork-dir">→</span>
+          <span class="fork-name">经验 / 新范式</span>
+          <span class="fork-sub">Natura-1 · CO01 · 预留</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Proximity Prompt when approaching a milestone -->
+    <div class="node-prompt" id="nodePrompt" hidden>
+      <div class="node-prompt-info">
+        <span class="node-prompt-code" id="promptCode">M1</span>
+        <div>
+          <strong id="promptTitle">语言破冰：SayCan &amp; PaLM-E</strong>
+          <span id="promptSubtitle">按 E 或点击右侧按钮展开讲解</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" id="promptOpenBtn">查看讲解</button>
+    </div>
+  </div>
+
+  <!-- Bottom Minimalist First-Person Walk Controls & Telemetry -->
+  <footer class="walk-hud">
+    <div class="walk-telemetry">
+      <span id="telemetryPos">POS 000m</span>
+      <span class="tel-sep">·</span>
+      <span id="telemetryProgress">已过 1/14</span>
+    </div>
+
+    <div class="walk-controls">
+      <button type="button" class="walk-btn" id="prevNodeBtn" title="上一节点">← 上一节点</button>
+      <button type="button" class="walk-btn" id="holdBackBtn" title="按住后退">↓ 后退</button>
+      <button type="button" class="walk-btn walk-btn-primary" id="autoWalkBtn" title="自动向前漫步">自动前进 ▸</button>
+      <button type="button" class="walk-btn" id="holdFwdBtn" title="按住前进">前进 ↑</button>
+      <button type="button" class="walk-btn" id="nextNodeBtn" title="下一节点">下一节点 →</button>
+    </div>
+
+    <div class="walk-tips">
+      <span>W/S 或滚轮行走</span>
+      <span class="tel-sep">·</span>
+      <span>拖拽环顾</span>
+      <span class="tel-sep">·</span>
+      <span>点 2D 节点瞬移</span>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Milestone Explanation & Draft Editor Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="milestone-drawer" id="milestoneDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-topbar">
+      <div class="drawer-nav-group">
+        <span class="drawer-index mono-label" id="drawerIndex">NODE 01</span>
+        <div class="drawer-arrows">
+          <button type="button" class="icon-btn" id="drawerPrevBtn" title="跳到上一节点" aria-label="跳到上一节点">←</button>
+          <button type="button" class="icon-btn" id="drawerNextBtn" title="跳到下一节点" aria-label="跳到下一节点">→</button>
+        </div>
+      </div>
+      <div class="drawer-top-actions">
+        <button type="button" class="btn btn-sm btn-ghost" id="drawerEditToggle">编辑讲解草稿</button>
+        <button type="button" class="icon-btn" id="drawerCloseBtn" title="关闭 (ESC)" aria-label="关闭抽屉">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <div class="drawer-meta">
+        <span class="drawer-year" id="drawerCode">01</span>
+        <span class="drawer-era" id="drawerBranch">主干 · 共同起点</span>
+      </div>
+      <h2 class="drawer-title" id="drawerTitle">起点节点 01</h2>
+      <p class="drawer-subtitle" id="drawerSubtitle"></p>
+
+      <div class="takeaway-box">
+        <span class="mono-label">节点定位（骨架占位）</span>
+        <p id="drawerSummary"></p>
+      </div>
+
+      <div id="drawerReadView">
+        <div class="author-note-head">
+          <div class="author-note-title-wrap">
+            <span class="mono-label">作者讲解 · MARKDOWN</span>
+            <span class="draft-badge" id="drawerDraftBadge" hidden>本地草稿</span>
+          </div>
+          <span class="author-note-tip">定稿后可复制到 js/roadmap-data.js</span>
+        </div>
+        <article class="markdown-body" id="drawerContent"></article>
+      </div>
+
+      <div id="drawerEditView" hidden>
+        <div class="editor-banner">
+          本地草稿会即时保存到浏览器。完成后点击「复制为 roadmap-data.js 片段」粘回代码仓库即可永久上线。
+        </div>
+        <div class="editor-toolbar">
+          <button type="button" class="btn btn-sm btn-primary" id="saveDraftBtn">保存草稿</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="copySnippetBtn">复制片段</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="restoreDefaultBtn">恢复占位模板</button>
+        </div>
+        <div class="editor-split">
+          <textarea id="draftTextarea" class="draft-textarea" rows="10"></textarea>
+          <div class="draft-preview-wrap">
+            <span class="mono-label">实时预览</span>
+            <div class="markdown-body draft-preview" id="draftPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-checkin-card">
+        <div class="drawer-checkin-row">
+          <div>
+            <span class="mono-label">学习打卡状态</span>
+            <p class="drawer-checkin-desc" id="drawerLearnedDesc">经过时自动标记「已经过」，点击按钮标记「已学完」。</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="drawerLearnedBtn">标记为已学完</button>
+        </div>
+        <div class="drawer-continue-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="drawerContinueWalkBtn">关闭并继续往前走 →</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast-notice" id="toastNotice" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/roadmap-page.js"></script>
+</body>
+</html>
