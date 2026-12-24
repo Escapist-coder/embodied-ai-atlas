@@ -8,27 +8,27 @@
   height: 100vh;
   overflow: hidden;
   user-select: none;
-  background: #f7f6f3;
-  color: #1e1f1f;
-  --hud-bg: rgba(252, 252, 252, 0.84);
-  --hud-border: rgba(36, 37, 37, 0.14);
-  --hud-ink: #1e1f1f;
-  --hud-muted: #727575;
-  --hud-btn-hover: rgba(36, 37, 37, 0.06);
-  --curve-base: rgba(36, 37, 37, 0.24);
-  --curve-active: #242525;
+  background: #e6e0d4;
+  color: #2c2824;
+  --hud-bg: rgba(250, 246, 238, 0.86);
+  --hud-border: rgba(116, 100, 82, 0.22);
+  --hud-ink: #2c2824;
+  --hud-muted: #766d62;
+  --hud-btn-hover: rgba(138, 109, 76, 0.09);
+  --curve-base: rgba(116, 100, 82, 0.28);
+  --curve-active: #3b342e;
 }
 
 .roadmap-body[data-theme="dark"] {
-  background: #121314;
-  color: #f2f2f0;
-  --hud-bg: rgba(18, 19, 20, 0.82);
-  --hud-border: rgba(242, 242, 240, 0.16);
-  --hud-ink: #f2f2f0;
-  --hud-muted: rgba(242, 242, 240, 0.58);
-  --hud-btn-hover: rgba(242, 242, 240, 0.1);
-  --curve-base: rgba(242, 242, 240, 0.26);
-  --curve-active: #f2f2f0;
+  background: #1b2024;
+  color: #f4efe6;
+  --hud-bg: rgba(22, 27, 34, 0.84);
+  --hud-border: rgba(244, 236, 222, 0.16);
+  --hud-ink: #f4efe6;
+  --hud-muted: rgba(244, 236, 222, 0.62);
+  --hud-btn-hover: rgba(244, 222, 188, 0.11);
+  --curve-base: rgba(244, 236, 222, 0.26);
+  --curve-active: #f4efe6;
 }
 
 .road-canvas {
@@ -605,10 +605,24 @@
   justify-content: flex-end;
 }
 
-/* Keep transient toasts clear of the bottom walk bar */
+/* Keep transient toasts clear of the bottom walk bar & harmonized with theme */
 .roadmap-body .toast-notice {
   bottom: auto;
   top: 134px;
+  background: var(--hud-bg);
+  color: var(--hud-ink);
+  border-color: var(--hud-border);
+}
+
+.roadmap-body[data-theme="dark"] .node-prompt .btn-primary {
+  background: var(--hud-ink);
+  border-color: var(--hud-ink);
+  color: #161a1e;
+}
+
+.roadmap-body[data-theme="dark"] .node-prompt .btn-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 @media (max-width: 1024px) {

@@ -95,7 +95,7 @@ function showToast(msg) {
 // Apply saved theme
 function applyTheme(theme) {
   document.body.dataset.theme = theme;
-  el.toggleThemeBtn.textContent = theme === "dark" ? "纸质白" : "暗室模式";
+  el.toggleThemeBtn.textContent = theme === "dark" ? "北欧晨光" : "暮色模式";
 }
 applyTheme(state.theme || "light");
 
