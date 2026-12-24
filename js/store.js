@@ -13,7 +13,7 @@
  * - checkinDays / activityLog: 打卡日历基础数据
  */
 
-const STORAGE_KEY = "embodied_atlas_v3_state";
+const STORAGE_KEY = "embodied_atlas_v4_state";
 
 export function getTodayKey() {
   const d = new Date();
@@ -37,7 +37,7 @@ export function createEmptyState() {
     prereqChecked: {},
     checkinDays: {},
     activityLog: {},
-    theme: "light", // "light" (纸质实验室) | "dark" (暗室展厅)
+    theme: "dark", // "dark" (深空星轨，默认) | "light" (星昼银白)
   };
 }
 

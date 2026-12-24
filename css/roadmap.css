@@ -8,27 +8,45 @@
   height: 100vh;
   overflow: hidden;
   user-select: none;
-  background: #e6e0d4;
-  color: #2c2824;
-  --hud-bg: rgba(250, 246, 238, 0.86);
-  --hud-border: rgba(116, 100, 82, 0.22);
-  --hud-ink: #2c2824;
-  --hud-muted: #766d62;
-  --hud-btn-hover: rgba(138, 109, 76, 0.09);
-  --curve-base: rgba(116, 100, 82, 0.28);
-  --curve-active: #3b342e;
+  background: #f0f2f5;
+  color: #1e242e;
+  --hud-bg: rgba(248, 250, 252, 0.84);
+  --hud-border: rgba(42, 52, 66, 0.16);
+  --hud-ink: #1e242e;
+  --hud-muted: #606a78;
+  --hud-btn-hover: rgba(42, 52, 66, 0.08);
+  --curve-base: rgba(42, 52, 66, 0.25);
+  --curve-active: #2c3542;
 }
 
 .roadmap-body[data-theme="dark"] {
-  background: #1b2024;
-  color: #f4efe6;
-  --hud-bg: rgba(22, 27, 34, 0.84);
-  --hud-border: rgba(244, 236, 222, 0.16);
-  --hud-ink: #f4efe6;
-  --hud-muted: rgba(244, 236, 222, 0.62);
-  --hud-btn-hover: rgba(244, 222, 188, 0.11);
-  --curve-base: rgba(244, 236, 222, 0.26);
-  --curve-active: #f4efe6;
+  background: #040812;
+  color: #eef5ff;
+  --hud-bg: rgba(6, 12, 24, 0.72);
+  --hud-border: rgba(162, 202, 255, 0.18);
+  --hud-ink: #eef5ff;
+  --hud-muted: rgba(188, 210, 240, 0.64);
+  --hud-btn-hover: rgba(140, 192, 255, 0.12);
+  --curve-base: rgba(154, 196, 255, 0.26);
+  --curve-active: #a8ceff;
+}
+
+/* Color-harmonized 2D curved branching paths matching the 3D luminous orbital rails */
+.roadmap-body[data-theme="dark"] .map2d-branch-label {
+  fill: rgba(212, 228, 250, 0.78);
+}
+
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-a.is-active,
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-a.is-next {
+  stroke: rgba(238, 118, 72, 0.68);
+}
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-b.is-active,
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-b.is-next {
+  stroke: rgba(94, 212, 224, 0.68);
+}
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-c.is-active,
+.roadmap-body[data-theme="dark"] .map2d-curve-branch-c.is-next {
+  stroke: rgba(136, 158, 245, 0.68);
 }
 
 .road-canvas {
@@ -591,7 +609,9 @@
 }
 
 .roadmap-body[data-theme="dark"] .walk-btn-primary {
-  color: #141515;
+  background: #eef5ff;
+  border-color: #eef5ff;
+  color: #07101e;
 }
 
 .walk-btn-primary.is-active {

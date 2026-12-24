@@ -1,12 +1,11 @@
 /**
  * =========================================================================
- * 第一视角 3D 北欧建筑感演进长路引擎（纯 Canvas 2D 透视投影，零外部依赖）
+ * 第一视角 3D 深空粒子与光影长路引擎（纯 Canvas 2D + 叠加发光，零外部依赖）
  * =========================================================================
- * 视觉美学：北欧晨光 / 宜家家居式的温暖简约自然主义
- * - 晨光白昼（light）：浅亚麻暖灰天空 + 低斜晨曦光晕 + 浅石板/橡木步道 +
- *   白桦/松杉庭院树 + 远景斜顶白墙木构小屋 + 原木边框展示碑与廊架 + 柔和投射阴影
- * - 北欧暮色（dark）：静谧深石板蓝夜空 + 暖琥珀步道灯柱 + 亮灯木屋窗口 +
- *   柔和暖光展示碑，呈现 Fika 庭院氛围
+ * 视觉美学：
+ * - 深空星轨（dark，默认）：深邃午夜星云 + 大气散射星环巨星 + 悬浮发光能量轨道 +
+ *   流光粒子与星尘穿梭 + 玻璃光棱里程碑门架 + 地面倒影光斑 + 三色分枝星轨
+ * - 星昼银白（light）：博物馆级银白极简宇宙 + 细点阵星环 + 铂灰与陶土/松青光轨
  */
 
 import {
@@ -20,117 +19,79 @@ import {
 } from "./roadmap-data.js";
 
 const ROAD_HALF_WIDTH = 3.25;
-const CAMERA_HEIGHT = 2.55;
+const CAMERA_HEIGHT = 2.65;
 const NEAR_CLIP = 1.0;
-const FAR_CLIP = 250;
+const FAR_CLIP = 260;
+
+const BRANCH_COLORS = {
+  dark: {
+    main: { rgb: "168, 206, 255", hex: "#A8CEFF" },
+    "branch-a": { rgb: "238, 118, 72", hex: "#EE7648" }, // Solar terracotta amber
+    "branch-b": { rgb: "94, 212, 224", hex: "#5ED4E0" }, // Aurora glacier cyan
+    "branch-c": { rgb: "136, 158, 245", hex: "#889EF5" }, // Astral periwinkle
+  },
+  light: {
+    main: { rgb: "52, 60, 72", hex: "#343C48" },
+    "branch-a": { rgb: "200, 82, 42", hex: "#C8522A" },
+    "branch-b": { rgb: "44, 128, 124", hex: "#2C807C" },
+    "branch-c": { rgb: "76, 98, 168", hex: "#4C62A8" },
+  },
+};
 
 const PALETTES = {
-  light: {
-    // Warm Scandinavian morning sky
-    skyTop: "#DCE5E8",
-    skyMid: "#EDF0EC",
-    skyHorizon: "#F5F0E6",
-    sunGlow: "rgba(255, 241, 212, 0.72)",
-    sunCore: "rgba(255, 250, 236, 0.92)",
-    // Layered misty Nordic hills
-    hillFar: "#D5DDD6",
-    hillMid: "#C3CEC5",
-    hillNear: "#DCE0D4",
-    // Warm limestone / Nordic lawn ground
-    groundHorizon: "#ECE7DC",
-    groundMid: "#E6E0D4",
-    groundNear: "#DFD8CA",
-    groundSeam: "rgba(116, 104, 88, 0.11)",
-    groundGrain: "rgba(104, 92, 76, 0.12)",
-    // Stone & honey-oak walkway
-    roadStone: "#F3EEE4",
-    roadStoneOther: "#EAE4D8",
-    roadJoint: "rgba(128, 114, 96, 0.19)",
-    roadPlank: "#E8D5B9",
-    roadPlankEdge: "rgba(140, 108, 72, 0.24)",
-    curbTop: "#C7A47D",
-    curbSide: "#9E7C58",
-    centerGuide: "rgba(164, 134, 98, 0.36)",
-    // Timber & plaster architecture
-    oakLight: "#CAA67E",
-    oakMid: "#B58F67",
-    oakDark: "#876746",
-    birchBark: "#EFEAE0",
-    birchMark: "#8C8478",
-    foliageFar: "#8DA18F",
-    foliageMid: "#7A917E",
-    foliageLight: "#A4B6A1",
-    pineDark: "#5E7565",
-    pineMid: "#738B78",
-    houseWall: "#F6F2EA",
-    houseSide: "#E5DDD0",
-    houseRoof: "#64605B",
-    houseWindow: "#B8C7CE",
-    houseWindowLit: "rgba(244, 214, 160, 0.4)",
-    // Milestone museum kiosk
-    signFace: "#FCF9F3",
-    signFrame: "#C5A077",
-    signFrameDark: "#8B6946",
-    signInk: "#2C2824",
-    signMuted: "#7E7469",
-    postMetal: "#3C3732",
-    bollardGlow: "#FAF4E6",
-    shadow: "rgba(82, 72, 58, 0.13)",
-    shadowSoft: "rgba(82, 72, 58, 0.08)",
-    accent: "#C8552E",
-    fogHex: "#F0EBE0",
-    fogRgb: "240, 235, 224",
-  },
   dark: {
-    // Cozy Scandinavian twilight sky
-    skyTop: "#131922",
-    skyMid: "#1F2935",
-    skyHorizon: "#313740",
-    sunGlow: "rgba(244, 184, 118, 0.22)",
-    sunCore: "rgba(255, 220, 170, 0.38)",
-    hillFar: "#1D242E",
-    hillMid: "#192028",
-    hillNear: "#171D23",
-    groundHorizon: "#23282D",
-    groundMid: "#1B2024",
-    groundNear: "#161A1E",
-    groundSeam: "rgba(232, 220, 200, 0.06)",
-    groundGrain: "rgba(232, 220, 200, 0.07)",
-    roadStone: "#2B2D2F",
-    roadStoneOther: "#232527",
-    roadJoint: "rgba(245, 230, 205, 0.09)",
-    roadPlank: "#3A3229",
-    roadPlankEdge: "rgba(245, 200, 138, 0.14)",
-    curbTop: "#7B6147",
-    curbSide: "#4B3B2B",
-    centerGuide: "rgba(242, 186, 118, 0.28)",
-    oakLight: "#8B6C4E",
-    oakMid: "#6D543C",
-    oakDark: "#4B3929",
-    birchBark: "#99938B",
-    birchMark: "#4C4844",
-    foliageFar: "#2B3A35",
-    foliageMid: "#34463E",
-    foliageLight: "#43594E",
-    pineDark: "#21302B",
-    pineMid: "#2B3D36",
-    houseWall: "#2C3036",
-    houseSide: "#202429",
-    houseRoof: "#16191D",
-    houseWindow: "#F2C07A",
-    houseWindowLit: "rgba(245, 194, 122, 0.78)",
-    signFace: "#22252A",
-    signFrame: "#9B7B58",
-    signFrameDark: "#5A4530",
-    signInk: "#F4EFE6",
-    signMuted: "#A89F92",
-    postMetal: "#141618",
-    bollardGlow: "#F6C27D",
-    shadow: "rgba(5, 8, 12, 0.36)",
-    shadowSoft: "rgba(5, 8, 12, 0.22)",
-    accent: "#E06A3E",
-    fogHex: "#242A32",
-    fogRgb: "36, 42, 50",
+    isDark: true,
+    skyTop: "#02040A",
+    skyMid: "#060D1B",
+    skyHorizon: "#0D1A2E",
+    abyssMid: "#070E1A",
+    abyssNear: "#03060C",
+    horizonGlow: "rgba(92, 148, 224, 0.24)",
+    nebula1: "rgba(58, 116, 198, 0.22)",
+    nebula2: "rgba(96, 72, 168, 0.16)",
+    nebula3: "rgba(222, 108, 64, 0.14)",
+    gridLine: "rgba(136, 182, 244, 0.085)",
+    roadSurface: "rgba(18, 30, 52, 0.56)",
+    roadSurfaceOther: "rgba(12, 20, 36, 0.36)",
+    roadInnerGrid: "rgba(168, 206, 255, 0.14)",
+    planetBody: "#050912",
+    planetRim: "rgba(128, 194, 255, 0.72)",
+    planetGlow: "rgba(72, 142, 232, 0.26)",
+    ringColor: "rgba(162, 204, 255, 0.24)",
+    starColor: "#E8F2FF",
+    glassFill: "rgba(8, 15, 28, 0.90)",
+    glassInnerTop: "rgba(180, 218, 255, 0.14)",
+    ink: "#F2F7FF",
+    muted: "rgba(196, 214, 238, 0.64)",
+    accent: "#EE7648",
+    accentRgb: "238, 118, 72",
+  },
+  light: {
+    isDark: false,
+    skyTop: "#F6F7F9",
+    skyMid: "#EDF0F4",
+    skyHorizon: "#E4E8EE",
+    abyssMid: "#ECEFF3",
+    abyssNear: "#F5F6F8",
+    horizonGlow: "rgba(200, 120, 82, 0.08)",
+    nebula1: "rgba(120, 148, 188, 0.10)",
+    nebula2: "rgba(148, 134, 178, 0.08)",
+    nebula3: "rgba(214, 122, 78, 0.09)",
+    gridLine: "rgba(42, 52, 66, 0.065)",
+    roadSurface: "rgba(255, 255, 255, 0.86)",
+    roadSurfaceOther: "rgba(242, 245, 248, 0.65)",
+    roadInnerGrid: "rgba(42, 52, 66, 0.11)",
+    planetBody: "#E7EBF0",
+    planetRim: "rgba(52, 66, 86, 0.34)",
+    planetGlow: "rgba(116, 138, 172, 0.14)",
+    ringColor: "rgba(52, 66, 86, 0.16)",
+    starColor: "#2C3542",
+    glassFill: "rgba(255, 255, 255, 0.86)",
+    glassInnerTop: "rgba(255, 255, 255, 0.6)",
+    ink: "#1E242E",
+    muted: "rgba(66, 76, 92, 0.62)",
+    accent: "#C8522A",
+    accentRgb: "200, 82, 42",
   },
 };
 
@@ -149,15 +110,33 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
-function seededRand(seed) {
+function seeded(seed) {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
   return x - Math.floor(x);
+}
+
+/**
+ * 预生成高质量软光斑贴图，用于零开销叠加泛光（60fps 秘诀）
+ */
+function makeGlowSprite(size, innerHex, outerRgba) {
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d");
+  const r = size * 0.5;
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  grad.addColorStop(0, innerHex);
+  grad.addColorStop(0.22, outerRgba);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
 }
 
 export function createRoad3D({
   canvas,
   initialPos,
-  initialTheme = "light",
+  initialTheme = "dark",
   getProgress,
   onPoseChange,
   onNodePass,
@@ -168,20 +147,27 @@ export function createRoad3D({
   const splines = buildBranchSplines();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Offscreen additive glow sprites
+  const glowBlue = makeGlowSprite(128, "rgba(220,240,255,0.95)", "rgba(94,164,255,0.34)");
+  const glowCyan = makeGlowSprite(128, "rgba(215,252,255,0.95)", "rgba(94,212,224,0.35)");
+  const glowAmber = makeGlowSprite(128, "rgba(255,236,214,0.95)", "rgba(238,118,72,0.38)");
+  const glowIndigo = makeGlowSprite(128, "rgba(228,234,255,0.95)", "rgba(136,158,245,0.34)");
+
+  const getGlowSprite = (bId) =>
+    bId === "branch-a" ? glowAmber : bId === "branch-b" ? glowCyan : bId === "branch-c" ? glowIndigo : glowBlue;
+
   let width = 1280;
   let height = 720;
-  let theme = initialTheme;
+  let theme = initialTheme === "light" ? "light" : "dark";
   let rafId = null;
   let lastTime = performance.now();
 
-  // Player state along active curve
   let branchId = splines[initialPos?.branchId] ? initialPos.branchId : "main";
   let s = clamp(initialPos?.s ?? 0, 0, splines[branchId].length);
   let nextBranchId = "branch-a";
   let velocity = 0;
   let bobPhase = 0;
 
-  // Input state
   const keys = { forward: false, backward: false };
   let autoWalk = false;
   let holdMove = 0;
@@ -204,22 +190,6 @@ export function createRoad3D({
   let lastNotifyTime = 0;
   let lastPassedId = null;
 
-  // Precompute distance helper against ALL road splines (keeps trees/houses off walkways)
-  function minDistToAnyRoad(wx, wz) {
-    let minD = Infinity;
-    for (const br of BRANCHES) {
-      const arr = splines[br.id].samples;
-      for (let i = 0; i < arr.length; i += 4) {
-        const dx = wx - arr[i].x;
-        const dz = wz - arr[i].z;
-        const d = Math.hypot(dx, dz);
-        if (d < minD) minD = d;
-      }
-    }
-    return minD;
-  }
-
-  // Precompute milestone placements
   const nodePlacements = NODES.map((node) => {
     const spline = splines[node.branchId];
     const targetS = node.t * spline.length;
@@ -227,93 +197,54 @@ export function createRoad3D({
     return { node, s: targetS, sp };
   });
 
-  // 1. Precompute low warm oak lamp bollards evenly along each road
-  const bollards = [];
-  for (const br of BRANCHES) {
-    const spline = splines[br.id];
-    const step = br.id === "main" ? 26 : 30;
-    const startOffset = br.id === "main" ? 14 : 20;
-    for (let bs = startOffset; bs < spline.length - 12; bs += step) {
-      const sp = sampleSplineByS(spline, bs);
-      for (const side of [-1, 1]) {
-        const bx = sp.x + sp.rx * (ROAD_HALF_WIDTH + 0.92) * side;
-        const bz = sp.z + sp.rz * (ROAD_HALF_WIDTH + 0.92) * side;
-        // Skip bollards right next to milestone kiosks or inside fork overlap
-        if (minDistToAnyRoad(bx, bz) < ROAD_HALF_WIDTH + 0.65) continue;
-        const nearNode = nodePlacements.some(
-          (np) => Math.hypot(bx - np.sp.x, bz - np.sp.z) < 7.5
-        );
-        if (nearNode) continue;
-        bollards.push({ x: bx, z: bz, branchId: br.id });
-      }
-    }
-  }
-
-  // 2. Precompute serene Nordic birch & pine trees framing the campus
-  const trees = [];
-  for (let i = 0; i < 190; i++) {
-    const r1 = seededRand(i * 3.1 + 1);
-    const r2 = seededRand(i * 7.3 + 2);
-    const r3 = seededRand(i * 11.7 + 3);
-    const z = -20 + r1 * 640;
-    const x = -118 + r2 * 236;
-    const dRoad = minDistToAnyRoad(x, z);
-    if (dRoad < 9.5) continue;
-    // Keep foreground start sightline open
-    if (z < 20 && Math.abs(x) < 16) continue;
-    // Keep fork plaza airy
-    if (Math.abs(z - FORK_Z) < 22 && Math.abs(x) < 22) continue;
-
-    // Cluster trees slightly more naturally closer to midground
-    const nearKiosk = nodePlacements.some(
-      (np) => Math.hypot(x - np.sp.x, z - np.sp.z) < 10.5
-    );
-    if (nearKiosk) continue;
-
-    trees.push({
-      x,
-      z,
-      kind: r3 > 0.44 ? "birch" : "pine",
-      height: r3 > 0.44 ? 6.2 + (i % 5) * 0.9 : 7.5 + (i % 4) * 1.4,
-      crownW: r3 > 0.44 ? 2.5 + (i % 3) * 0.55 : 2.3 + (i % 3) * 0.45,
-      shade: i % 3,
-      swaySeed: r1 * Math.PI * 2,
+  // 1. Deep panoramic starfield (360° angular coordinates so stars rotate smoothly with yaw!)
+  const stars = [];
+  const starHues = ["#FFFFFF", "#CFE4FF", "#FFE5CA", "#C9F3FF", "#DCD9FF"];
+  for (let i = 0; i < 340; i++) {
+    stars.push({
+      angle: seeded(i * 3.7 + 1) * Math.PI * 2,
+      elev: 0.01 + Math.pow(seeded(i * 7.1 + 2), 1.35) * 0.72,
+      size: 0.8 + Math.pow(seeded(i * 11.3 + 3), 2.6) * 2.4,
+      twinkleSpeed: 0.8 + seeded(i * 5.9 + 4) * 2.2,
+      phase: seeded(i * 13.7 + 5) * Math.PI * 2,
+      color: starHues[i % starHues.length],
+      flare: i % 26 === 0,
     });
   }
 
-  // 3. Precompute minimalist Scandinavian gable cabins / pavilions in the midground
-  const houses = [];
-  const houseCandidates = [
-    { x: -34, z: 38, w: 12, d: 8.5, h: 4.8, roofH: 3.1, rot: 0.25 },
-    { x: 38, z: 74, w: 14, d: 9.0, h: 5.2, roofH: 3.2, rot: -0.22 },
-    { x: -38, z: 142, w: 15, d: 10.0, h: 5.6, roofH: 3.5, rot: 0.14 },
-    { x: 42, z: 196, w: 13, d: 8.5, h: 4.9, roofH: 3.0, rot: -0.32 },
-    { x: -40, z: 274, w: 15, d: 9.5, h: 5.4, roofH: 3.3, rot: 0.18 },
-    { x: 42, z: 294, w: 13, d: 8.5, h: 5.0, roofH: 3.2, rot: -0.18 },
-    { x: -86, z: 404, w: 16, d: 10.0, h: 5.8, roofH: 3.6, rot: 0.2 },
-    { x: 88, z: 432, w: 16, d: 10.0, h: 5.6, roofH: 3.5, rot: -0.24 },
-    { x: -84, z: 520, w: 14, d: 9.0, h: 5.2, roofH: 3.2, rot: 0.1 },
-    { x: 86, z: 534, w: 14, d: 9.0, h: 5.2, roofH: 3.2, rot: -0.12 },
-  ];
-  for (const hc of houseCandidates) {
-    if (minDistToAnyRoad(hc.x, hc.z) >= 20) {
-      houses.push(hc);
+  // 2. 3D floating stardust particles orbiting along the entire road network
+  const dust = [];
+  for (let i = 0; i < 240; i++) {
+    const br = BRANCHES[i % BRANCHES.length];
+    const sp = sampleSplineByS(splines[br.id], seeded(i * 2.9 + 11) * splines[br.id].length);
+    const lat = (seeded(i * 6.3 + 17) - 0.5) * 44;
+    const y = 0.6 + seeded(i * 9.7 + 23) * 14;
+    dust.push({
+      x: sp.x + sp.rx * lat,
+      y,
+      z: sp.z + sp.rz * lat,
+      baseY: y,
+      branchId: br.id,
+      size: 1.2 + seeded(i * 4.1 + 31) * 2.2,
+      phase: seeded(i * 8.3 + 37) * Math.PI * 2,
+      speed: 0.4 + seeded(i * 12.1 + 41) * 0.8,
+    });
+  }
+
+  // 3. Delicate orbital stream dots racing along each branch curb toward future nodes
+  const streamParticles = [];
+  for (const br of BRANCHES) {
+    const count = br.id === "main" ? 26 : 20;
+    for (let i = 0; i < count; i++) {
+      streamParticles.push({
+        branchId: br.id,
+        offset: i / count,
+        side: i % 2 === 0 ? -1 : 1,
+        speed: br.id === "main" ? 0.055 : 0.068,
+        lift: 0.25 + (i % 3) * 0.2,
+      });
     }
   }
-
-  // 4. Subtle organic pebbles / linen lawn grain dots
-  const pebbles = [];
-  for (let i = 0; i < 160; i++) {
-    const z = -10 + seededRand(i * 5.7) * 610;
-    const x = -68 + seededRand(i * 9.1) * 136;
-    if (minDistToAnyRoad(x, z) < ROAD_HALF_WIDTH + 1.1) continue;
-    pebbles.push({ x, z, r: 0.14 + (i % 3) * 0.08 });
-  }
-
-  // 5. Layered Nordic horizon hills
-  const hillProfile = (angle, freq, amp, phase) =>
-    (Math.sin(angle * freq + phase) * 0.5 + 0.5) * amp +
-    (Math.cos(angle * (freq * 2.1) - phase) * 0.5 + 0.5) * (amp * 0.35);
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -340,101 +271,200 @@ export function createRoad3D({
     };
   }
 
-  function drawSkyHillsGround(pal, horizonY, yaw, focal) {
-    // Sky gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-    sky.addColorStop(0, pal.skyTop);
-    sky.addColorStop(0.58, pal.skyMid);
-    sky.addColorStop(1, pal.skyHorizon);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, width, horizonY + 2);
-
-    // Warm low Nordic sun glow off to the upper-left/right horizon
-    const sunWorldAngle = -0.36;
-    let relSun = sunWorldAngle - yaw;
-    while (relSun > Math.PI) relSun -= Math.PI * 2;
-    while (relSun < -Math.PI) relSun += Math.PI * 2;
-    if (Math.abs(relSun) < 1.3) {
-      const sunX = width * 0.5 + Math.tan(relSun) * focal;
-      const sunY = horizonY - height * 0.14;
-      const rOuter = Math.max(width, height) * 0.32;
-      const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, rOuter);
-      sg.addColorStop(0, pal.sunCore);
-      sg.addColorStop(0.22, pal.sunGlow);
-      sg.addColorStop(1, "rgba(255, 245, 224, 0)");
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, 0, width, horizonY + 60);
-    }
-
-    // Two gentle misty Nordic hill bands
-    const drawHillLayer = (color, freq, amp, phase, baseLift) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY + 4);
-      const steps = 64;
-      for (let i = 0; i <= steps; i++) {
-        const sx = (i / steps) * width;
-        const ang = yaw + Math.atan((sx - width * 0.5) / focal);
-        const h = (baseLift + hillProfile(ang, freq, amp, phase)) * height;
-        ctx.lineTo(sx, horizonY - h);
-      }
-      ctx.lineTo(width, horizonY + 4);
-      ctx.closePath();
-      ctx.fill();
-    };
-    drawHillLayer(pal.hillFar, 2.2, 0.095, 0.4, 0.015);
-    drawHillLayer(pal.hillMid, 3.6, 0.055, 2.1, 0.005);
-
-    // Warm tactile limestone/meadow ground plane
-    const ground = ctx.createLinearGradient(0, horizonY, 0, height);
-    ground.addColorStop(0, pal.groundHorizon);
-    ground.addColorStop(0.32, pal.groundMid);
-    ground.addColorStop(1, pal.groundNear);
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, horizonY, width, height - horizonY);
-
-    // Very soft distant meadow strip at horizon for natural depth separation
-    const hBand = ctx.createLinearGradient(0, horizonY - 2, 0, horizonY + 40);
-    hBand.addColorStop(0, pal.hillNear);
-    hBand.addColorStop(1, "rgba(236, 231, 220, 0)");
-    ctx.fillStyle = hBand;
-    ctx.fillRect(0, horizonY, width, 42);
+  function angleToScreenX(worldAngle, yaw, focal) {
+    let rel = worldAngle - yaw;
+    while (rel > Math.PI) rel -= Math.PI * 2;
+    while (rel < -Math.PI) rel += Math.PI * 2;
+    if (Math.abs(rel) > 1.25) return null;
+    return width * 0.5 + Math.tan(rel) * focal;
   }
 
-  function drawGroundSeamsAndPebbles(pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    // Wide architectural stone lawn seams (subtle, organic, NOT dense digital grid!)
-    const step = 20;
-    const minX = Math.floor((eyeX - 140) / step) * step;
-    const maxX = Math.ceil((eyeX + 140) / step) * step;
-    const minZ = Math.floor((eyeZ - 40) / step) * step;
-    const maxZ = Math.ceil((eyeZ + 210) / step) * step;
+  function drawCosmosBackdrop(pal, horizonY, yaw, focal, nowSec) {
+    // Deep cosmic gradient sky
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
+    sky.addColorStop(0, pal.skyTop);
+    sky.addColorStop(0.6, pal.skyMid);
+    sky.addColorStop(1, pal.skyHorizon);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, horizonY + 12);
 
-    ctx.strokeStyle = pal.groundSeam;
+    // Abyss reflective floor
+    const abyss = ctx.createLinearGradient(0, horizonY, 0, height);
+    abyss.addColorStop(0, pal.skyHorizon);
+    abyss.addColorStop(0.28, pal.abyssMid);
+    abyss.addColorStop(1, pal.abyssNear);
+    ctx.fillStyle = abyss;
+    ctx.fillRect(0, horizonY, width, height - horizonY);
+
+    // Volumetric parallax nebula clouds
+    const drawNebula = (angle, yFrac, rx, ry, color) => {
+      const sx = angleToScreenX(angle, yaw, focal);
+      if (sx === null) return;
+      const sy = horizonY * yFrac;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, rx);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drift = reducedMotion ? 0 : Math.sin(nowSec * 0.08) * 0.04;
+    if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+    drawNebula(-0.42 + drift, 0.56, width * 0.42, height * 0.24, pal.nebula1);
+    drawNebula(0.36 - drift, 0.44, width * 0.36, height * 0.22, pal.nebula2);
+    drawNebula(0.05 + drift * 0.5, 0.96, width * 0.46, height * 0.16, pal.nebula3);
+    ctx.globalCompositeOperation = "source-over";
+
+    // Twinkling starfield
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      const sx = angleToScreenX(st.angle, yaw, focal);
+      if (sx === null) continue;
+      const sy = horizonY - st.elev * focal * 0.92;
+      if (sy < -10 || sy > horizonY + 2) continue;
+
+      const twinkle = reducedMotion ? 0.78 : 0.45 + 0.55 * (Math.sin(nowSec * st.twinkleSpeed + st.phase) * 0.5 + 0.5);
+      ctx.globalAlpha = pal.isDark ? twinkle * 0.92 : twinkle * 0.22;
+      ctx.fillStyle = pal.isDark ? st.color : pal.starColor;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.size * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny cross flare on brightest hero stars in dark space
+      if (st.flare && pal.isDark) {
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = 0.7;
+        const fl = st.size * 3.8 * twinkle;
+        ctx.globalAlpha = twinkle * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(sx - fl, sy); ctx.lineTo(sx + fl, sy);
+        ctx.moveTo(sx, sy - fl); ctx.lineTo(sx, sy + fl);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Monumental ringed horizon planet with atmospheric Fresnel scatter rim
+    const pAngle = 0.34;
+    const pScreenX = angleToScreenX(pAngle, yaw, focal);
+    if (pScreenX !== null) {
+      const pR = Math.min(width, height) * 0.21;
+      const pY = horizonY - pR * 0.36;
+
+      // Outer atmospheric halo
+      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+      const halo = ctx.createRadialGradient(pScreenX, pY, pR * 0.86, pScreenX, pY, pR * 1.65);
+      halo.addColorStop(0, pal.planetGlow);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(pScreenX, pY, pR * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+
+      // Back half of tilted orbital rings
+      ctx.save();
+      ctx.translate(pScreenX, pY);
+      ctx.rotate(-0.22);
+      for (const rm of [1.48, 1.72, 1.98]) {
+        ctx.strokeStyle = pal.ringColor;
+        ctx.lineWidth = rm === 1.72 ? 2.2 : 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pR * rm, pR * rm * 0.19, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Planet silhouette clipped above horizon mist
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pScreenX, pY, pR, 0, Math.PI * 2);
+      ctx.clip();
+      const bodyGrad = ctx.createRadialGradient(
+        pScreenX - pR * 0.45, pY - pR * 0.42, pR * 0.1,
+        pScreenX, pY, pR * 1.15
+      );
+      bodyGrad.addColorStop(0, pal.isDark ? "#13243E" : "#F3F5F8");
+      bodyGrad.addColorStop(0.65, pal.planetBody);
+      bodyGrad.addColorStop(1, pal.isDark ? "#020408" : "#D6DCE6");
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(pScreenX - pR, pY - pR, pR * 2, pR * 2);
+      ctx.restore();
+
+      // Razor-thin crescent atmospheric rim
+      ctx.save();
+      ctx.strokeStyle = pal.planetRim;
+      ctx.lineWidth = pal.isDark ? 2.2 : 1.2;
+      ctx.shadowBlur = pal.isDark ? 16 : 0;
+      ctx.shadowColor = pal.planetRim;
+      ctx.beginPath();
+      ctx.arc(pScreenX, pY, pR, Math.PI * 0.98, Math.PI * 1.78);
+      ctx.stroke();
+      ctx.restore();
+
+      // Front half of tilted orbital rings
+      ctx.save();
+      ctx.translate(pScreenX, pY);
+      ctx.rotate(-0.22);
+      for (const rm of [1.48, 1.72, 1.98]) {
+        ctx.strokeStyle = pal.ringColor;
+        ctx.lineWidth = rm === 1.72 ? 2.2 : 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pR * rm, pR * rm * 0.19, 0, 0, Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Horizon atmospheric bloom line
+    const hGlow = ctx.createLinearGradient(0, horizonY - 32, 0, horizonY + 46);
+    hGlow.addColorStop(0, "rgba(0,0,0,0)");
+    hGlow.addColorStop(0.45, pal.horizonGlow);
+    hGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hGlow;
+    ctx.fillRect(0, horizonY - 32, width, 78);
+  }
+
+  function drawAbyssGrid(pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
+    // Faint orbital coordinate deck suspended below the road (at y = -2.0m for depth floating feel!)
+    const deckY = -1.6;
+    const step = 16;
+    const minX = Math.floor((eyeX - 150) / step) * step;
+    const maxX = Math.ceil((eyeX + 150) / step) * step;
+    const minZ = Math.floor((eyeZ - 40) / step) * step;
+    const maxZ = Math.ceil((eyeZ + 220) / step) * step;
+
+    ctx.strokeStyle = pal.gridLine;
     ctx.lineWidth = 1;
 
-    for (let gz = minZ; gz <= maxZ; gz += step) {
+    for (let gx = minX; gx <= maxX; gx += step) {
       let started = false;
       ctx.beginPath();
-      for (let gx = minX; gx <= maxX; gx += 18) {
-        const p = project(gx, 0, gz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+      for (let gz = minZ; gz <= maxZ; gz += 16) {
+        const p = project(gx, deckY, gz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
         if (!p) { started = false; continue; }
         if (!started) { ctx.moveTo(p.x, p.y); started = true; }
         else ctx.lineTo(p.x, p.y);
       }
       ctx.stroke();
     }
-
-    // Subtle limestone grain / lawn pebbles
-    ctx.fillStyle = pal.groundGrain;
-    for (let i = 0; i < pebbles.length; i++) {
-      const pb = pebbles[i];
-      const p = project(pb.x, 0.01, pb.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-      if (!p || p.z > 90) continue;
-      const sz = clamp(pb.r * p.scale, 1, 3.8);
-      ctx.globalAlpha = clamp(1 - p.z / 90, 0, 0.55);
-      ctx.fillRect(p.x, p.y, sz * 1.4, sz * 0.7);
+    for (let gz = minZ; gz <= maxZ; gz += step) {
+      let started = false;
+      ctx.beginPath();
+      for (let gx = minX; gx <= maxX; gx += 16) {
+        const p = project(gx, deckY, gz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        if (!p) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1;
   }
 
   function collectRoadQuads(eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
@@ -450,30 +480,23 @@ export function createRoad3D({
         const a = arr[i];
         const b = arr[Math.min(arr.length - 1, i + stride)];
 
-        const curbW = 0.28;
-        const pAL = project(a.x - a.rx * ROAD_HALF_WIDTH, 0.05, a.z - a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pAR = project(a.x + a.rx * ROAD_HALF_WIDTH, 0.05, a.z + a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBR = project(b.x + b.rx * ROAD_HALF_WIDTH, 0.05, b.z + b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBL = project(b.x - b.rx * ROAD_HALF_WIDTH, 0.05, b.z - b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pAL = project(a.x - a.rx * ROAD_HALF_WIDTH, 0, a.z - a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pAR = project(a.x + a.rx * ROAD_HALF_WIDTH, 0, a.z + a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pBR = project(b.x + b.rx * ROAD_HALF_WIDTH, 0, b.z + b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pBL = project(b.x - b.rx * ROAD_HALF_WIDTH, 0, b.z - b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
         if (!pAL || !pAR || !pBR || !pBL) continue;
 
-        const pALOut = project(a.x - a.rx * (ROAD_HALF_WIDTH + curbW), 0.14, a.z - a.rz * (ROAD_HALF_WIDTH + curbW), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBLOut = project(b.x - b.rx * (ROAD_HALF_WIDTH + curbW), 0.14, b.z - b.rz * (ROAD_HALF_WIDTH + curbW), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pAROut = project(a.x + a.rx * (ROAD_HALF_WIDTH + curbW), 0.14, a.z + a.rz * (ROAD_HALF_WIDTH + curbW), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBROut = project(b.x + b.rx * (ROAD_HALF_WIDTH + curbW), 0.14, b.z + b.rz * (ROAD_HALF_WIDTH + curbW), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pAC = project(a.x, 0.02, a.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+        const pBC = project(b.x, 0.02, b.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
 
-        const pAC = project(a.x, 0.06, a.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBC = project(b.x, 0.06, b.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-
-        const avgZ = (pAL.z + pAR.z + pBR.z + pBL.z) * 0.25;
         quads.push({
-          avgZ,
+          avgZ: (pAL.z + pAR.z + pBR.z + pBL.z) * 0.25,
+          branchId: br.id,
           isCurrent,
           isNextChoice,
-          paverIdx: Math.floor(a.s / 3.4),
-          isWoodBand: Math.floor(a.s / 3.4) % 4 === 0,
-          dash: Math.floor(a.s / 6.8) % 2 === 0,
-          pAL, pAR, pBR, pBL, pALOut, pBLOut, pAROut, pBROut, pAC, pBC,
+          dash: Math.floor(a.s / 6.2) % 2 === 0,
+          rib: Math.floor(a.s / 4.4) % 2 === 0,
+          pAL, pAR, pBR, pBL, pAC, pBC,
         });
       }
     }
@@ -482,62 +505,66 @@ export function createRoad3D({
   }
 
   function drawRoadQuads(quads, pal) {
+    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
+
     for (const q of quads) {
-      const fog = clamp((q.avgZ - 26) / (FAR_CLIP - 34), 0, 0.94);
+      const fog = clamp((q.avgZ - 24) / (FAR_CLIP - 32), 0, 0.94);
       const alpha = 1 - fog;
       if (alpha < 0.04) continue;
+      const col = bCols[q.branchId] || bCols.main;
+      const active = q.isCurrent || q.isNextChoice;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Subtle stone pavement alternating with warm honey-oak inlay strips
+      // Suspended glass orbital deck surface
       ctx.beginPath();
       ctx.moveTo(q.pAL.x, q.pAL.y);
       ctx.lineTo(q.pAR.x, q.pAR.y);
       ctx.lineTo(q.pBR.x, q.pBR.y);
       ctx.lineTo(q.pBL.x, q.pBL.y);
       ctx.closePath();
-      ctx.fillStyle = q.isWoodBand
-        ? pal.roadPlank
-        : q.isCurrent || q.isNextChoice
-        ? pal.roadStone
-        : pal.roadStoneOther;
+      ctx.fillStyle = active ? pal.roadSurface : pal.roadSurfaceOther;
       ctx.fill();
 
-      // Transverse stone paver joint
-      ctx.strokeStyle = q.isWoodBand ? pal.roadPlankEdge : pal.roadJoint;
-      ctx.lineWidth = q.avgZ < 45 ? 1.1 : 0.7;
-      ctx.beginPath();
-      ctx.moveTo(q.pAL.x, q.pAL.y);
-      ctx.lineTo(q.pAR.x, q.pAR.y);
-      ctx.stroke();
-
-      // Raised oak timber curbs flanking both sides of walkway
-      if (q.pALOut && q.pBLOut) {
-        ctx.fillStyle = q.isNextChoice ? pal.accent : pal.curbTop;
+      // Subtle transverse energy rib across the glass walkway
+      if (q.rib) {
+        ctx.strokeStyle = active ? `rgba(${col.rgb}, ${pal.isDark ? 0.22 : 0.14})` : pal.roadInnerGrid;
+        ctx.lineWidth = q.avgZ < 45 ? 1.1 : 0.7;
         ctx.beginPath();
         ctx.moveTo(q.pAL.x, q.pAL.y);
-        ctx.lineTo(q.pALOut.x, q.pALOut.y);
-        ctx.lineTo(q.pBLOut.x, q.pBLOut.y);
-        ctx.lineTo(q.pBL.x, q.pBL.y);
-        ctx.closePath();
-        ctx.fill();
-      }
-      if (q.pAROut && q.pBROut) {
-        ctx.fillStyle = q.isNextChoice ? pal.accent : pal.curbTop;
-        ctx.beginPath();
-        ctx.moveTo(q.pAR.x, q.pAR.y);
-        ctx.lineTo(q.pAROut.x, q.pAROut.y);
-        ctx.lineTo(q.pBROut.x, q.pBROut.y);
-        ctx.lineTo(q.pBR.x, q.pBR.y);
-        ctx.closePath();
-        ctx.fill();
+        ctx.lineTo(q.pAR.x, q.pAR.y);
+        ctx.stroke();
       }
 
-      // Delicate warm dashed brass/oak inlay guide down the center
+      // Luminous Fresnel plasma edge rails
+      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+      const railAlpha = active ? (pal.isDark ? 0.85 : 0.78) : (pal.isDark ? 0.34 : 0.35);
+      ctx.strokeStyle = `rgba(${col.rgb}, ${railAlpha})`;
+      ctx.lineWidth = active ? 2.2 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(q.pAL.x, q.pAL.y);
+      ctx.lineTo(q.pBL.x, q.pBL.y);
+      ctx.moveTo(q.pAR.x, q.pAR.y);
+      ctx.lineTo(q.pBR.x, q.pBR.y);
+      ctx.stroke();
+
+      // Softer outer glow ribbon along close active rails
+      if (pal.isDark && active && q.avgZ < 95) {
+        ctx.strokeStyle = `rgba(${col.rgb}, 0.26)`;
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(q.pAL.x, q.pAL.y);
+        ctx.lineTo(q.pBL.x, q.pBL.y);
+        ctx.moveTo(q.pAR.x, q.pAR.y);
+        ctx.lineTo(q.pBR.x, q.pBR.y);
+        ctx.stroke();
+      }
+
+      // Luminous center dashed pulse guide
       if (q.dash && q.pAC && q.pBC) {
-        ctx.strokeStyle = q.isNextChoice ? pal.accent : pal.centerGuide;
-        ctx.lineWidth = q.isCurrent ? 1.6 : 1;
+        ctx.strokeStyle = `rgba(${col.rgb}, ${active ? 0.52 : 0.22})`;
+        ctx.lineWidth = active ? 1.6 : 1;
         ctx.beginPath();
         ctx.moveTo(q.pAC.x, q.pAC.y);
         ctx.lineTo(q.pBC.x, q.pBC.y);
@@ -548,313 +575,156 @@ export function createRoad3D({
     }
   }
 
-  /* ---- Architectural Nordic Props ---- */
+  function drawStreamAndDust(pal, nowSec, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
+    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
 
-  function drawHouse(h, pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const cos = Math.cos(h.rot);
-    const sin = Math.sin(h.rot);
-    const toW = (lx, ly, lz) => [
-      h.x + lx * cos - lz * sin,
-      ly,
-      h.z + lx * sin + lz * cos,
-    ];
-    const hw = h.w * 0.5;
-    const hd = h.d * 0.5;
-    const P = (lx, ly, lz) => {
-      const [wx, wy, wz] = toW(lx, ly, lz);
-      return project(wx, wy, wz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    };
-
-    const fl0 = P(-hw, 0, -hd);
-    const fr0 = P(hw, 0, -hd);
-    const fl1 = P(-hw, h.h, -hd);
-    const fr1 = P(hw, h.h, -hd);
-    const ridgeF = P(0, h.h + h.roofH, -hd);
-    const bl0 = P(-hw, 0, hd);
-    const br0 = P(hw, 0, hd);
-    const bl1 = P(-hw, h.h, hd);
-    const br1 = P(hw, h.h, hd);
-    const ridgeB = P(0, h.h + h.roofH, hd);
-    const sh = P(2.5, 0, 1.5);
-
-    if (!fl0 || !fr0 || !fl1 || !fr1 || !ridgeF) return;
-    const dist = (fl0.z + fr0.z) * 0.5;
-    const fog = clamp((dist - 40) / (FAR_CLIP - 45), 0, 0.9);
-    ctx.save();
-    ctx.globalAlpha = 1 - fog;
-
-    // Soft cast shadow on ground
-    if (sh && br0 && bl0) {
-      ctx.fillStyle = pal.shadowSoft;
-      ctx.beginPath();
-      ctx.ellipse(sh.x + (fr0.x - fl0.x) * 0.14, fl0.y + 2, Math.abs(fr0.x - fl0.x) * 0.72, Math.max(4, Math.abs(fr0.x - fl0.x) * 0.08), 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Side wall if visible
-    if (h.x > eyeX && bl0 && bl1 && ridgeB) {
-      ctx.fillStyle = pal.houseSide;
-      ctx.beginPath();
-      ctx.moveTo(fl0.x, fl0.y); ctx.lineTo(bl0.x, bl0.y);
-      ctx.lineTo(bl1.x, bl1.y); ctx.lineTo(fl1.x, fl1.y);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = pal.houseRoof;
-      ctx.beginPath();
-      ctx.moveTo(fl1.x, fl1.y); ctx.lineTo(bl1.x, bl1.y);
-      ctx.lineTo(ridgeB.x, ridgeB.y); ctx.lineTo(ridgeF.x, ridgeF.y);
-      ctx.closePath(); ctx.fill();
-    } else if (h.x <= eyeX && br0 && br1 && ridgeB) {
-      ctx.fillStyle = pal.houseSide;
-      ctx.beginPath();
-      ctx.moveTo(fr0.x, fr0.y); ctx.lineTo(br0.x, br0.y);
-      ctx.lineTo(br1.x, br1.y); ctx.lineTo(fr1.x, fr1.y);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = pal.houseRoof;
-      ctx.beginPath();
-      ctx.moveTo(fr1.x, fr1.y); ctx.lineTo(br1.x, br1.y);
-      ctx.lineTo(ridgeB.x, ridgeB.y); ctx.lineTo(ridgeF.x, ridgeF.y);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // Clean Scandinavian plaster front gable wall
-    ctx.fillStyle = pal.houseWall;
-    ctx.beginPath();
-    ctx.moveTo(fl0.x, fl0.y); ctx.lineTo(fr0.x, fr0.y);
-    ctx.lineTo(fr1.x, fr1.y); ctx.lineTo(ridgeF.x, ridgeF.y);
-    ctx.lineTo(fl1.x, fl1.y);
-    ctx.closePath(); ctx.fill();
-
-    // Recessed oak roof eaves trim
-    ctx.strokeStyle = pal.oakDark;
-    ctx.lineWidth = Math.max(1.2, 2.2 * (55 / dist));
-    ctx.beginPath();
-    ctx.moveTo(fl1.x - 2, fl1.y + 1);
-    ctx.lineTo(ridgeF.x, ridgeF.y);
-    ctx.lineTo(fr1.x + 2, fr1.y + 1);
-    ctx.stroke();
-
-    // Nordic wide picture windows (warm glow in twilight!)
-    const drawWin = (lx1, ly1, lx2, ly2) => {
-      const a = P(lx1, ly1, -hd - 0.04);
-      const b = P(lx2, ly1, -hd - 0.04);
-      const c = P(lx2, ly2, -hd - 0.04);
-      const d = P(lx1, ly2, -hd - 0.04);
-      if (!a || !b || !c || !d) return;
-      ctx.fillStyle = theme === "dark" ? pal.houseWindowLit : pal.houseWindow;
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-      ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = pal.oakMid;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    };
-    drawWin(-hw * 0.62, 1.3, -hw * 0.14, 3.3);
-    drawWin(hw * 0.14, 1.3, hw * 0.62, 3.3);
-
-    ctx.restore();
-  }
-
-  function drawTree(tr, pal, nowSec, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const pBase = project(tr.x, 0, tr.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    if (!pBase) return;
-    const sway = reducedMotion ? 0 : Math.sin(nowSec * 0.75 + tr.swaySeed) * 0.14;
-    const pTop = project(tr.x + sway, tr.height, tr.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    if (!pTop) return;
-
-    const fog = clamp((pBase.z - 28) / (FAR_CLIP - 38), 0, 0.92);
-    const alpha = 1 - fog;
-    if (alpha < 0.05) return;
-
-    const pxH = Math.max(6, pBase.y - pTop.y);
-    const pxW = tr.crownW * pBase.scale;
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-
-    // Soft elongated Nordic morning shadow shifted right
-    ctx.fillStyle = pal.shadowSoft;
-    ctx.beginPath();
-    ctx.ellipse(pBase.x + pxW * 0.55, pBase.y, Math.max(4, pxW * 0.95), Math.max(1.8, pxW * 0.18), 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (tr.kind === "pine") {
-      // Slender warm trunk
-      const tw = Math.max(1.2, pxW * 0.09);
-      ctx.fillStyle = pal.oakDark;
-      ctx.fillRect(pBase.x - tw * 0.5, pBase.y - pxH * 0.34, tw, pxH * 0.34);
-
-      // 3 crisp layered Nordic spruce silhouettes
-      for (let k = 0; k < 3; k++) {
-        const yBot = pBase.y - pxH * (0.2 + k * 0.22);
-        const yTip = pBase.y - pxH * (0.64 + k * 0.19);
-        const hw = pxW * (0.86 - k * 0.2);
-        ctx.fillStyle = k === 0 ? pal.pineDark : k === 1 ? pal.pineMid : pal.foliageLight;
+    // 1. Racing energy pulses along the curved rails
+    if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < streamParticles.length; i++) {
+      const spObj = streamParticles[i];
+      const spline = splines[spObj.branchId];
+      const u = reducedMotion ? spObj.offset : (spObj.offset + nowSec * spObj.speed) % 1;
+      const sp = sampleSplineByS(spline, u * spline.length);
+      const wx = sp.x + sp.rx * (ROAD_HALF_WIDTH + 0.08) * spObj.side;
+      const wz = sp.z + sp.rz * (ROAD_HALF_WIDTH + 0.08) * spObj.side;
+      const p = project(wx, spObj.lift, wz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+      if (!p || p.z > 165) continue;
+      const sz = clamp(24 * (14 / p.z), 8, 38);
+      ctx.globalAlpha = clamp((1 - p.z / 165) * (pal.isDark ? 0.85 : 0.38), 0, 0.9);
+      if (pal.isDark) {
+        ctx.drawImage(getGlowSprite(spObj.branchId), p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+      } else {
+        ctx.fillStyle = (bCols[spObj.branchId] || bCols.main).hex;
         ctx.beginPath();
-        ctx.moveTo(pBase.x - hw, yBot);
-        ctx.lineTo(pTop.x, yTip);
-        ctx.lineTo(pBase.x + hw, yBot);
-        ctx.closePath();
+        ctx.arc(p.x, p.y, clamp(sz * 0.14, 1.5, 4), 0, Math.PI * 2);
         ctx.fill();
       }
-    } else {
-      // Pale Scandinavian birch trunk with subtle bark dashes
-      const tw = Math.max(1.6, pxW * 0.1);
-      ctx.fillStyle = pal.birchBark;
-      ctx.beginPath();
-      ctx.moveTo(pBase.x - tw * 0.55, pBase.y);
-      ctx.lineTo(pTop.x - tw * 0.25, pBase.y - pxH * 0.55);
-      ctx.lineTo(pTop.x + tw * 0.25, pBase.y - pxH * 0.55);
-      ctx.lineTo(pBase.x + tw * 0.55, pBase.y);
-      ctx.closePath();
-      ctx.fill();
+    }
 
-      if (tw > 2.2) {
-        ctx.fillStyle = pal.birchMark;
-        ctx.fillRect(pBase.x - tw * 0.4, pBase.y - pxH * 0.18, tw * 0.55, 1.4);
-        ctx.fillRect(pBase.x - tw * 0.1, pBase.y - pxH * 0.36, tw * 0.5, 1.4);
+    // 2. Ambient floating stardust motes around the walkway (soft warp elongation when moving!)
+    const speedStretch = clamp(Math.abs(velocity) * 0.32, 0, 7);
+    for (let i = 0; i < dust.length; i++) {
+      const d = dust[i];
+      const floatY = reducedMotion ? d.baseY : d.baseY + Math.sin(nowSec * d.speed + d.phase) * 0.55;
+      const p = project(d.x, floatY, d.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+      if (!p || p.z > 130) continue;
+      const alpha = clamp((1 - p.z / 130) * (pal.isDark ? 0.65 : 0.25), 0, 0.72);
+      const sz = clamp(d.size * (24 / p.z), 1, 5.5);
+      ctx.globalAlpha = alpha;
+      if (pal.isDark) {
+        const gs = sz * 4.5;
+        ctx.drawImage(getGlowSprite(d.branchId), p.x - gs * 0.5, p.y - gs * 0.5, gs, gs);
+        if (speedStretch > 1.2) {
+          ctx.strokeStyle = (bCols[d.branchId] || bCols.main).hex;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + (p.x - width * 0.5) * speedStretch * 0.014, p.y + (p.y - horizonY) * speedStretch * 0.014);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = (bCols[d.branchId] || bCols.main).hex;
+        ctx.fillRect(p.x - sz * 0.4, p.y - sz * 0.4, sz * 0.8, sz * 0.8);
       }
-
-      // Soft airy layered sage-green canopy ellipses
-      const cy = pBase.y - pxH * 0.68;
-      ctx.fillStyle = tr.shade === 0 ? pal.foliageFar : pal.foliageMid;
-      ctx.beginPath();
-      ctx.ellipse(pTop.x + pxW * 0.14, cy + pxH * 0.04, pxW * 0.68, pxH * 0.24, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = pal.foliageLight;
-      ctx.beginPath();
-      ctx.ellipse(pTop.x - pxW * 0.12, cy - pxH * 0.07, pxW * 0.6, pxH * 0.21, 0, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    ctx.restore();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
   }
 
-  function drawBollard(bl, pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const p0 = project(bl.x, 0, bl.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const p1 = project(bl.x, 1.05, bl.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    if (!p0 || !p1 || p0.z > 130) return;
-    const fog = clamp((p0.z - 22) / 108, 0, 0.92);
-    const h = Math.max(4, p0.y - p1.y);
-    const w = Math.max(2, h * 0.19);
-
-    ctx.save();
-    ctx.globalAlpha = 1 - fog;
-
-    // Ground shadow
-    ctx.fillStyle = pal.shadow;
+  function drawCornerOptics(x, y, w, h, len, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(p0.x + w * 0.9, p0.y, w * 1.4, Math.max(1, w * 0.25), 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm lantern ambient halo in twilight mode
-    if (theme === "dark") {
-      const gl = ctx.createRadialGradient(p1.x, p1.y + h * 0.12, 1, p1.x, p1.y + h * 0.12, Math.max(12, h * 0.95));
-      gl.addColorStop(0, "rgba(246, 194, 125, 0.55)");
-      gl.addColorStop(1, "rgba(246, 194, 125, 0)");
-      ctx.fillStyle = gl;
-      ctx.beginPath();
-      ctx.arc(p1.x, p1.y + h * 0.12, Math.max(12, h * 0.95), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Honey-oak timber post
-    ctx.fillStyle = pal.oakMid;
-    ctx.fillRect(p0.x - w * 0.5, p1.y, w, h);
-    // Warm cream/amber diffuser lens near top
-    ctx.fillStyle = pal.bollardGlow;
-    ctx.fillRect(p0.x - w * 0.52, p1.y + h * 0.08, w * 1.04, Math.max(2, h * 0.16));
-    // Matte dark bronze cap
-    ctx.fillStyle = pal.postMetal;
-    ctx.fillRect(p0.x - w * 0.65, p1.y - Math.max(1.5, h * 0.05), w * 1.3, Math.max(2, h * 0.09));
-
-    ctx.restore();
+    ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+    ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+    ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+    ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+    ctx.stroke();
   }
 
-  function drawMilestoneKiosk(item, pal, progress, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
+  function drawMilestonePortal(item, pal, progress, nowSec, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
     const { node, sp } = item;
     const isVisited = Boolean(progress.visitedNodes?.[node.id]);
     const isLearned = Boolean(progress.learnedNodes?.[node.id]);
     const isHovered = hoveredNodeId === node.id;
+    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
+    const col = bCols[node.branchId] || bCols.main;
+    const activeHex = isLearned || node.isFork ? pal.accent : col.hex;
+    const activeRgb = isLearned || node.isFork ? pal.accentRgb : col.rgb;
 
-    // 1. Minimalist Nordic timber pergola arch spanning the walkway
-    const archSpan = ROAD_HALF_WIDTH + 0.58;
-    const archH = node.isFork ? 5.2 : 4.85;
-    const gL0 = project(sp.x - sp.rx * archSpan, 0, sp.z - sp.rz * archSpan, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gL1 = project(sp.x - sp.rx * archSpan, archH, sp.z - sp.rz * archSpan, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gR0 = project(sp.x + sp.rx * archSpan, 0, sp.z + sp.rz * archSpan, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gR1 = project(sp.x + sp.rx * archSpan, archH, sp.z + sp.rz * archSpan, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+    // 1. Floating luminous light portal arch spanning the orbital bridge
+    const span = ROAD_HALF_WIDTH + 0.45;
+    const archH = node.isFork ? 5.6 : 5.0;
+    const gL0 = project(sp.x - sp.rx * span, 0, sp.z - sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+    const gL1 = project(sp.x - sp.rx * span, archH, sp.z - sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+    const gR0 = project(sp.x + sp.rx * span, 0, sp.z + sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
+    const gR1 = project(sp.x + sp.rx * span, archH, sp.z + sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
 
     if (gL0 && gL1 && gR0 && gR1) {
       const dist = (gL0.z + gR0.z) * 0.5;
-      const fog = clamp((dist - 28) / (FAR_CLIP - 38), 0, 0.92);
-      const beamW = clamp(0.26 * ((gL0.scale + gR0.scale) * 0.5), 1.6, 13);
-
+      const fog = clamp((dist - 26) / (FAR_CLIP - 34), 0, 0.92);
       ctx.save();
       ctx.globalAlpha = 1 - fog;
 
-      // Ground threshold wood plank line
-      ctx.strokeStyle = isLearned ? pal.accent : pal.roadPlankEdge;
-      ctx.lineWidth = Math.max(1.5, beamW * 0.45);
+      // Soft pool of reflected light across bridge deck
+      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+      const midX = (gL0.x + gR0.x) * 0.5;
+      const midY = (gL0.y + gR0.y) * 0.5;
+      const poolW = Math.max(14, Math.abs(gR0.x - gL0.x) * 0.65);
+      const pool = ctx.createRadialGradient(midX, midY, 2, midX, midY, poolW);
+      pool.addColorStop(0, `rgba(${activeRgb}, ${pal.isDark ? 0.24 : 0.10})`);
+      pool.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = pool;
       ctx.beginPath();
-      ctx.moveTo(gL0.x, gL0.y);
-      ctx.lineTo(gR0.x, gR0.y);
-      ctx.stroke();
+      ctx.ellipse(midX, midY, poolW, Math.max(6, poolW * 0.14), 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      // Warm oak vertical timber posts
-      ctx.strokeStyle = pal.oakDark;
-      ctx.lineWidth = beamW;
-      ctx.lineCap = "butt";
+      // Glowing outer bloom beam
+      if (pal.isDark) {
+        ctx.strokeStyle = `rgba(${activeRgb}, ${isHovered || isLearned || node.isFork ? 0.42 : 0.22})`;
+        ctx.lineWidth = clamp(12 * (28 / dist), 3, 14);
+        ctx.beginPath();
+        ctx.moveTo(gL0.x, gL0.y); ctx.lineTo(gL1.x, gL1.y);
+        ctx.lineTo(gR1.x, gR1.y); ctx.lineTo(gR0.x, gR0.y);
+        ctx.stroke();
+      }
+
+      // Crisp inner hairline optical gate
+      ctx.strokeStyle = activeHex;
+      ctx.lineWidth = isHovered || isLearned || node.isFork ? 2.1 : 1.3;
       ctx.beginPath();
       ctx.moveTo(gL0.x, gL0.y); ctx.lineTo(gL1.x, gL1.y);
-      ctx.moveTo(gR0.x, gR0.y); ctx.lineTo(gR1.x, gR1.y);
+      ctx.lineTo(gR1.x, gR1.y); ctx.lineTo(gR0.x, gR0.y);
       ctx.stroke();
 
-      // Lighter sunlit inner bevel on posts
-      ctx.strokeStyle = pal.oakLight;
-      ctx.lineWidth = Math.max(0.8, beamW * 0.36);
-      ctx.beginPath();
-      ctx.moveTo(gL0.x, gL0.y); ctx.lineTo(gL1.x, gL1.y);
-      ctx.moveTo(gR0.x, gR0.y); ctx.lineTo(gR1.x, gR1.y);
-      ctx.stroke();
-
-      // Overhead horizontal Nordic timber beam
-      ctx.strokeStyle = isLearned || node.isFork ? pal.accent : pal.oakDark;
-      ctx.lineWidth = beamW * 1.1;
-      ctx.beginPath();
-      ctx.moveTo(gL1.x - beamW * 0.8, gL1.y);
-      ctx.lineTo(gR1.x + beamW * 0.8, gR1.y);
-      ctx.stroke();
-
-      ctx.strokeStyle = isLearned || node.isFork ? pal.accent : pal.oakLight;
-      ctx.lineWidth = Math.max(1, beamW * 0.35);
-      ctx.beginPath();
-      ctx.moveTo(gL1.x - beamW * 0.8, gL1.y - beamW * 0.25);
-      ctx.lineTo(gR1.x + beamW * 0.8, gR1.y - beamW * 0.25);
-      ctx.stroke();
+      // Fork singularity halo floating at M7 apex
+      if (node.isFork && pal.isDark) {
+        const apexX = (gL1.x + gR1.x) * 0.5;
+        const apexY = (gL1.y + gR1.y) * 0.5;
+        const pulse = reducedMotion ? 1 : 0.92 + Math.sin(nowSec * 2.1) * 0.08;
+        const gs = clamp(140 * (32 / dist) * pulse, 28, 190);
+        ctx.drawImage(glowAmber, apexX - gs * 0.5, apexY - gs * 0.5, gs, gs);
+      }
 
       ctx.restore();
     }
 
-    // 2. Grounded Oak-Framed Museum Information Kiosk
+    // 2. Floating crystalline holographic glass plaque beside portal
     const side = node.side || 1;
     const offset = ROAD_HALF_WIDTH + 2.0;
+    const floatBob = reducedMotion ? 0 : Math.sin(nowSec * 1.15 + node.t * 12) * 0.12;
     const bx = sp.x + sp.rx * offset * side;
     const bz = sp.z + sp.rz * offset * side;
     const halfW = node.isFork ? 2.15 : 1.9;
     const steleH = node.isFork ? 4.95 : 4.2;
-    const baseLift = 0.65;
+    const baseLift = 0.85 + floatBob;
 
     const pBL = project(bx - sp.rx * halfW, baseLift, bz - sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     const pBR = project(bx + sp.rx * halfW, baseLift, bz + sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     const pTR = project(bx + sp.rx * halfW, baseLift + steleH, bz + sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     const pTL = project(bx - sp.rx * halfW, baseLift + steleH, bz - sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     const pFoot = project(bx, 0, bz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pLegL = project(bx - sp.rx * (halfW * 0.72), 0, bz - sp.rz * (halfW * 0.72), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pLegR = project(bx + sp.rx * (halfW * 0.72), 0, bz + sp.rz * (halfW * 0.72), eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
 
     if (!pBL || !pBR || !pTR || !pTL) return;
     const dist = (pBL.z + pBR.z) * 0.5;
@@ -875,55 +745,58 @@ export function createRoad3D({
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // Directional sunlit shadow cast diagonally onto stone ground
+    // Ground energy tether + halo disc under floating monolith
     if (pFoot) {
-      ctx.fillStyle = pal.shadow;
+      if (pal.isDark) {
+        ctx.globalCompositeOperation = "lighter";
+        const gs = clamp(cardW * 0.95, 16, 120);
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.drawImage(isLearned || node.isFork ? glowAmber : getGlowSprite(node.branchId), pFoot.x - gs * 0.5, pFoot.y - gs * 0.16, gs, gs * 0.32);
+        ctx.globalAlpha = alpha;
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.strokeStyle = `rgba(${activeRgb}, 0.42)`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(pFoot.x + cardW * 0.24, pFoot.y + 1, Math.max(8, cardW * 0.62), Math.max(2.5, cardW * 0.1), 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(pFoot.x, pFoot.y);
+      ctx.lineTo(centerX, maxY);
+      ctx.stroke();
     }
 
-    // Two solid oak timber support legs rooted on ground plinth
-    if (pLegL && pLegR) {
-      const legW = clamp(cardW * 0.06, 2, 9);
-      ctx.fillStyle = pal.oakDark;
-      ctx.fillRect(pLegL.x - legW * 0.5, maxY - 2, legW, Math.max(2, pLegL.y - maxY + 3));
-      ctx.fillRect(pLegR.x - legW * 0.5, maxY - 2, legW, Math.max(2, pLegR.y - maxY + 3));
-      ctx.fillStyle = pal.oakLight;
-      ctx.fillRect(pLegL.x - legW * 0.2, maxY - 2, legW * 0.35, Math.max(2, pLegL.y - maxY + 3));
-      ctx.fillRect(pLegR.x - legW * 0.2, maxY - 2, legW * 0.35, Math.max(2, pLegR.y - maxY + 3));
-    }
-
-    // Outer thick honey-oak timber frame
-    const framePad = clamp(cardW * 0.055, 2, 8.5);
-    ctx.fillStyle = isHovered || isLearned ? pal.accent : pal.signFrame;
-    ctx.fillRect(minX - framePad, minY - framePad, cardW + framePad * 2, cardH + framePad * 2);
-    ctx.strokeStyle = isHovered ? pal.accent : pal.signFrameDark;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(minX - framePad, minY - framePad, cardW + framePad * 2, cardH + framePad * 2);
-
-    // Warm matte ceramic/linen sign face
-    ctx.fillStyle = pal.signFace;
+    // Translucent frosted glass panel
+    ctx.fillStyle = pal.glassFill;
     ctx.fillRect(minX, minY, cardW, cardH);
 
-    // Subtle status header bar
-    const beaconH = Math.max(3, cardH * 0.085);
-    ctx.fillStyle = isLearned || node.isFork ? pal.accent : isVisited ? pal.postMetal : pal.oakMid;
+    // Subtle specular glass highlight gradient from top edge
+    const sheen = ctx.createLinearGradient(minX, minY, minX, minY + cardH * 0.55);
+    sheen.addColorStop(0, pal.glassInnerTop);
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(minX, minY, cardW, cardH * 0.55);
+
+    // Outer luminous border
+    ctx.strokeStyle = isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.52)`;
+    ctx.lineWidth = isHovered ? 2 : 1.1;
+    ctx.strokeRect(minX, minY, cardW, cardH);
+
+    // Top optical indicator bar
+    const beaconH = Math.max(2.5, cardH * 0.065);
+    ctx.fillStyle = isLearned || node.isFork ? pal.accent : isVisited ? col.hex : pal.muted;
     ctx.fillRect(minX, minY, cardW, beaconH);
 
-    // Twilight gentle top warm gallery wash light
-    if (theme === "dark") {
-      const wash = ctx.createLinearGradient(0, minY, 0, minY + cardH * 0.7);
-      wash.addColorStop(0, "rgba(255, 214, 152, 0.16)");
-      wash.addColorStop(1, "rgba(255, 214, 152, 0)");
-      ctx.fillStyle = wash;
-      ctx.fillRect(minX, minY, cardW, cardH * 0.7);
+    // Corner optics reticles
+    if (cardW > 42) {
+      drawCornerOptics(
+        minX - 5, minY - 5, cardW + 10, cardH + 10,
+        Math.min(11, cardW * 0.14),
+        isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.72)`
+      );
     }
 
-    // Razor-sharp Retina Typography inside framed sign
+    // Razor-sharp Retina Typography inside glass monolith
     if (cardW > 34 && dist < 135) {
       const codeSize = clamp(cardW * 0.23, 9, 25);
-      ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.signInk;
+      ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.isDark ? col.hex : pal.ink;
       ctx.font = `600 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -931,7 +804,7 @@ export function createRoad3D({
 
       if (cardW > 70) {
         const titleSize = clamp(cardW * 0.10, 9, 13.5);
-        ctx.fillStyle = pal.signInk;
+        ctx.fillStyle = pal.ink;
         ctx.font = `500 ${titleSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
         ctx.fillText(node.title, centerX, minY + cardH * 0.58, cardW - 14);
 
@@ -940,9 +813,9 @@ export function createRoad3D({
           : isVisited
           ? "已经过"
           : node.isFork
-          ? "分叉路口"
+          ? "分叉奇点"
           : "点击查看";
-        ctx.fillStyle = isLearned ? pal.accent : pal.signMuted;
+        ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.muted;
         ctx.font = `400 ${clamp(cardW * 0.08, 8.5, 10.5).toFixed(1)}px "JetBrains Mono", monospace`;
         ctx.fillText(statusText, centerX, minY + cardH * 0.79);
       }
@@ -952,10 +825,10 @@ export function createRoad3D({
       hitboxes.push({
         nodeId: node.id,
         dist,
-        x1: minX - framePad - 4,
-        y1: minY - framePad - 4,
-        x2: maxX + framePad + 4,
-        y2: maxY + framePad + 4,
+        x1: minX - 8,
+        y1: minY - 8,
+        x2: maxX + 8,
+        y2: maxY + 8,
       });
     }
 
@@ -966,15 +839,18 @@ export function createRoad3D({
     const p0 = project(item.x, 0, item.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     const p = project(item.x, item.y, item.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
     if (!p || p.z > 140 || p.z < 2) return;
+
+    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
+    const col = bCols[item.br.id] || bCols.main;
     const isActive = nextBranchId === item.br.id && branchId === "main";
     const fog = clamp((p.z - 42) / 98, 0, 0.9);
+
     ctx.save();
     ctx.globalAlpha = 1 - fog;
 
-    // Grounded slender oak signpost pole
     if (p0) {
-      ctx.strokeStyle = pal.oakDark;
-      ctx.lineWidth = clamp(1.4 * (28 / p.z), 1, 4);
+      ctx.strokeStyle = `rgba(${col.rgb}, ${isActive ? 0.85 : 0.4})`;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(p0.x, p0.y);
       ctx.lineTo(p.x, p.y);
@@ -983,14 +859,22 @@ export function createRoad3D({
 
     const fontSize = clamp(12 * (26 / p.z), 9.5, 14);
     ctx.font = `500 ${fontSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
-    const tw = ctx.measureText(item.text).width + 18;
+    const tw = ctx.measureText(item.text).width + 20;
     const th = fontSize + 12;
-    ctx.fillStyle = isActive ? pal.accent : pal.signFace;
-    ctx.strokeStyle = isActive ? pal.accent : pal.signFrame;
-    ctx.lineWidth = 1.6;
+
+    if (pal.isDark && isActive) {
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = col.hex;
+    }
+
+    ctx.fillStyle = isActive ? col.hex : pal.glassFill;
+    ctx.strokeStyle = col.hex;
+    ctx.lineWidth = isActive ? 1.8 : 1.1;
     ctx.fillRect(p.x - tw * 0.5, p.y - th * 0.5, tw, th);
     ctx.strokeRect(p.x - tw * 0.5, p.y - th * 0.5, tw, th);
-    ctx.fillStyle = isActive ? "#FFFFFF" : pal.signInk;
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = isActive ? "#08101A" : pal.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(item.text, p.x, p.y + 0.5);
@@ -1070,7 +954,7 @@ export function createRoad3D({
     camYaw = lerpAngle(camYaw, desiredYaw, followAlpha);
 
     if (!reducedMotion && Math.abs(velocity) > 0.4) {
-      bobPhase += Math.abs(velocity) * dt * 0.42;
+      bobPhase += Math.abs(velocity) * dt * 0.4;
     }
 
     let nearest = null;
@@ -1113,47 +997,31 @@ export function createRoad3D({
 
     stepSimulation(dt, now);
 
-    const pal = PALETTES[theme] || PALETTES.light;
+    const pal = PALETTES[theme] || PALETTES.dark;
     const totalYaw = camYaw + lookOffsetYaw;
     const fx = Math.sin(totalYaw);
     const fz = Math.cos(totalYaw);
     const rx = Math.cos(totalYaw);
     const rz = -Math.sin(totalYaw);
-    const bob = !reducedMotion ? Math.sin(bobPhase) * 0.05 * clamp(Math.abs(velocity) / 18, 0, 1) : 0;
+    const bob = !reducedMotion ? Math.sin(bobPhase) * 0.04 * clamp(Math.abs(velocity) / 18, 0, 1) : 0;
     const eyeY = CAMERA_HEIGHT + bob;
     const focal = Math.min(width, height * 1.35) * 0.86;
-    const horizonY = height * 0.52;
+    const horizonY = height * 0.51;
 
-    drawSkyHillsGround(pal, horizonY, totalYaw, focal);
-    drawGroundSeamsAndPebbles(pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+    drawCosmosBackdrop(pal, horizonY, totalYaw, focal, nowSec);
+    drawAbyssGrid(pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
 
     const quads = collectRoadQuads(camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
     drawRoadQuads(quads, pal);
 
-    // Unified Painter's algorithm draw queue for all vertical 3D objects
+    drawStreamAndDust(pal, nowSec, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+
+    // Unified depth-sorted Painter's queue for portals & fork signposts
     const renderList = [];
-    for (const h of houses) {
-      const dist = (h.x - camX) * fx + (h.z - camZ) * fz;
-      if (dist > -6 && dist < FAR_CLIP) {
-        renderList.push({ dist, type: "house", data: h });
-      }
-    }
-    for (const tr of trees) {
-      const dist = (tr.x - camX) * fx + (tr.z - camZ) * fz;
-      if (dist > 0.5 && dist < FAR_CLIP - 8) {
-        renderList.push({ dist, type: "tree", data: tr });
-      }
-    }
-    for (const bl of bollards) {
-      const dist = (bl.x - camX) * fx + (bl.z - camZ) * fz;
-      if (dist > 0.8 && dist < 130) {
-        renderList.push({ dist, type: "bollard", data: bl });
-      }
-    }
     for (const item of nodePlacements) {
       const dist = (item.sp.x - camX) * fx + (item.sp.z - camZ) * fz;
       if (dist > -1 && dist < FAR_CLIP) {
-        renderList.push({ dist, type: "kiosk", data: item });
+        renderList.push({ dist, type: "portal", data: item });
       }
     }
     const forkLabels = [
@@ -1174,15 +1042,9 @@ export function createRoad3D({
     const progress = getProgress();
 
     for (const obj of renderList) {
-      if (obj.type === "house") {
-        drawHouse(obj.data, pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-      } else if (obj.type === "tree") {
-        drawTree(obj.data, pal, nowSec, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-      } else if (obj.type === "bollard") {
-        drawBollard(obj.data, pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-      } else if (obj.type === "kiosk") {
-        drawMilestoneKiosk(obj.data, pal, progress, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-      } else if (obj.type === "signpost") {
+      if (obj.type === "portal") {
+        drawMilestonePortal(obj.data, pal, progress, nowSec, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+      } else {
         drawForkSignpost(obj.data, pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
       }
     }
@@ -1204,7 +1066,6 @@ export function createRoad3D({
     rafId = window.requestAnimationFrame(renderFrame);
   }
 
-  // Event listeners
   const onKeyDown = (e) => {
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -1310,7 +1171,7 @@ export function createRoad3D({
   }
 
   function setTheme(nextTheme) {
-    theme = nextTheme === "dark" ? "dark" : "light";
+    theme = nextTheme === "light" ? "light" : "dark";
   }
 
   function setAutoWalk(enabled) {

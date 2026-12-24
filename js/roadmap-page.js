@@ -95,9 +95,9 @@ function showToast(msg) {
 // Apply saved theme
 function applyTheme(theme) {
   document.body.dataset.theme = theme;
-  el.toggleThemeBtn.textContent = theme === "dark" ? "北欧晨光" : "暮色模式";
+  el.toggleThemeBtn.textContent = theme === "dark" ? "星昼银白" : "深空星轨";
 }
-applyTheme(state.theme || "light");
+applyTheme(state.theme || "dark");
 
 // Helper: ordered navigation sequence across branches
 function getOrderedNavIndex(nodeId) {
@@ -132,7 +132,7 @@ const map2d = createMap2D({
 const road = createRoad3D({
   canvas: el.roadCanvas,
   initialPos: state.roadPos,
-  initialTheme: state.theme || "light",
+  initialTheme: state.theme || "dark",
   getProgress: () => ({
     visitedNodes: state.visitedNodes,
     learnedNodes: state.learnedNodes,
