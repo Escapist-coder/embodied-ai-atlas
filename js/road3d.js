@@ -18,7 +18,7 @@ import {
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=10";
+} from "./roadmap-data.js?v=12";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 340;
@@ -684,30 +684,30 @@ export function createRoad3D({
     const pCore = project(sp.x, sp.y, sp.z, eyeX, eyeY, eyeZ, b, focal);
     if (!pCore) return;
     const dist = pCore.z;
-    const fog = clamp((dist - 40) / (FAR_CLIP - 46), 0, 0.92);
+    const fog = clamp((dist - 42) / (FAR_CLIP - 48), 0, 0.92);
     const alpha = 1 - fog;
     if (alpha < 0.04) return;
 
-    const scaleR = clamp((node.isFork ? 2.6 : 1.7) * pCore.scale, 3, 44);
+    const scaleR = clamp((node.isFork ? 2.8 : 1.85) * pCore.scale, 3, 46);
 
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. Real optical diffraction flare + surgical crosshair targeting reticle (NO spinning cartoon ellipses!)
+    // 1. Real optical diffraction flare + delicate crosshair (always visible as spatial anchor!)
     if (pal.isDark) {
       ctx.globalCompositeOperation = "lighter";
-      const pulse = reducedMotion ? 1 : 0.94 + Math.sin(nowSec * 1.9 + node.t * 8) * 0.06;
-      const gs = scaleR * (node.isFork ? 4.8 : 3.4) * pulse;
+      const pulse = reducedMotion ? 1 : 0.93 + Math.sin(nowSec * 1.9 + node.t * 8) * 0.07;
+      const hoverBoost = isHovered ? 1.3 : 1.0;
+      const gs = scaleR * (node.isFork ? 5.2 : 3.6) * pulse * hoverBoost;
       ctx.drawImage(glowSprite, pCore.x - gs * 0.5, pCore.y - gs * 0.5, gs, gs);
 
-      // Subtle anamorphic horizontal lens flare streak at close-mid range
-      const streakW = scaleR * (node.isFork ? 5.2 : 3.0) * pulse;
+      const streakW = scaleR * (node.isFork ? 5.6 : 3.2) * pulse * hoverBoost;
       const fg = ctx.createLinearGradient(pCore.x - streakW, pCore.y, pCore.x + streakW, pCore.y);
       fg.addColorStop(0, "rgba(0,0,0,0)");
-      fg.addColorStop(0.5, `rgba(${activeRgb}, 0.65)`);
+      fg.addColorStop(0.5, `rgba(${activeRgb}, ${isHovered ? 0.9 : 0.65})`);
       fg.addColorStop(1, "rgba(0,0,0,0)");
       ctx.strokeStyle = fg;
-      ctx.lineWidth = node.isFork ? 1.4 : 0.9;
+      ctx.lineWidth = node.isFork ? 1.4 : 0.95;
       ctx.beginPath();
       ctx.moveTo(pCore.x - streakW, pCore.y);
       ctx.lineTo(pCore.x + streakW, pCore.y);
@@ -715,17 +715,17 @@ export function createRoad3D({
       ctx.globalCompositeOperation = "source-over";
     }
 
-    // Crisp pinpoint optical core
+    // Crisp pinpoint star core
     ctx.fillStyle = pal.isDark ? "#FFFFFF" : activeHex;
     ctx.beginPath();
-    ctx.arc(pCore.x, pCore.y, clamp(scaleR * 0.16, 1.8, 4.6), 0, Math.PI * 2);
+    ctx.arc(pCore.x, pCore.y, clamp(scaleR * (isHovered ? 0.22 : 0.16), 2, 5.2), 0, Math.PI * 2);
     ctx.fill();
 
-    // Precision instrument crosshair ticks (static Leica/NASA feel!)
+    // Subtle static optical crosshair ticks
     const cr = clamp(scaleR * 0.95, 7, 26);
     const gap = Math.max(3, cr * 0.42);
-    ctx.strokeStyle = `rgba(${activeRgb}, ${isHovered || isLearned || node.isFork ? 0.9 : 0.45})`;
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = `rgba(${activeRgb}, ${isHovered || isLearned || node.isFork ? 0.92 : 0.44})`;
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.moveTo(pCore.x - cr, pCore.y); ctx.lineTo(pCore.x - gap, pCore.y);
     ctx.moveTo(pCore.x + gap, pCore.y); ctx.lineTo(pCore.x + cr, pCore.y);
@@ -733,105 +733,21 @@ export function createRoad3D({
     ctx.moveTo(pCore.x, pCore.y + gap); ctx.lineTo(pCore.x, pCore.y + cr);
     ctx.stroke();
 
-    // 2. Ultra-clean Obsidian Instrument Data Plate
-    const side = node.side || 1;
-    const cardWorldW = node.isFork ? 4.3 : 3.9;
-    const cardWorldH = node.isFork ? 3.2 : 2.85;
-    const offsetLat = 5.4;
-    const px = sp.x + sp.rx * offsetLat * side;
-    const py = sp.y + 0.55;
-    const pz = sp.z + sp.rz * offsetLat * side;
+    // 2. Smooth proximity-driven reveal factors (zero rigid boxes!)
+    // - codeReveal: starts softly appearing around 120m → full by 62m
+    // - detailReveal: title + hairline underline unfurls gracefully as you close in (56m → 22m)
+    // - cueReveal: "点击或按 E 展开讲解 →" whispers in when right next to the station (32m → 16m)
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const codeReveal = isHovered ? 1 : 1 - smoothstep(62, 128, dist);
+    const detailReveal = isHovered ? 1 : 1 - smoothstep(24, 58, dist);
+    const cueReveal = isHovered ? 1 : 1 - smoothstep(16, 36, dist);
 
-    const pCard = project(px, py, pz, eyeX, eyeY, eyeZ, b, focal);
-    if (pCard && dist < 175) {
-      const cardW = cardWorldW * pCard.scale;
-      const cardH = cardWorldH * pCard.scale;
-      const minX = pCard.x - cardW * 0.5;
-      const minY = pCard.y - cardH * 0.5;
-
-      // Crisp 0.8px optical tether ray
-      ctx.strokeStyle = `rgba(${activeRgb}, 0.52)`;
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(pCore.x, pCore.y);
-      ctx.lineTo(side > 0 ? minX : minX + cardW, pCard.y);
-      ctx.stroke();
-
-      // Matte obsidian glass plate (near opaque so background never muddies text)
-      ctx.fillStyle = pal.plateFill;
-      ctx.fillRect(minX, minY, cardW, cardH);
-
-      ctx.strokeStyle = isHovered || isLearned || node.isFork ? activeHex : pal.plateBorder;
-      ctx.lineWidth = isHovered ? 1.4 : 0.85;
-      ctx.strokeRect(minX, minY, cardW, cardH);
-
-      if (cardW > 46) {
-        drawCornerTicks(
-          minX - 4, minY - 4, cardW + 8, cardH + 8,
-          Math.min(8, cardW * 0.12),
-          isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.65)`
-        );
-      }
-
-      if (cardW > 38) {
-        const padX = Math.max(8, cardW * 0.09);
-        const dotR = clamp(cardW * 0.022, 2, 3.6);
-        const codeSize = clamp(cardW * 0.145, 9, 17);
-
-        // Minimal telemetry header row: live dot + code + status
-        ctx.fillStyle = isLearned || node.isFork ? pal.accent : isVisited ? col.hex : pal.muted;
-        ctx.beginPath();
-        ctx.arc(minX + padX + dotR, minY + cardH * 0.25, dotR, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.font = `500 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.ink;
-        ctx.fillText(node.code, minX + padX + dotR * 2 + 6, minY + cardH * 0.25);
-
-        if (cardW > 82) {
-          const statusLabel = isLearned ? "DONE" : isVisited ? "REACHED" : node.isFork ? "SPLIT" : "LOCK";
-          ctx.font = `400 ${clamp(cardW * 0.068, 7.5, 9.5).toFixed(1)}px "JetBrains Mono", monospace`;
-          ctx.textAlign = "right";
-          ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.muted;
-          ctx.fillText(statusLabel, minX + cardW - padX, minY + cardH * 0.25);
-
-          // Thin internal hairline rule
-          ctx.strokeStyle = pal.plateHairline;
-          ctx.lineWidth = 0.7;
-          ctx.beginPath();
-          ctx.moveTo(minX + padX, minY + cardH * 0.42);
-          ctx.lineTo(minX + cardW - padX, minY + cardH * 0.42);
-          ctx.stroke();
-
-          // Clean readable title
-          ctx.textAlign = "left";
-          ctx.fillStyle = pal.ink;
-          ctx.font = `500 ${clamp(cardW * 0.095, 9, 13).toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
-          ctx.fillText(node.title, minX + padX, minY + cardH * 0.63, cardW - padX * 2);
-
-          // Subtitle / time slot
-          ctx.fillStyle = pal.muted;
-          ctx.font = `400 ${clamp(cardW * 0.068, 7.5, 9.5).toFixed(1)}px "JetBrains Mono", monospace`;
-          ctx.fillText(node.yearSlot, minX + padX, minY + cardH * 0.82, cardW - padX * 2);
-        }
-      }
-
-      if (dist < 125 && cardW > 18) {
-        hitboxes.push({
-          nodeId: node.id,
-          dist,
-          x1: minX - 8,
-          y1: minY - 8,
-          x2: minX + cardW + 8,
-          y2: minY + cardH + 8,
-        });
-      }
-    }
-
-    if (dist < 120) {
-      const hr = Math.max(12, scaleR * 1.1);
+    // Beacon star clickable hitbox
+    if (dist < 135) {
+      const hr = Math.max(16, scaleR * 1.35);
       hitboxes.push({
         nodeId: node.id,
         dist,
@@ -839,6 +755,149 @@ export function createRoad3D({
         y1: pCore.y - hr,
         x2: pCore.x + hr,
         y2: pCore.y + hr,
+      });
+    }
+
+    if (codeReveal > 0.04) {
+      const side = node.side || 1;
+      // Anchor smoothly offset laterally & gently above star
+      const floatOff = reducedMotion ? 0 : Math.sin(nowSec * 0.9 + node.t * 10) * 0.08;
+      const leaderLen = (18 + 38 * detailReveal) * clamp(28 / Math.max(14, dist), 0.72, 1.35);
+      const liftY = 18 * clamp(28 / Math.max(14, dist), 0.7, 1.25);
+
+      const anchorX = pCore.x + side * leaderLen;
+      const rawAnchorY = pCore.y - liftY + floatOff * 18;
+      // Keep unfurled typography cleanly between top 2D map HUD and bottom prompt bar
+      const anchorY = clamp(rawAnchorY, 152, Math.max(180, height - 245));
+      const elbowX = pCore.x + side * (leaderLen * 0.36);
+      const elbowY = anchorY;
+
+      // Subtle rising parallax drift while unfurling
+      const slideY = (1 - detailReveal) * 8;
+      const textStartX = anchorX + side * 10;
+      const textY = anchorY + slideY;
+
+      ctx.textAlign = side > 0 ? "left" : "right";
+      ctx.textBaseline = "middle";
+
+      // Hairline optical callout leader (draws smoothly outward as you approach!)
+      ctx.save();
+      ctx.globalAlpha = alpha * codeReveal * (isHovered ? 0.95 : 0.56);
+      ctx.strokeStyle = activeHex;
+      ctx.lineWidth = isHovered ? 1.15 : 0.85;
+      ctx.beginPath();
+      ctx.moveTo(pCore.x + side * (gap + 3), pCore.y - 2);
+      ctx.lineTo(elbowX, elbowY + slideY);
+      ctx.lineTo(anchorX, anchorY + slideY);
+      ctx.stroke();
+
+      // Tiny anchor pinpoint dot at end of leader line
+      ctx.fillStyle = activeHex;
+      ctx.beginPath();
+      ctx.arc(anchorX, anchorY + slideY, isHovered ? 2.4 : 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Whisper-soft edgeless radial cushion behind floating text (zero box border, effortless legibility!)
+      if (detailReveal > 0.1) {
+        const cushionX = textStartX + side * 95;
+        const cushionR = 135;
+        const cGrad = ctx.createRadialGradient(cushionX, textY + 12, 8, cushionX, textY + 12, cushionR);
+        if (pal.isDark) {
+          cGrad.addColorStop(0, `rgba(0, 0, 0, ${(0.56 * detailReveal).toFixed(3)})`);
+          cGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        } else {
+          cGrad.addColorStop(0, `rgba(246, 246, 245, ${(0.72 * detailReveal).toFixed(3)})`);
+          cGrad.addColorStop(1, "rgba(246, 246, 245, 0)");
+        }
+        ctx.fillStyle = cGrad;
+        ctx.fillRect(cushionX - cushionR, textY - 68, cushionR * 2, 165);
+      }
+
+      // Line 1: Monospace coordinate code + live status dot (always shows once in mid-range)
+      const codeSize = clamp(12.5 * Math.pow(32 / Math.max(18, dist), 0.25), 11, 14.5);
+      ctx.save();
+      ctx.globalAlpha = alpha * codeReveal;
+      if (pal.isDark) {
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "rgba(0,0,0,0.9)";
+      }
+      ctx.font = `600 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.fillStyle = isLearned || node.isFork ? pal.accent : activeHex;
+      const statusTag = isLearned ? " · 已学完" : isVisited ? " · 已抵达" : node.isFork ? " · 跃迁奇点" : "";
+      const metaLine = `${node.code}${detailReveal > 0.35 ? `  ${node.yearSlot}${statusTag}` : ""}`;
+      ctx.fillText(metaLine, textStartX, textY);
+      ctx.restore();
+
+      // Line 2 + Fading Hairline Shelf + Line 3: Unfurl smoothly as you fly closer!
+      let hitW = 84;
+      let hitH = 28;
+      if (detailReveal > 0.04) {
+        const titleSize = clamp(19 * Math.pow(28 / Math.max(16, dist), 0.28), 15, 22);
+        ctx.save();
+        ctx.globalAlpha = alpha * detailReveal;
+        if (pal.isDark) {
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = "rgba(0,0,0,0.92)";
+        }
+        ctx.font = `500 ${titleSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillStyle = isHovered ? (pal.isDark ? "#FFFFFF" : pal.accent) : pal.ink;
+        ctx.fillText(node.title, textStartX, textY + titleSize + 5);
+        const titleW = ctx.measureText(node.title).width;
+        hitW = Math.max(130, titleW + 24);
+        ctx.restore();
+
+        // Architectural fading hairline rule underneath title (NO box enclosure!)
+        const shelfLen = Math.min(260, Math.max(110, titleW + 34)) * (0.45 + 0.55 * detailReveal);
+        const shelfY = textY + titleSize + 21;
+        const shelfGrad = ctx.createLinearGradient(
+          textStartX, shelfY,
+          textStartX + side * shelfLen, shelfY
+        );
+        shelfGrad.addColorStop(0, `rgba(${activeRgb}, ${(isHovered ? 0.92 : 0.55) * detailReveal})`);
+        shelfGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = shelfGrad;
+        ctx.lineWidth = isHovered ? 1.3 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(textStartX, shelfY);
+        ctx.lineTo(textStartX + side * shelfLen, shelfY);
+        ctx.stroke();
+
+        // Line 3: Compact subtitle + clickable affordance hint
+        ctx.save();
+        ctx.globalAlpha = alpha * detailReveal * 0.84;
+        if (pal.isDark) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "rgba(0,0,0,0.9)";
+        }
+        ctx.font = `400 12px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillStyle = pal.muted;
+        const subText = node.subtitle.length > 26 ? `${node.subtitle.slice(0, 26)}…` : node.subtitle;
+        ctx.fillText(subText, textStartX, shelfY + 17);
+        hitH = titleSize + 52;
+        ctx.restore();
+
+        if (cueReveal > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = alpha * cueReveal * (isHovered ? 1 : 0.88);
+          ctx.font = `500 11px "JetBrains Mono", "PingFang SC", monospace`;
+          ctx.fillStyle = isHovered || isLearned || node.isFork ? pal.accent : activeHex;
+          ctx.fillText("展开讲解  →", textStartX, shelfY + 37);
+          hitH = titleSize + 72;
+          ctx.restore();
+        }
+      }
+
+      // Clickable hitbox covers the entire floating borderless text cluster
+      const hx1 = side > 0 ? textStartX - 8 : textStartX - hitW - 8;
+      const hx2 = side > 0 ? textStartX + hitW + 8 : textStartX + 8;
+      hitboxes.push({
+        nodeId: node.id,
+        dist,
+        x1: hx1,
+        y1: textY - 14,
+        x2: hx2,
+        y2: textY + hitH,
       });
     }
 
@@ -857,21 +916,32 @@ export function createRoad3D({
     ctx.save();
     ctx.globalAlpha = 1 - fog;
 
-    const fontSize = clamp(11 * (28 / p.z), 9, 12.5);
-    ctx.font = `500 ${fontSize.toFixed(1)}px "JetBrains Mono", "PingFang SC", monospace`;
-    const tw = ctx.measureText(item.text).width + 18;
-    const th = fontSize + 10;
-
-    ctx.fillStyle = isActive ? col.hex : pal.plateFill;
-    ctx.strokeStyle = isActive ? col.hex : `rgba(${col.rgb}, 0.72)`;
-    ctx.lineWidth = isActive ? 1.2 : 0.8;
-    ctx.fillRect(p.x - tw * 0.5, p.y - th * 0.5, tw, th);
-    ctx.strokeRect(p.x - tw * 0.5, p.y - th * 0.5, tw, th);
-
-    ctx.fillStyle = isActive ? (pal.isDark ? "#050507" : "#FFFFFF") : pal.ink;
+    // Borderless floating directional label + whisper underline (zero pill box!)
+    const fontSize = clamp(12.5 * (28 / p.z), 10, 14);
+    ctx.font = `${isActive ? "600" : "400"} ${fontSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
+    const tw = ctx.measureText(item.text).width;
+    if (pal.isDark) {
+      ctx.shadowBlur = isActive ? 14 : 8;
+      ctx.shadowColor = isActive ? col.hex : "rgba(0,0,0,0.9)";
+    }
+    ctx.fillStyle = isActive ? col.hex : pal.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(item.text, p.x, p.y + 0.5);
+    ctx.fillText(item.text, p.x, p.y);
+    ctx.shadowBlur = 0;
+
+    // Fading optical underline under active/inactive fork direction
+    const lg = ctx.createLinearGradient(p.x - tw * 0.65, p.y + 11, p.x + tw * 0.65, p.y + 11);
+    lg.addColorStop(0, "rgba(0,0,0,0)");
+    lg.addColorStop(0.5, `rgba(${col.rgb}, ${isActive ? 0.9 : 0.4})`);
+    lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = isActive ? 1.4 : 0.9;
+    ctx.beginPath();
+    ctx.moveTo(p.x - tw * 0.65, p.y + 11);
+    ctx.lineTo(p.x + tw * 0.65, p.y + 11);
+    ctx.stroke();
+
     ctx.restore();
   }
 
@@ -1046,9 +1116,9 @@ export function createRoad3D({
       }
     }
     const forkLabels = [
-      { br: getBranchById("branch-a"), x: -13, y: 6.5, z: FORK_Z + 28, text: "← VLA 进阶" },
-      { br: getBranchById("branch-b"), x: -0.5, y: 2.2, z: FORK_Z + 32, text: "↑ 世界模型/WAM" },
-      { br: getBranchById("branch-c"), x: 11.4, y: -4.2, z: FORK_Z + 28, text: "经验/新范式 →" },
+      { br: getBranchById("branch-a"), x: -17.5, y: 10.5, z: FORK_Z + 38, text: "← VLA 进阶" },
+      { br: getBranchById("branch-b"), x: 0.0, y: 7.4, z: FORK_Z + 40, text: "↑ 世界模型/WAM" },
+      { br: getBranchById("branch-c"), x: 17.0, y: -9.8, z: FORK_Z + 42, text: "经验/新范式 →" },
     ];
     for (const fl of forkLabels) {
       const dist = (fl.x - camX) * basis.fx + (fl.y - camY) * basis.fy + (fl.z - camZ) * basis.fz;
