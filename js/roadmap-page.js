@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=5";
 import {
   loadState,
   saveState,
@@ -7,10 +7,10 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js";
-import { createMap2D } from "./map2d.js";
-import { createRoad3D } from "./road3d.js";
-import { renderMarkdown } from "./markdown.js";
+} from "./store.js?v=5";
+import { createMap2D } from "./map2d.js?v=5";
+import { createRoad3D } from "./road3d.js?v=5";
+import { renderMarkdown } from "./markdown.js?v=5";
 
 let state = loadState();
 let openNodeId = null;
@@ -166,7 +166,7 @@ const road = createRoad3D({
 
     // Sync auto walk visual
     el.autoWalkBtn.classList.toggle("is-active", pose.autoWalk);
-    el.autoWalkBtn.textContent = pose.autoWalk ? "暂停漫步 ❚❚" : "自动前进 ▸";
+    el.autoWalkBtn.textContent = pose.autoWalk ? "暂停巡航 ❚❚" : "自动巡航 ▸";
 
     // Sync 2D curved map cursor
     map2d.update({
@@ -213,8 +213,8 @@ function syncHudCounters() {
   const visited = Object.keys(state.visitedNodes || {}).length;
   const learned = Object.keys(state.learnedNodes || {}).length;
   const total = NODES.length;
-  el.telemetryProgress.textContent = `已过 ${visited}/${total}`;
-  el.popoverStat.textContent = `已经过 ${visited} / ${total} · 已学 ${learned}`;
+    el.telemetryProgress.textContent = `已达 ${visited}/${total}`;
+    el.popoverStat.textContent = `已抵达 ${visited} / ${total} · 已学 ${learned}`;
 }
 syncHudCounters();
 

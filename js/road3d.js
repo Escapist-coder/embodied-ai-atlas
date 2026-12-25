@@ -1,11 +1,14 @@
 /**
  * =========================================================================
- * 第一视角 3D 深空粒子与光影长路引擎（纯 Canvas 2D + 叠加发光，零外部依赖）
+ * 第一视角 3D 宇宙星际穿梭引擎（纯 Canvas 2D + 叠加发光，零外部依赖）
  * =========================================================================
- * 视觉美学：
- * - 深空星轨（dark，默认）：深邃午夜星云 + 大气散射星环巨星 + 悬浮发光能量轨道 +
- *   流光粒子与星尘穿梭 + 玻璃光棱里程碑门架 + 地面倒影光斑 + 三色分枝星轨
- * - 星昼银白（light）：博物馆级银白极简宇宙 + 细点阵星环 + 铂灰与陶土/松青光轨
+ * 无道路、无地面、无地平线！
+ * - 真 3D (X, Y, Z) 零重力空间穿梭：航线在三维深空中起伏盘旋，M7 奇点处向三个高度与方向绽放
+ * - 540 颗无限循环 3D 视差星海 + 加速/跃迁径向星光拉丝（Warp Streaks）
+ * - 游弋的星云光幕 + 远景冰蓝大气星环巨星 + 旋臂星系微光
+ * - 纤细发光星流轨迹 + 螺旋伴飞微粒（替代地面道路）
+ * - 悬浮轨道信标恒星（旋转星环 + 脉冲核）+ 晶透全息节点牌
+ * - 拖拽 360° 俯仰 + 偏航自由环顾
  */
 
 import {
@@ -18,78 +21,62 @@ import {
   getNodeById,
 } from "./roadmap-data.js";
 
-const ROAD_HALF_WIDTH = 3.25;
-const CAMERA_HEIGHT = 2.65;
 const NEAR_CLIP = 1.0;
-const FAR_CLIP = 260;
+const FAR_CLIP = 310;
 
 const BRANCH_COLORS = {
   dark: {
-    main: { rgb: "168, 206, 255", hex: "#A8CEFF" },
-    "branch-a": { rgb: "238, 118, 72", hex: "#EE7648" }, // Solar terracotta amber
-    "branch-b": { rgb: "94, 212, 224", hex: "#5ED4E0" }, // Aurora glacier cyan
-    "branch-c": { rgb: "136, 158, 245", hex: "#889EF5" }, // Astral periwinkle
+    main: { rgb: "162, 206, 255", hex: "#A2CEFF" },
+    "branch-a": { rgb: "242, 124, 74", hex: "#F27C4A" }, // Solar amber
+    "branch-b": { rgb: "94, 218, 228", hex: "#5EDAE4" }, // Aurora cyan
+    "branch-c": { rgb: "144, 166, 248", hex: "#90A6F8" }, // Astral periwinkle
   },
   light: {
-    main: { rgb: "52, 60, 72", hex: "#343C48" },
+    main: { rgb: "44, 54, 68", hex: "#2C3644" },
     "branch-a": { rgb: "200, 82, 42", hex: "#C8522A" },
-    "branch-b": { rgb: "44, 128, 124", hex: "#2C807C" },
-    "branch-c": { rgb: "76, 98, 168", hex: "#4C62A8" },
+    "branch-b": { rgb: "40, 128, 124", hex: "#28807C" },
+    "branch-c": { rgb: "74, 96, 168", hex: "#4A60A8" },
   },
 };
 
 const PALETTES = {
   dark: {
     isDark: true,
-    skyTop: "#02040A",
-    skyMid: "#060D1B",
-    skyHorizon: "#0D1A2E",
-    abyssMid: "#070E1A",
-    abyssNear: "#03060C",
-    horizonGlow: "rgba(92, 148, 224, 0.24)",
-    nebula1: "rgba(58, 116, 198, 0.22)",
-    nebula2: "rgba(96, 72, 168, 0.16)",
-    nebula3: "rgba(222, 108, 64, 0.14)",
-    gridLine: "rgba(136, 182, 244, 0.085)",
-    roadSurface: "rgba(18, 30, 52, 0.56)",
-    roadSurfaceOther: "rgba(12, 20, 36, 0.36)",
-    roadInnerGrid: "rgba(168, 206, 255, 0.14)",
-    planetBody: "#050912",
-    planetRim: "rgba(128, 194, 255, 0.72)",
-    planetGlow: "rgba(72, 142, 232, 0.26)",
-    ringColor: "rgba(162, 204, 255, 0.24)",
-    starColor: "#E8F2FF",
-    glassFill: "rgba(8, 15, 28, 0.90)",
-    glassInnerTop: "rgba(180, 218, 255, 0.14)",
-    ink: "#F2F7FF",
-    muted: "rgba(196, 214, 238, 0.64)",
-    accent: "#EE7648",
-    accentRgb: "238, 118, 72",
+    bgTop: "#010308",
+    bgMid: "#040916",
+    bgBot: "#081224",
+    nebulaA: "rgba(44, 98, 186, 0.22)",
+    nebulaB: "rgba(96, 62, 168, 0.16)",
+    nebulaC: "rgba(218, 98, 58, 0.13)",
+    nebulaD: "rgba(56, 158, 178, 0.14)",
+    planetBody: "#040812",
+    planetRim: "rgba(138, 202, 255, 0.78)",
+    planetGlow: "rgba(72, 146, 240, 0.28)",
+    ringColor: "rgba(166, 208, 255, 0.22)",
+    glassFill: "rgba(6, 13, 25, 0.94)",
+    glassTop: "rgba(182, 220, 255, 0.16)",
+    ink: "#F3F8FF",
+    muted: "rgba(192, 212, 238, 0.68)",
+    accent: "#F27C4A",
+    accentRgb: "242, 124, 74",
   },
   light: {
     isDark: false,
-    skyTop: "#F6F7F9",
-    skyMid: "#EDF0F4",
-    skyHorizon: "#E4E8EE",
-    abyssMid: "#ECEFF3",
-    abyssNear: "#F5F6F8",
-    horizonGlow: "rgba(200, 120, 82, 0.08)",
-    nebula1: "rgba(120, 148, 188, 0.10)",
-    nebula2: "rgba(148, 134, 178, 0.08)",
-    nebula3: "rgba(214, 122, 78, 0.09)",
-    gridLine: "rgba(42, 52, 66, 0.065)",
-    roadSurface: "rgba(255, 255, 255, 0.86)",
-    roadSurfaceOther: "rgba(242, 245, 248, 0.65)",
-    roadInnerGrid: "rgba(42, 52, 66, 0.11)",
-    planetBody: "#E7EBF0",
-    planetRim: "rgba(52, 66, 86, 0.34)",
+    bgTop: "#F8F9FB",
+    bgMid: "#F0F2F6",
+    bgBot: "#E6EBF1",
+    nebulaA: "rgba(120, 148, 188, 0.10)",
+    nebulaB: "rgba(148, 134, 178, 0.07)",
+    nebulaC: "rgba(214, 122, 78, 0.09)",
+    nebulaD: "rgba(86, 148, 152, 0.08)",
+    planetBody: "#E8ECF1",
+    planetRim: "rgba(48, 62, 82, 0.34)",
     planetGlow: "rgba(116, 138, 172, 0.14)",
-    ringColor: "rgba(52, 66, 86, 0.16)",
-    starColor: "#2C3542",
-    glassFill: "rgba(255, 255, 255, 0.86)",
-    glassInnerTop: "rgba(255, 255, 255, 0.6)",
+    ringColor: "rgba(48, 62, 82, 0.15)",
+    glassFill: "rgba(255, 255, 255, 0.90)",
+    glassTop: "rgba(255, 255, 255, 0.65)",
     ink: "#1E242E",
-    muted: "rgba(66, 76, 92, 0.62)",
+    muted: "rgba(66, 76, 92, 0.64)",
     accent: "#C8522A",
     accentRgb: "200, 82, 42",
   },
@@ -115,18 +102,19 @@ function seeded(seed) {
   return x - Math.floor(x);
 }
 
-/**
- * 预生成高质量软光斑贴图，用于零开销叠加泛光（60fps 秘诀）
- */
-function makeGlowSprite(size, innerHex, outerRgba) {
+function wrapMod(val, min, span) {
+  return ((((val - min) % span) + span) % span) + min;
+}
+
+function makeGlowSprite(size, inner, outer) {
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const g = c.getContext("2d");
   const r = size * 0.5;
   const grad = g.createRadialGradient(r, r, 0, r, r, r);
-  grad.addColorStop(0, innerHex);
-  grad.addColorStop(0.22, outerRgba);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.2, outer);
   grad.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -147,13 +135,11 @@ export function createRoad3D({
   const splines = buildBranchSplines();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Offscreen additive glow sprites
-  const glowBlue = makeGlowSprite(128, "rgba(220,240,255,0.95)", "rgba(94,164,255,0.34)");
-  const glowCyan = makeGlowSprite(128, "rgba(215,252,255,0.95)", "rgba(94,212,224,0.35)");
-  const glowAmber = makeGlowSprite(128, "rgba(255,236,214,0.95)", "rgba(238,118,72,0.38)");
-  const glowIndigo = makeGlowSprite(128, "rgba(228,234,255,0.95)", "rgba(136,158,245,0.34)");
-
-  const getGlowSprite = (bId) =>
+  const glowBlue = makeGlowSprite(128, "rgba(232,244,255,0.98)", "rgba(104,174,255,0.34)");
+  const glowCyan = makeGlowSprite(128, "rgba(224,254,255,0.98)", "rgba(94,218,228,0.35)");
+  const glowAmber = makeGlowSprite(128, "rgba(255,240,220,0.98)", "rgba(242,124,74,0.40)");
+  const glowIndigo = makeGlowSprite(128, "rgba(234,238,255,0.98)", "rgba(144,166,248,0.34)");
+  const getGlow = (bId) =>
     bId === "branch-a" ? glowAmber : bId === "branch-b" ? glowCyan : bId === "branch-c" ? glowIndigo : glowBlue;
 
   let width = 1280;
@@ -166,7 +152,7 @@ export function createRoad3D({
   let s = clamp(initialPos?.s ?? 0, 0, splines[branchId].length);
   let nextBranchId = "branch-a";
   let velocity = 0;
-  let bobPhase = 0;
+  let driftPhase = 0;
 
   const keys = { forward: false, backward: false };
   let autoWalk = false;
@@ -174,16 +160,21 @@ export function createRoad3D({
   let isDragging = false;
   let dragMoved = false;
   let dragStartX = 0;
+  let dragStartY = 0;
   let lookOffsetYaw = 0;
   let lookTargetYaw = 0;
+  let lookOffsetPitch = 0;
+  let lookTargetPitch = 0;
   let pointerHoverX = -999;
   let pointerHoverY = -999;
   let hoveredNodeId = null;
 
   const startSample = sampleSplineByS(splines[branchId], s);
-  let camX = startSample.x - startSample.tx * 7;
-  let camZ = startSample.z - startSample.tz * 7;
+  let camX = startSample.x - startSample.tx * 9;
+  let camY = startSample.y - startSample.ty * 9 + 0.6;
+  let camZ = startSample.z - startSample.tz * 9;
   let camYaw = Math.atan2(startSample.tx, startSample.tz);
+  let camPitch = Math.asin(clamp(startSample.ty, -0.7, 0.7));
 
   let teleport = null;
   let hitboxes = [];
@@ -197,53 +188,55 @@ export function createRoad3D({
     return { node, s: targetS, sp };
   });
 
-  // 1. Deep panoramic starfield (360° angular coordinates so stars rotate smoothly with yaw!)
-  const stars = [];
-  const starHues = ["#FFFFFF", "#CFE4FF", "#FFE5CA", "#C9F3FF", "#DCD9FF"];
-  for (let i = 0; i < 340; i++) {
-    stars.push({
-      angle: seeded(i * 3.7 + 1) * Math.PI * 2,
-      elev: 0.01 + Math.pow(seeded(i * 7.1 + 2), 1.35) * 0.72,
-      size: 0.8 + Math.pow(seeded(i * 11.3 + 3), 2.6) * 2.4,
-      twinkleSpeed: 0.8 + seeded(i * 5.9 + 4) * 2.2,
-      phase: seeded(i * 13.7 + 5) * Math.PI * 2,
-      color: starHues[i % starHues.length],
-      flare: i % 26 === 0,
+  // 1. 540 True 3D Looping Warp Stars surrounding the traveler in ALL directions
+  const STAR_SPAN_X = 240;
+  const STAR_SPAN_Y = 170;
+  const STAR_SPAN_Z = 240;
+  const starColors = ["#FFFFFF", "#D4E8FF", "#FFE4C9", "#CCF6FF", "#DDD9FF"];
+  const stars3d = [];
+  for (let i = 0; i < 540; i++) {
+    stars3d.push({
+      wx: (seeded(i * 3.1 + 1) - 0.5) * STAR_SPAN_X,
+      wy: (seeded(i * 7.3 + 2) - 0.5) * STAR_SPAN_Y,
+      wz: (seeded(i * 11.7 + 3) - 0.5) * STAR_SPAN_Z,
+      size: 0.9 + Math.pow(seeded(i * 5.9 + 4), 2.3) * 2.4,
+      phase: seeded(i * 13.1 + 5) * Math.PI * 2,
+      twinkle: 0.7 + seeded(i * 4.7 + 6) * 1.9,
+      color: starColors[i % starColors.length],
+      hero: i % 38 === 0,
     });
   }
 
-  // 2. 3D floating stardust particles orbiting along the entire road network
-  const dust = [];
-  for (let i = 0; i < 240; i++) {
-    const br = BRANCHES[i % BRANCHES.length];
-    const sp = sampleSplineByS(splines[br.id], seeded(i * 2.9 + 11) * splines[br.id].length);
-    const lat = (seeded(i * 6.3 + 17) - 0.5) * 44;
-    const y = 0.6 + seeded(i * 9.7 + 23) * 14;
-    dust.push({
-      x: sp.x + sp.rx * lat,
-      y,
-      z: sp.z + sp.rz * lat,
-      baseY: y,
-      branchId: br.id,
-      size: 1.2 + seeded(i * 4.1 + 31) * 2.2,
-      phase: seeded(i * 8.3 + 37) * Math.PI * 2,
-      speed: 0.4 + seeded(i * 12.1 + 41) * 0.8,
-    });
-  }
-
-  // 3. Delicate orbital stream dots racing along each branch curb toward future nodes
-  const streamParticles = [];
+  // 2. Helical braided micro-particles orbiting along each star-stream filament
+  const helixParticles = [];
   for (const br of BRANCHES) {
-    const count = br.id === "main" ? 26 : 20;
+    const count = br.id === "main" ? 72 : 56;
     for (let i = 0; i < count; i++) {
-      streamParticles.push({
+      helixParticles.push({
         branchId: br.id,
-        offset: i / count,
-        side: i % 2 === 0 ? -1 : 1,
-        speed: br.id === "main" ? 0.055 : 0.068,
-        lift: 0.25 + (i % 3) * 0.2,
+        uBase: i / count,
+        angleOff: (i / count) * Math.PI * 10,
+        radius: 1.45 + (i % 4) * 0.55,
+        speed: br.id === "main" ? 0.032 : 0.04,
+        size: 1.2 + (i % 3) * 0.65,
+        dir: i % 2 === 0 ? 1 : -1,
       });
     }
+  }
+
+  // 3. Soft distant spiral galaxy dots off to port side of cosmos
+  const galaxyDots = [];
+  for (let i = 0; i < 140; i++) {
+    const arm = i % 3;
+    const dist = Math.pow(seeded(i * 2.3 + 9), 0.75);
+    const theta = arm * ((Math.PI * 2) / 3) + dist * 3.8 + (seeded(i * 8.1) - 0.5) * 0.55;
+    galaxyDots.push({
+      lx: Math.cos(theta) * dist,
+      ly: Math.sin(theta) * dist * 0.34,
+      size: 0.8 + (1 - dist) * 1.5,
+      alpha: (1 - dist * 0.75) * 0.75,
+      hue: i % 4 === 0 ? "#FFE2C4" : "#BFE0FF",
+    });
   }
 
   function resize() {
@@ -256,375 +249,310 @@ export function createRoad3D({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function project(wx, wy, wz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
+  function makeBasis(yaw, pitch) {
+    const sy = Math.sin(yaw);
+    const cy = Math.cos(yaw);
+    const sp = Math.sin(pitch);
+    const cp = Math.cos(pitch);
+    return {
+      fx: sy * cp, fy: sp, fz: cy * cp,
+      rx: cy, ry: 0, rz: -sy,
+      ux: -sy * sp, uy: cp, uz: -cy * sp,
+    };
+  }
+
+  function project(wx, wy, wz, eyeX, eyeY, eyeZ, b, focal) {
     const dx = wx - eyeX;
     const dy = wy - eyeY;
     const dz = wz - eyeZ;
-    const cz = dx * fx + dz * fz;
+    const cz = dx * b.fx + dy * b.fy + dz * b.fz;
     if (cz < NEAR_CLIP || cz > FAR_CLIP) return null;
-    const cx = dx * rx + dz * rz;
+    const cx = dx * b.rx + dy * b.ry + dz * b.rz;
+    const cy = dx * b.ux + dy * b.uy + dz * b.uz;
     return {
       x: width * 0.5 + (cx / cz) * focal,
-      y: horizonY - (dy / cz) * focal,
+      y: height * 0.5 - (cy / cz) * focal,
       z: cz,
       scale: focal / cz,
     };
   }
 
-  function angleToScreenX(worldAngle, yaw, focal) {
-    let rel = worldAngle - yaw;
-    while (rel > Math.PI) rel -= Math.PI * 2;
-    while (rel < -Math.PI) rel += Math.PI * 2;
-    if (Math.abs(rel) > 1.25) return null;
-    return width * 0.5 + Math.tan(rel) * focal;
+  function projectDir(dx, dy, dz, b, focal) {
+    const cz = dx * b.fx + dy * b.fy + dz * b.fz;
+    if (cz <= 0.1) return null;
+    const cx = dx * b.rx + dy * b.ry + dz * b.rz;
+    const cy = dx * b.ux + dy * b.uy + dz * b.uz;
+    return {
+      x: width * 0.5 + (cx / cz) * focal,
+      y: height * 0.5 - (cy / cz) * focal,
+      cz,
+    };
   }
 
-  function drawCosmosBackdrop(pal, horizonY, yaw, focal, nowSec) {
-    // Deep cosmic gradient sky
-    const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
-    sky.addColorStop(0, pal.skyTop);
-    sky.addColorStop(0.6, pal.skyMid);
-    sky.addColorStop(1, pal.skyHorizon);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, width, horizonY + 12);
+  function drawDeepSpaceBackdrop(pal, b, focal, nowSec) {
+    // Rich obsidian-indigo cosmic void gradient (NO flat horizon line!)
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, pal.bgTop);
+    bg.addColorStop(0.55, pal.bgMid);
+    bg.addColorStop(1, pal.bgBot);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
 
-    // Abyss reflective floor
-    const abyss = ctx.createLinearGradient(0, horizonY, 0, height);
-    abyss.addColorStop(0, pal.skyHorizon);
-    abyss.addColorStop(0.28, pal.abyssMid);
-    abyss.addColorStop(1, pal.abyssNear);
-    ctx.fillStyle = abyss;
-    ctx.fillRect(0, horizonY, width, height - horizonY);
+    const drift = reducedMotion ? 0 : Math.sin(nowSec * 0.06) * 0.035;
 
-    // Volumetric parallax nebula clouds
-    const drawNebula = (angle, yFrac, rx, ry, color) => {
-      const sx = angleToScreenX(angle, yaw, focal);
-      if (sx === null) return;
-      const sy = horizonY * yFrac;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.scale(1, ry / rx);
-      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, rx);
-      grad.addColorStop(0, color);
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drift = reducedMotion ? 0 : Math.sin(nowSec * 0.08) * 0.04;
+    // Volumetric drifting nebula clouds anchored in 3D sky directions
+    const nebulae = [
+      { dx: -0.45 + drift, dy: 0.22, dz: 0.88, r: width * 0.46, color: pal.nebulaA },
+      { dx: 0.42 - drift, dy: -0.18, dz: 0.89, r: width * 0.42, color: pal.nebulaB },
+      { dx: -0.06, dy: 0.05 + drift * 0.6, dz: 1.0, r: width * 0.36, color: pal.nebulaC },
+      { dx: 0.12 + drift * 0.5, dy: 0.36, dz: 0.92, r: width * 0.34, color: pal.nebulaD },
+    ];
     if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-    drawNebula(-0.42 + drift, 0.56, width * 0.42, height * 0.24, pal.nebula1);
-    drawNebula(0.36 - drift, 0.44, width * 0.36, height * 0.22, pal.nebula2);
-    drawNebula(0.05 + drift * 0.5, 0.96, width * 0.46, height * 0.16, pal.nebula3);
+    for (const n of nebulae) {
+      const p = projectDir(n.dx, n.dy, n.dz, b, focal);
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(n.r) || n.r <= 0) continue;
+      const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, n.r);
+      g.addColorStop(0, n.color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.globalCompositeOperation = "source-over";
 
-    // Twinkling starfield
-    for (let i = 0; i < stars.length; i++) {
-      const st = stars[i];
-      const sx = angleToScreenX(st.angle, yaw, focal);
-      if (sx === null) continue;
-      const sy = horizonY - st.elev * focal * 0.92;
-      if (sy < -10 || sy > horizonY + 2) continue;
-
-      const twinkle = reducedMotion ? 0.78 : 0.45 + 0.55 * (Math.sin(nowSec * st.twinkleSpeed + st.phase) * 0.5 + 0.5);
-      ctx.globalAlpha = pal.isDark ? twinkle * 0.92 : twinkle * 0.22;
-      ctx.fillStyle = pal.isDark ? st.color : pal.starColor;
-      ctx.beginPath();
-      ctx.arc(sx, sy, st.size * 0.65, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Tiny cross flare on brightest hero stars in dark space
-      if (st.flare && pal.isDark) {
-        ctx.strokeStyle = st.color;
-        ctx.lineWidth = 0.7;
-        const fl = st.size * 3.8 * twinkle;
-        ctx.globalAlpha = twinkle * 0.45;
-        ctx.beginPath();
-        ctx.moveTo(sx - fl, sy); ctx.lineTo(sx + fl, sy);
-        ctx.moveTo(sx, sy - fl); ctx.lineTo(sx, sy + fl);
-        ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // Monumental ringed horizon planet with atmospheric Fresnel scatter rim
-    const pAngle = 0.34;
-    const pScreenX = angleToScreenX(pAngle, yaw, focal);
-    if (pScreenX !== null) {
-      const pR = Math.min(width, height) * 0.21;
-      const pY = horizonY - pR * 0.36;
-
-      // Outer atmospheric halo
+    // Distant tilted spiral galaxy off port-bow
+    const galDir = projectDir(-0.56, 0.26, 0.78, b, focal);
+    if (galDir && Number.isFinite(galDir.x) && Number.isFinite(galDir.y)) {
+      const gR = Math.min(width, height) * 0.19;
+      ctx.save();
+      ctx.translate(galDir.x, galDir.y);
+      ctx.rotate(-0.34);
       if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-      const halo = ctx.createRadialGradient(pScreenX, pY, pR * 0.86, pScreenX, pY, pR * 1.65);
+      const outerGal = ctx.createRadialGradient(0, 0, 2, 0, 0, gR * 0.95);
+      outerGal.addColorStop(0, pal.isDark ? "rgba(128,176,255,0.22)" : "rgba(60,72,92,0.06)");
+      outerGal.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = outerGal;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, gR * 1.1, gR * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const core = ctx.createRadialGradient(0, 0, 1, 0, 0, gR * 0.44);
+      core.addColorStop(0, pal.isDark ? "rgba(255,238,214,0.72)" : "rgba(60,72,92,0.18)");
+      core.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, gR * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+      for (const gd of galaxyDots) {
+        ctx.globalAlpha = pal.isDark ? Math.min(1, gd.alpha * 1.15) : gd.alpha * 0.34;
+        ctx.fillStyle = pal.isDark ? gd.hue : pal.ink;
+        ctx.fillRect(gd.lx * gR, gd.ly * gR, gd.size * 1.15, gd.size * 1.15);
+      }
+      ctx.restore();
+    }
+
+    // Distant monumental ringed planet floating off starboard bow
+    const pDir = projectDir(0.46, 0.14, 0.88, b, focal);
+    if (pDir) {
+      const pR = Math.min(width, height) * 0.20;
+      const pX = pDir.x;
+      const pY = pDir.y;
+
+      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+      const halo = ctx.createRadialGradient(pX, pY, pR * 0.86, pX, pY, pR * 1.65);
       halo.addColorStop(0, pal.planetGlow);
       halo.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(pScreenX, pY, pR * 1.65, 0, Math.PI * 2);
+      ctx.arc(pX, pY, pR * 1.65, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalCompositeOperation = "source-over";
 
-      // Back half of tilted orbital rings
+      // Back orbital rings
       ctx.save();
-      ctx.translate(pScreenX, pY);
-      ctx.rotate(-0.22);
-      for (const rm of [1.48, 1.72, 1.98]) {
+      ctx.translate(pX, pY);
+      ctx.rotate(-0.26);
+      for (const rm of [1.46, 1.72, 2.0]) {
         ctx.strokeStyle = pal.ringColor;
-        ctx.lineWidth = rm === 1.72 ? 2.2 : 0.9;
+        ctx.lineWidth = rm === 1.72 ? 2.1 : 0.85;
         ctx.beginPath();
         ctx.ellipse(0, 0, pR * rm, pR * rm * 0.19, 0, Math.PI, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Planet silhouette clipped above horizon mist
+      // Planet sphere body
       ctx.save();
       ctx.beginPath();
-      ctx.arc(pScreenX, pY, pR, 0, Math.PI * 2);
+      ctx.arc(pX, pY, pR, 0, Math.PI * 2);
       ctx.clip();
-      const bodyGrad = ctx.createRadialGradient(
-        pScreenX - pR * 0.45, pY - pR * 0.42, pR * 0.1,
-        pScreenX, pY, pR * 1.15
-      );
-      bodyGrad.addColorStop(0, pal.isDark ? "#13243E" : "#F3F5F8");
-      bodyGrad.addColorStop(0.65, pal.planetBody);
-      bodyGrad.addColorStop(1, pal.isDark ? "#020408" : "#D6DCE6");
-      ctx.fillStyle = bodyGrad;
-      ctx.fillRect(pScreenX - pR, pY - pR, pR * 2, pR * 2);
+      const body = ctx.createRadialGradient(pX - pR * 0.45, pY - pR * 0.42, pR * 0.1, pX, pY, pR * 1.2);
+      body.addColorStop(0, pal.isDark ? "#132642" : "#F4F6F9");
+      body.addColorStop(0.65, pal.planetBody);
+      body.addColorStop(1, pal.isDark ? "#010308" : "#D4DBE6");
+      ctx.fillStyle = body;
+      ctx.fillRect(pX - pR, pY - pR, pR * 2, pR * 2);
       ctx.restore();
 
-      // Razor-thin crescent atmospheric rim
+      // Glowing Fresnel crescent rim
       ctx.save();
       ctx.strokeStyle = pal.planetRim;
-      ctx.lineWidth = pal.isDark ? 2.2 : 1.2;
-      ctx.shadowBlur = pal.isDark ? 16 : 0;
-      ctx.shadowColor = pal.planetRim;
+      ctx.lineWidth = pal.isDark ? 2.2 : 1.1;
+      if (pal.isDark) {
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = pal.planetRim;
+      }
       ctx.beginPath();
-      ctx.arc(pScreenX, pY, pR, Math.PI * 0.98, Math.PI * 1.78);
+      ctx.arc(pX, pY, pR, Math.PI * 0.94, Math.PI * 1.76);
       ctx.stroke();
       ctx.restore();
 
-      // Front half of tilted orbital rings
+      // Front orbital rings
       ctx.save();
-      ctx.translate(pScreenX, pY);
-      ctx.rotate(-0.22);
-      for (const rm of [1.48, 1.72, 1.98]) {
+      ctx.translate(pX, pY);
+      ctx.rotate(-0.26);
+      for (const rm of [1.46, 1.72, 2.0]) {
         ctx.strokeStyle = pal.ringColor;
-        ctx.lineWidth = rm === 1.72 ? 2.2 : 0.9;
+        ctx.lineWidth = rm === 1.72 ? 2.1 : 0.85;
         ctx.beginPath();
         ctx.ellipse(0, 0, pR * rm, pR * rm * 0.19, 0, 0, Math.PI);
         ctx.stroke();
       }
       ctx.restore();
     }
-
-    // Horizon atmospheric bloom line
-    const hGlow = ctx.createLinearGradient(0, horizonY - 32, 0, horizonY + 46);
-    hGlow.addColorStop(0, "rgba(0,0,0,0)");
-    hGlow.addColorStop(0.45, pal.horizonGlow);
-    hGlow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = hGlow;
-    ctx.fillRect(0, horizonY - 32, width, 78);
   }
 
-  function drawAbyssGrid(pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    // Faint orbital coordinate deck suspended below the road (at y = -2.0m for depth floating feel!)
-    const deckY = -1.6;
-    const step = 16;
-    const minX = Math.floor((eyeX - 150) / step) * step;
-    const maxX = Math.ceil((eyeX + 150) / step) * step;
-    const minZ = Math.floor((eyeZ - 40) / step) * step;
-    const maxZ = Math.ceil((eyeZ + 220) / step) * step;
+  function drawWarpStarfield(pal, b, eyeX, eyeY, eyeZ, focal, nowSec, streakStrength) {
+    if (pal.isDark) ctx.globalCompositeOperation = "lighter";
 
-    ctx.strokeStyle = pal.gridLine;
-    ctx.lineWidth = 1;
+    for (let i = 0; i < stars3d.length; i++) {
+      const st = stars3d[i];
+      // Infinite camera-centered wrapping box for genuine 3D parallax in all directions
+      const rx = wrapMod(st.wx - eyeX, -STAR_SPAN_X * 0.5, STAR_SPAN_X);
+      const ry = wrapMod(st.wy - eyeY, -STAR_SPAN_Y * 0.5, STAR_SPAN_Y);
+      const rz = wrapMod(st.wz - eyeZ, -STAR_SPAN_Z * 0.5, STAR_SPAN_Z);
+      const wx = eyeX + rx;
+      const wy = eyeY + ry;
+      const wz = eyeZ + rz;
 
-    for (let gx = minX; gx <= maxX; gx += step) {
-      let started = false;
-      ctx.beginPath();
-      for (let gz = minZ; gz <= maxZ; gz += 16) {
-        const p = project(gx, deckY, gz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        if (!p) { started = false; continue; }
-        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-        else ctx.lineTo(p.x, p.y);
+      const p = project(wx, wy, wz, eyeX, eyeY, eyeZ, b, focal);
+      if (!p) continue;
+      if (p.x < -20 || p.x > width + 20 || p.y < -20 || p.y > height + 20) continue;
+
+      const depthFade = clamp(1 - p.z / 160, 0.08, 1);
+      const twinkle = reducedMotion ? 0.85 : 0.52 + 0.48 * (Math.sin(nowSec * st.twinkle + st.phase) * 0.5 + 0.5);
+      const alpha = pal.isDark ? depthFade * twinkle * 0.94 : depthFade * twinkle * 0.28;
+
+      if (streakStrength > 0.35 && !reducedMotion) {
+        // Project trailing point slightly opposite flight vector for true radial warp streaks
+        const pTail = project(
+          wx - b.fx * streakStrength,
+          wy - b.fy * streakStrength,
+          wz - b.fz * streakStrength,
+          eyeX, eyeY, eyeZ, b, focal
+        );
+        if (pTail) {
+          ctx.strokeStyle = pal.isDark ? st.color : pal.ink;
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = clamp(st.size * (32 / p.z), 0.7, 2.4);
+          ctx.beginPath();
+          ctx.moveTo(pTail.x, pTail.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          continue;
+        }
       }
-      ctx.stroke();
-    }
-    for (let gz = minZ; gz <= maxZ; gz += step) {
-      let started = false;
+
+      const rad = clamp(st.size * (28 / p.z), 0.65, 2.8);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pal.isDark ? st.color : pal.ink;
       ctx.beginPath();
-      for (let gx = minX; gx <= maxX; gx += 16) {
-        const p = project(gx, deckY, gz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        if (!p) { started = false; continue; }
-        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-        else ctx.lineTo(p.x, p.y);
+      ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (st.hero && pal.isDark && p.z < 120) {
+        const fl = rad * 4.2 * twinkle;
+        ctx.strokeStyle = st.color;
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(p.x - fl, p.y); ctx.lineTo(p.x + fl, p.y);
+        ctx.moveTo(p.x, p.y - fl); ctx.lineTo(p.x, p.y + fl);
+        ctx.stroke();
       }
-      ctx.stroke();
     }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
   }
 
-  function collectRoadQuads(eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const quads = [];
+  function drawStarStreamFilaments(pal, b, eyeX, eyeY, eyeZ, focal, nowSec) {
+    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
+
+    if (pal.isDark) ctx.globalCompositeOperation = "lighter";
+
+    // Connect all branches with gossamer glowing energy threads (NO road deck!)
     for (const br of BRANCHES) {
       const spline = splines[br.id];
       const arr = spline.samples;
-      const isCurrent = br.id === branchId;
-      const isNextChoice = branchId === "main" && br.id === nextBranchId;
-      const stride = 2;
+      const col = bCols[br.id] || bCols.main;
+      const active = br.id === branchId || (branchId === "main" && br.id === nextBranchId);
 
-      for (let i = 0; i < arr.length - stride; i += stride) {
+      // Draw core thread & soft outer bloom thread in depth-faded segments
+      for (let i = 0; i < arr.length - 2; i += 2) {
         const a = arr[i];
-        const b = arr[Math.min(arr.length - 1, i + stride)];
+        const c = arr[Math.min(arr.length - 1, i + 2)];
+        const pA = project(a.x, a.y, a.z, eyeX, eyeY, eyeZ, b, focal);
+        const pC = project(c.x, c.y, c.z, eyeX, eyeY, eyeZ, b, focal);
+        if (!pA || !pC) continue;
+        const avgZ = (pA.z + pC.z) * 0.5;
+        const fog = clamp((avgZ - 32) / (FAR_CLIP - 38), 0, 0.94);
+        const alpha = 1 - fog;
+        if (alpha < 0.04) continue;
 
-        const pAL = project(a.x - a.rx * ROAD_HALF_WIDTH, 0, a.z - a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pAR = project(a.x + a.rx * ROAD_HALF_WIDTH, 0, a.z + a.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBR = project(b.x + b.rx * ROAD_HALF_WIDTH, 0, b.z + b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBL = project(b.x - b.rx * ROAD_HALF_WIDTH, 0, b.z - b.rz * ROAD_HALF_WIDTH, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        if (!pAL || !pAR || !pBR || !pBL) continue;
-
-        const pAC = project(a.x, 0.02, a.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-        const pBC = project(b.x, 0.02, b.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-
-        quads.push({
-          avgZ: (pAL.z + pAR.z + pBR.z + pBL.z) * 0.25,
-          branchId: br.id,
-          isCurrent,
-          isNextChoice,
-          dash: Math.floor(a.s / 6.2) % 2 === 0,
-          rib: Math.floor(a.s / 4.4) % 2 === 0,
-          pAL, pAR, pBR, pBL, pAC, pBC,
-        });
-      }
-    }
-    quads.sort((a, b) => b.avgZ - a.avgZ);
-    return quads;
-  }
-
-  function drawRoadQuads(quads, pal) {
-    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
-
-    for (const q of quads) {
-      const fog = clamp((q.avgZ - 24) / (FAR_CLIP - 32), 0, 0.94);
-      const alpha = 1 - fog;
-      if (alpha < 0.04) continue;
-      const col = bCols[q.branchId] || bCols.main;
-      const active = q.isCurrent || q.isNextChoice;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // Suspended glass orbital deck surface
-      ctx.beginPath();
-      ctx.moveTo(q.pAL.x, q.pAL.y);
-      ctx.lineTo(q.pAR.x, q.pAR.y);
-      ctx.lineTo(q.pBR.x, q.pBR.y);
-      ctx.lineTo(q.pBL.x, q.pBL.y);
-      ctx.closePath();
-      ctx.fillStyle = active ? pal.roadSurface : pal.roadSurfaceOther;
-      ctx.fill();
-
-      // Subtle transverse energy rib across the glass walkway
-      if (q.rib) {
-        ctx.strokeStyle = active ? `rgba(${col.rgb}, ${pal.isDark ? 0.22 : 0.14})` : pal.roadInnerGrid;
-        ctx.lineWidth = q.avgZ < 45 ? 1.1 : 0.7;
-        ctx.beginPath();
-        ctx.moveTo(q.pAL.x, q.pAL.y);
-        ctx.lineTo(q.pAR.x, q.pAR.y);
-        ctx.stroke();
-      }
-
-      // Luminous Fresnel plasma edge rails
-      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-      const railAlpha = active ? (pal.isDark ? 0.85 : 0.78) : (pal.isDark ? 0.34 : 0.35);
-      ctx.strokeStyle = `rgba(${col.rgb}, ${railAlpha})`;
-      ctx.lineWidth = active ? 2.2 : 1.25;
-      ctx.beginPath();
-      ctx.moveTo(q.pAL.x, q.pAL.y);
-      ctx.lineTo(q.pBL.x, q.pBL.y);
-      ctx.moveTo(q.pAR.x, q.pAR.y);
-      ctx.lineTo(q.pBR.x, q.pBR.y);
-      ctx.stroke();
-
-      // Softer outer glow ribbon along close active rails
-      if (pal.isDark && active && q.avgZ < 95) {
-        ctx.strokeStyle = `rgba(${col.rgb}, 0.26)`;
-        ctx.lineWidth = 6.5;
-        ctx.beginPath();
-        ctx.moveTo(q.pAL.x, q.pAL.y);
-        ctx.lineTo(q.pBL.x, q.pBL.y);
-        ctx.moveTo(q.pAR.x, q.pAR.y);
-        ctx.lineTo(q.pBR.x, q.pBR.y);
-        ctx.stroke();
-      }
-
-      // Luminous center dashed pulse guide
-      if (q.dash && q.pAC && q.pBC) {
-        ctx.strokeStyle = `rgba(${col.rgb}, ${active ? 0.52 : 0.22})`;
-        ctx.lineWidth = active ? 1.6 : 1;
-        ctx.beginPath();
-        ctx.moveTo(q.pAC.x, q.pAC.y);
-        ctx.lineTo(q.pBC.x, q.pBC.y);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-  }
-
-  function drawStreamAndDust(pal, nowSec, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
-
-    // 1. Racing energy pulses along the curved rails
-    if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < streamParticles.length; i++) {
-      const spObj = streamParticles[i];
-      const spline = splines[spObj.branchId];
-      const u = reducedMotion ? spObj.offset : (spObj.offset + nowSec * spObj.speed) % 1;
-      const sp = sampleSplineByS(spline, u * spline.length);
-      const wx = sp.x + sp.rx * (ROAD_HALF_WIDTH + 0.08) * spObj.side;
-      const wz = sp.z + sp.rz * (ROAD_HALF_WIDTH + 0.08) * spObj.side;
-      const p = project(wx, spObj.lift, wz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-      if (!p || p.z > 165) continue;
-      const sz = clamp(24 * (14 / p.z), 8, 38);
-      ctx.globalAlpha = clamp((1 - p.z / 165) * (pal.isDark ? 0.85 : 0.38), 0, 0.9);
-      if (pal.isDark) {
-        ctx.drawImage(getGlowSprite(spObj.branchId), p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
-      } else {
-        ctx.fillStyle = (bCols[spObj.branchId] || bCols.main).hex;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, clamp(sz * 0.14, 1.5, 4), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 2. Ambient floating stardust motes around the walkway (soft warp elongation when moving!)
-    const speedStretch = clamp(Math.abs(velocity) * 0.32, 0, 7);
-    for (let i = 0; i < dust.length; i++) {
-      const d = dust[i];
-      const floatY = reducedMotion ? d.baseY : d.baseY + Math.sin(nowSec * d.speed + d.phase) * 0.55;
-      const p = project(d.x, floatY, d.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-      if (!p || p.z > 130) continue;
-      const alpha = clamp((1 - p.z / 130) * (pal.isDark ? 0.65 : 0.25), 0, 0.72);
-      const sz = clamp(d.size * (24 / p.z), 1, 5.5);
-      ctx.globalAlpha = alpha;
-      if (pal.isDark) {
-        const gs = sz * 4.5;
-        ctx.drawImage(getGlowSprite(d.branchId), p.x - gs * 0.5, p.y - gs * 0.5, gs, gs);
-        if (speedStretch > 1.2) {
-          ctx.strokeStyle = (bCols[d.branchId] || bCols.main).hex;
-          ctx.lineWidth = 0.8;
+        // Soft outer luminous halo filament
+        if (pal.isDark) {
+          ctx.strokeStyle = `rgba(${col.rgb}, ${(active ? 0.34 : 0.14) * alpha})`;
+          ctx.lineWidth = clamp((active ? 10 : 5) * (24 / avgZ), 1.6, 13);
           ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + (p.x - width * 0.5) * speedStretch * 0.014, p.y + (p.y - horizonY) * speedStretch * 0.014);
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pC.x, pC.y);
           ctx.stroke();
         }
+
+        // Crisp center star-thread
+        ctx.strokeStyle = `rgba(${col.rgb}, ${(active ? 0.9 : 0.42) * alpha})`;
+        ctx.lineWidth = active ? 1.9 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pC.x, pC.y);
+        ctx.stroke();
+      }
+    }
+
+    // Helical braided light-motes spiraling smoothly around the constellation threads
+    for (let i = 0; i < helixParticles.length; i++) {
+      const hp = helixParticles[i];
+      const spline = splines[hp.branchId];
+      const u = reducedMotion ? hp.uBase : (hp.uBase + nowSec * hp.speed) % 1;
+      const sp = sampleSplineByS(spline, u * spline.length);
+      const ang = hp.angleOff + (reducedMotion ? 0 : nowSec * 1.1 * hp.dir);
+      const wx = sp.x + sp.rx * Math.cos(ang) * hp.radius;
+      const wy = sp.y + Math.sin(ang) * hp.radius;
+      const wz = sp.z + sp.rz * Math.cos(ang) * hp.radius;
+      const p = project(wx, wy, wz, eyeX, eyeY, eyeZ, b, focal);
+      if (!p || p.z > 210) continue;
+
+      const alpha = clamp((1 - p.z / 210) * (pal.isDark ? 0.85 : 0.42), 0, 0.9);
+      const gs = clamp(hp.size * (120 / p.z), 6, 30);
+      ctx.globalAlpha = alpha;
+      if (pal.isDark) {
+        ctx.drawImage(getGlow(hp.branchId), p.x - gs * 0.5, p.y - gs * 0.5, gs, gs);
       } else {
-        ctx.fillStyle = (bCols[d.branchId] || bCols.main).hex;
-        ctx.fillRect(p.x - sz * 0.4, p.y - sz * 0.4, sz * 0.8, sz * 0.8);
+        ctx.fillStyle = (bCols[hp.branchId] || bCols.main).hex;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, clamp(gs * 0.14, 1.2, 3.2), 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
@@ -634,7 +562,7 @@ export function createRoad3D({
 
   function drawCornerOptics(x, y, w, h, len, color) {
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
     ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
@@ -643,7 +571,7 @@ export function createRoad3D({
     ctx.stroke();
   }
 
-  function drawMilestonePortal(item, pal, progress, nowSec, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
+  function drawCelestialNode(item, pal, progress, nowSec, b, eyeX, eyeY, eyeZ, focal) {
     const { node, sp } = item;
     const isVisited = Boolean(progress.visitedNodes?.[node.id]);
     const isLearned = Boolean(progress.learnedNodes?.[node.id]);
@@ -652,212 +580,177 @@ export function createRoad3D({
     const col = bCols[node.branchId] || bCols.main;
     const activeHex = isLearned || node.isFork ? pal.accent : col.hex;
     const activeRgb = isLearned || node.isFork ? pal.accentRgb : col.rgb;
+    const glowSprite = isLearned || node.isFork ? glowAmber : getGlow(node.branchId);
 
-    // 1. Floating luminous light portal arch spanning the orbital bridge
-    const span = ROAD_HALF_WIDTH + 0.45;
-    const archH = node.isFork ? 5.6 : 5.0;
-    const gL0 = project(sp.x - sp.rx * span, 0, sp.z - sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gL1 = project(sp.x - sp.rx * span, archH, sp.z - sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gR0 = project(sp.x + sp.rx * span, 0, sp.z + sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const gR1 = project(sp.x + sp.rx * span, archH, sp.z + sp.rz * span, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-
-    if (gL0 && gL1 && gR0 && gR1) {
-      const dist = (gL0.z + gR0.z) * 0.5;
-      const fog = clamp((dist - 26) / (FAR_CLIP - 34), 0, 0.92);
-      ctx.save();
-      ctx.globalAlpha = 1 - fog;
-
-      // Soft pool of reflected light across bridge deck
-      if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-      const midX = (gL0.x + gR0.x) * 0.5;
-      const midY = (gL0.y + gR0.y) * 0.5;
-      const poolW = Math.max(14, Math.abs(gR0.x - gL0.x) * 0.65);
-      const pool = ctx.createRadialGradient(midX, midY, 2, midX, midY, poolW);
-      pool.addColorStop(0, `rgba(${activeRgb}, ${pal.isDark ? 0.24 : 0.10})`);
-      pool.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = pool;
-      ctx.beginPath();
-      ctx.ellipse(midX, midY, poolW, Math.max(6, poolW * 0.14), 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Glowing outer bloom beam
-      if (pal.isDark) {
-        ctx.strokeStyle = `rgba(${activeRgb}, ${isHovered || isLearned || node.isFork ? 0.42 : 0.22})`;
-        ctx.lineWidth = clamp(12 * (28 / dist), 3, 14);
-        ctx.beginPath();
-        ctx.moveTo(gL0.x, gL0.y); ctx.lineTo(gL1.x, gL1.y);
-        ctx.lineTo(gR1.x, gR1.y); ctx.lineTo(gR0.x, gR0.y);
-        ctx.stroke();
-      }
-
-      // Crisp inner hairline optical gate
-      ctx.strokeStyle = activeHex;
-      ctx.lineWidth = isHovered || isLearned || node.isFork ? 2.1 : 1.3;
-      ctx.beginPath();
-      ctx.moveTo(gL0.x, gL0.y); ctx.lineTo(gL1.x, gL1.y);
-      ctx.lineTo(gR1.x, gR1.y); ctx.lineTo(gR0.x, gR0.y);
-      ctx.stroke();
-
-      // Fork singularity halo floating at M7 apex
-      if (node.isFork && pal.isDark) {
-        const apexX = (gL1.x + gR1.x) * 0.5;
-        const apexY = (gL1.y + gR1.y) * 0.5;
-        const pulse = reducedMotion ? 1 : 0.92 + Math.sin(nowSec * 2.1) * 0.08;
-        const gs = clamp(140 * (32 / dist) * pulse, 28, 190);
-        ctx.drawImage(glowAmber, apexX - gs * 0.5, apexY - gs * 0.5, gs, gs);
-      }
-
-      ctx.restore();
-    }
-
-    // 2. Floating crystalline holographic glass plaque beside portal
-    const side = node.side || 1;
-    const offset = ROAD_HALF_WIDTH + 2.0;
-    const floatBob = reducedMotion ? 0 : Math.sin(nowSec * 1.15 + node.t * 12) * 0.12;
-    const bx = sp.x + sp.rx * offset * side;
-    const bz = sp.z + sp.rz * offset * side;
-    const halfW = node.isFork ? 2.15 : 1.9;
-    const steleH = node.isFork ? 4.95 : 4.2;
-    const baseLift = 0.85 + floatBob;
-
-    const pBL = project(bx - sp.rx * halfW, baseLift, bz - sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pBR = project(bx + sp.rx * halfW, baseLift, bz + sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pTR = project(bx + sp.rx * halfW, baseLift + steleH, bz + sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pTL = project(bx - sp.rx * halfW, baseLift + steleH, bz - sp.rz * halfW, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const pFoot = project(bx, 0, bz, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-
-    if (!pBL || !pBR || !pTR || !pTL) return;
-    const dist = (pBL.z + pBR.z) * 0.5;
-    if (dist > FAR_CLIP - 10) return;
-
-    const fog = clamp((dist - 28) / (FAR_CLIP - 42), 0, 0.92);
+    // 1. Central orbiting star beacon directly on the 3D filament
+    const pCore = project(sp.x, sp.y, sp.z, eyeX, eyeY, eyeZ, b, focal);
+    if (!pCore) return;
+    const dist = pCore.z;
+    const fog = clamp((dist - 36) / (FAR_CLIP - 42), 0, 0.92);
     const alpha = 1 - fog;
-    if (alpha < 0.05) return;
+    if (alpha < 0.04) return;
 
-    const minX = Math.min(pBL.x, pTL.x, pBR.x, pTR.x);
-    const maxX = Math.max(pBL.x, pTL.x, pBR.x, pTR.x);
-    const minY = Math.min(pTL.y, pTR.y);
-    const maxY = Math.max(pBL.y, pBR.y);
-    const cardW = maxX - minX;
-    const cardH = maxY - minY;
-    const centerX = (minX + maxX) * 0.5;
+    const beaconR = clamp((node.isFork ? 3.2 : 2.15) * pCore.scale, 4, 58);
 
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // Ground energy tether + halo disc under floating monolith
-    if (pFoot) {
-      if (pal.isDark) {
-        ctx.globalCompositeOperation = "lighter";
-        const gs = clamp(cardW * 0.95, 16, 120);
-        ctx.globalAlpha = alpha * 0.45;
-        ctx.drawImage(isLearned || node.isFork ? glowAmber : getGlowSprite(node.branchId), pFoot.x - gs * 0.5, pFoot.y - gs * 0.16, gs, gs * 0.32);
-        ctx.globalAlpha = alpha;
-        ctx.globalCompositeOperation = "source-over";
-      }
-      ctx.strokeStyle = `rgba(${activeRgb}, 0.42)`;
+    // Rotating concentric gimbal orbital rings around the beacon star
+    const spinA = reducedMotion ? 0.3 : nowSec * 0.48 + node.t * 5;
+    const spinB = reducedMotion ? -0.45 : -nowSec * 0.34 + node.t * 8;
+    ctx.save();
+    ctx.translate(pCore.x, pCore.y);
+    ctx.rotate(spinA);
+    ctx.strokeStyle = `rgba(${activeRgb}, ${pal.isDark ? 0.62 : 0.42})`;
+    ctx.lineWidth = isHovered || node.isFork ? 1.8 : 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, beaconR * 1.45, beaconR * 0.48, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(pCore.x, pCore.y);
+    ctx.rotate(spinB);
+    ctx.strokeStyle = `rgba(${activeRgb}, ${pal.isDark ? 0.38 : 0.25})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, beaconR * 1.9, beaconR * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Pulsing star bloom core
+    const pulse = reducedMotion ? 1 : 0.9 + Math.sin(nowSec * 2.1 + node.t * 9) * 0.1;
+    if (pal.isDark) {
+      ctx.globalCompositeOperation = "lighter";
+      const gs = beaconR * (node.isFork ? 4.4 : 3.2) * pulse;
+      ctx.drawImage(glowSprite, pCore.x - gs * 0.5, pCore.y - gs * 0.5, gs, gs);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.isDark ? "#FFFFFF" : activeHex;
+    ctx.beginPath();
+    ctx.arc(pCore.x, pCore.y, clamp(beaconR * 0.24, 2.5, 11), 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Floating holographic optical plaque tethered beside the star beacon
+    const side = node.side || 1;
+    const floatBob = reducedMotion ? 0 : Math.sin(nowSec * 1.15 + node.t * 11) * 0.16;
+    const cardWorldW = node.isFork ? 4.2 : 3.8;
+    const cardWorldH = node.isFork ? 4.6 : 4.0;
+    const offsetLat = 5.4;
+    const px = sp.x + sp.rx * offsetLat * side;
+    const py = sp.y + 0.8 + floatBob;
+    const pz = sp.z + sp.rz * offsetLat * side;
+
+    const pCard = project(px, py, pz, eyeX, eyeY, eyeZ, b, focal);
+    if (pCard && dist < 165) {
+      const cardW = cardWorldW * pCard.scale;
+      const cardH = cardWorldH * pCard.scale;
+      const minX = pCard.x - cardW * 0.5;
+      const minY = pCard.y - cardH * 0.5;
+
+      // Hairline optical tether connecting beacon star → holographic plaque
+      ctx.strokeStyle = `rgba(${activeRgb}, ${pal.isDark ? 0.55 : 0.4})`;
       ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(pFoot.x, pFoot.y);
-      ctx.lineTo(centerX, maxY);
+      ctx.moveTo(pCore.x, pCore.y);
+      ctx.lineTo(side > 0 ? minX : minX + cardW, pCard.y);
       ctx.stroke();
-    }
+      ctx.setLineDash([]);
 
-    // Translucent frosted glass panel
-    ctx.fillStyle = pal.glassFill;
-    ctx.fillRect(minX, minY, cardW, cardH);
+      // Translucent smoked-glass plaque (high enough opacity so far labels don't bleed through)
+      ctx.fillStyle = pal.glassFill;
+      ctx.fillRect(minX, minY, cardW, cardH);
 
-    // Subtle specular glass highlight gradient from top edge
-    const sheen = ctx.createLinearGradient(minX, minY, minX, minY + cardH * 0.55);
-    sheen.addColorStop(0, pal.glassInnerTop);
-    sheen.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(minX, minY, cardW, cardH * 0.55);
+      const sheen = ctx.createLinearGradient(minX, minY, minX, minY + cardH * 0.55);
+      sheen.addColorStop(0, pal.glassTop);
+      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(minX, minY, cardW, cardH * 0.55);
 
-    // Outer luminous border
-    ctx.strokeStyle = isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.52)`;
-    ctx.lineWidth = isHovered ? 2 : 1.1;
-    ctx.strokeRect(minX, minY, cardW, cardH);
+      ctx.strokeStyle = isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.58)`;
+      ctx.lineWidth = isHovered ? 2 : 1.1;
+      ctx.strokeRect(minX, minY, cardW, cardH);
 
-    // Top optical indicator bar
-    const beaconH = Math.max(2.5, cardH * 0.065);
-    ctx.fillStyle = isLearned || node.isFork ? pal.accent : isVisited ? col.hex : pal.muted;
-    ctx.fillRect(minX, minY, cardW, beaconH);
+      const barH = Math.max(2.5, cardH * 0.068);
+      ctx.fillStyle = isLearned || node.isFork ? pal.accent : isVisited ? col.hex : pal.muted;
+      ctx.fillRect(minX, minY, cardW, barH);
 
-    // Corner optics reticles
-    if (cardW > 42) {
-      drawCornerOptics(
-        minX - 5, minY - 5, cardW + 10, cardH + 10,
-        Math.min(11, cardW * 0.14),
-        isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.72)`
-      );
-    }
+      if (cardW > 42) {
+        drawCornerOptics(
+          minX - 5, minY - 5, cardW + 10, cardH + 10,
+          Math.min(11, cardW * 0.14),
+          isHovered || isLearned || node.isFork ? activeHex : `rgba(${activeRgb}, 0.72)`
+        );
+      }
 
-    // Razor-sharp Retina Typography inside glass monolith
-    if (cardW > 34 && dist < 135) {
-      const codeSize = clamp(cardW * 0.23, 9, 25);
-      ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.isDark ? col.hex : pal.ink;
-      ctx.font = `600 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(node.code, centerX, minY + cardH * 0.34);
+      if (cardW > 34) {
+        const codeSize = clamp(cardW * 0.24, 9, 24);
+        ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.isDark ? col.hex : pal.ink;
+        ctx.font = `600 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.code, pCard.x, minY + cardH * 0.34);
 
-      if (cardW > 70) {
-        const titleSize = clamp(cardW * 0.10, 9, 13.5);
-        ctx.fillStyle = pal.ink;
-        ctx.font = `500 ${titleSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
-        ctx.fillText(node.title, centerX, minY + cardH * 0.58, cardW - 14);
+        if (cardW > 70) {
+          ctx.fillStyle = pal.ink;
+          ctx.font = `500 ${clamp(cardW * 0.10, 9, 13.5).toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
+          ctx.fillText(node.title, pCard.x, minY + cardH * 0.58, cardW - 14);
 
-        const statusText = isLearned
-          ? "已学完 ✓"
-          : isVisited
-          ? "已经过"
-          : node.isFork
-          ? "分叉奇点"
-          : "点击查看";
-        ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.muted;
-        ctx.font = `400 ${clamp(cardW * 0.08, 8.5, 10.5).toFixed(1)}px "JetBrains Mono", monospace`;
-        ctx.fillText(statusText, centerX, minY + cardH * 0.79);
+          const statusText = isLearned
+            ? "已学完 ✓"
+            : isVisited
+            ? "已抵达"
+            : node.isFork
+            ? "跃迁奇点"
+            : "点击查看";
+          ctx.fillStyle = isLearned || node.isFork ? pal.accent : pal.muted;
+          ctx.font = `400 ${clamp(cardW * 0.08, 8.5, 10.5).toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.fillText(statusText, pCard.x, minY + cardH * 0.79);
+        }
+      }
+
+      if (dist < 120 && cardW > 18) {
+        hitboxes.push({
+          nodeId: node.id,
+          dist,
+          x1: minX - 8,
+          y1: minY - 8,
+          x2: minX + cardW + 8,
+          y2: minY + cardH + 8,
+        });
       }
     }
 
-    if (dist < 115 && cardW > 18) {
+    // Core star itself is also clickable!
+    if (dist < 120) {
+      const hr = Math.max(12, beaconR * 1.1);
       hitboxes.push({
         nodeId: node.id,
         dist,
-        x1: minX - 8,
-        y1: minY - 8,
-        x2: maxX + 8,
-        y2: maxY + 8,
+        x1: pCore.x - hr,
+        y1: pCore.y - hr,
+        x2: pCore.x + hr,
+        y2: pCore.y + hr,
       });
     }
 
     ctx.restore();
   }
 
-  function drawForkSignpost(item, pal, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY) {
-    const p0 = project(item.x, 0, item.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    const p = project(item.x, item.y, item.z, eyeX, eyeY, eyeZ, fx, fz, rx, rz, focal, horizonY);
-    if (!p || p.z > 140 || p.z < 2) return;
+  function drawForkSignpost(item, pal, b, eyeX, eyeY, eyeZ, focal) {
+    const p = project(item.x, item.y, item.z, eyeX, eyeY, eyeZ, b, focal);
+    if (!p || p.z > 165 || p.z < 2) return;
 
     const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
     const col = bCols[item.br.id] || bCols.main;
     const isActive = nextBranchId === item.br.id && branchId === "main";
-    const fog = clamp((p.z - 42) / 98, 0, 0.9);
+    const fog = clamp((p.z - 46) / 118, 0, 0.9);
 
     ctx.save();
     ctx.globalAlpha = 1 - fog;
 
-    if (p0) {
-      ctx.strokeStyle = `rgba(${col.rgb}, ${isActive ? 0.85 : 0.4})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-    }
-
-    const fontSize = clamp(12 * (26 / p.z), 9.5, 14);
+    const fontSize = clamp(12 * (28 / p.z), 9.5, 14);
     ctx.font = `500 ${fontSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
     const tw = ctx.measureText(item.text).width + 20;
     const th = fontSize + 12;
@@ -874,7 +767,7 @@ export function createRoad3D({
     ctx.strokeRect(p.x - tw * 0.5, p.y - th * 0.5, tw, th);
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = isActive ? "#08101A" : pal.ink;
+    ctx.fillStyle = isActive ? "#06101B" : pal.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(item.text, p.x, p.y + 0.5);
@@ -893,29 +786,32 @@ export function createRoad3D({
           onBranchChange?.(branchId);
           s = teleport.startSOnTarget;
           const sp = sampleSplineByS(splines[branchId], s);
-          camX = sp.x - sp.tx * 9;
-          camZ = sp.z - sp.tz * 9;
+          camX = sp.x - sp.tx * 12;
+          camY = sp.y - sp.ty * 12 + 0.6;
+          camZ = sp.z - sp.tz * 12;
           camYaw = Math.atan2(sp.tx, sp.tz);
+          camPitch = Math.asin(clamp(sp.ty, -0.7, 0.7));
         } else {
-          s = lerp(s, teleport.fadeS, dt * 6);
+          s = lerp(s, teleport.fadeS, dt * 7);
         }
       } else {
         s = lerp(teleport.fromS, teleport.targetS, ease);
       }
+      velocity = lerp(velocity, (1 - p) * 42, clamp(dt * 8, 0, 1));
       if (p >= 1) {
         branchId = teleport.targetBranchId;
         s = teleport.targetS;
         teleport = null;
+        velocity = 0;
       }
-      velocity = 0;
     } else {
       let moveInput = holdMove;
       if (keys.forward) moveInput = 1;
       if (keys.backward) moveInput = -1;
       if (autoWalk && moveInput === 0) moveInput = 1;
 
-      const maxSpeed = 24;
-      velocity = lerp(velocity, moveInput * maxSpeed, clamp(dt * 8, 0, 1));
+      const maxSpeed = 28;
+      velocity = lerp(velocity, moveInput * maxSpeed, clamp(dt * 6.5, 0, 1));
       s += velocity * dt;
 
       if (branchId === "main" && s >= curSpline.length) {
@@ -936,26 +832,36 @@ export function createRoad3D({
     }
 
     if (!isDragging && Math.abs(velocity) > 1.5) {
-      lookTargetYaw = lerp(lookTargetYaw, 0, clamp(dt * 2.5, 0, 1));
+      lookTargetYaw = lerp(lookTargetYaw, 0, clamp(dt * 2.2, 0, 1));
+      lookTargetPitch = lerp(lookTargetPitch, 0, clamp(dt * 2.2, 0, 1));
     }
     lookOffsetYaw = lerp(lookOffsetYaw, lookTargetYaw, clamp(dt * 8, 0, 1));
+    lookOffsetPitch = lerp(lookOffsetPitch, lookTargetPitch, clamp(dt * 8, 0, 1));
 
     const activeSpline = splines[branchId];
     const playerPt = sampleSplineByS(activeSpline, s);
-    const lookPt = sampleSplineByS(activeSpline, Math.min(activeSpline.length, s + 14));
+    const lookPt = sampleSplineByS(activeSpline, Math.min(activeSpline.length, s + 18));
 
-    const desiredCamX = playerPt.x - playerPt.tx * 2.0;
-    const desiredCamZ = playerPt.z - playerPt.tz * 2.0;
-    const desiredYaw = Math.atan2(lookPt.x - desiredCamX, lookPt.z - desiredCamZ);
+    if (!reducedMotion) driftPhase += dt * 0.7;
+    const floatY = reducedMotion ? 0 : Math.sin(driftPhase) * 0.18;
 
-    const followAlpha = clamp(dt * 7, 0, 1);
+    const desiredCamX = playerPt.x - playerPt.tx * 2.5;
+    const desiredCamY = playerPt.y - playerPt.ty * 2.5 + 0.8 + floatY;
+    const desiredCamZ = playerPt.z - playerPt.tz * 2.5;
+
+    const dxL = lookPt.x - desiredCamX;
+    const dyL = lookPt.y - desiredCamY;
+    const dzL = lookPt.z - desiredCamZ;
+    const horizL = Math.hypot(dxL, dzL) || 1;
+    const desiredYaw = Math.atan2(dxL, dzL);
+    const desiredPitch = clamp(Math.atan2(dyL, horizL), -0.65, 0.65);
+
+    const followAlpha = clamp(dt * 6.5, 0, 1);
     camX = lerp(camX, desiredCamX, followAlpha);
+    camY = lerp(camY, desiredCamY, followAlpha);
     camZ = lerp(camZ, desiredCamZ, followAlpha);
     camYaw = lerpAngle(camYaw, desiredYaw, followAlpha);
-
-    if (!reducedMotion && Math.abs(velocity) > 0.4) {
-      bobPhase += Math.abs(velocity) * dt * 0.4;
-    }
+    camPitch = lerp(camPitch, desiredPitch, followAlpha);
 
     let nearest = null;
     let nearestDist = Infinity;
@@ -966,7 +872,7 @@ export function createRoad3D({
           nearestDist = ds;
           nearest = item;
         }
-        if (ds < 15 && !teleport) {
+        if (ds < 16 && !teleport) {
           if (lastPassedId !== item.node.id) {
             lastPassedId = item.node.id;
             onNodePass?.(item.node);
@@ -983,8 +889,8 @@ export function createRoad3D({
         t: playerPt.t,
         length: activeSpline.length,
         nextBranchId,
-        nearestNode: nearest && nearestDist < 19 ? nearest.node : null,
-        nearFork: branchId === "main" && s >= splines.main.length - 36,
+        nearestNode: nearest && nearestDist < 20 ? nearest.node : null,
+        nearFork: branchId === "main" && s >= splines.main.length - 38,
         autoWalk,
       });
     }
@@ -999,39 +905,31 @@ export function createRoad3D({
 
     const pal = PALETTES[theme] || PALETTES.dark;
     const totalYaw = camYaw + lookOffsetYaw;
-    const fx = Math.sin(totalYaw);
-    const fz = Math.cos(totalYaw);
-    const rx = Math.cos(totalYaw);
-    const rz = -Math.sin(totalYaw);
-    const bob = !reducedMotion ? Math.sin(bobPhase) * 0.04 * clamp(Math.abs(velocity) / 18, 0, 1) : 0;
-    const eyeY = CAMERA_HEIGHT + bob;
+    const totalPitch = clamp(camPitch + lookOffsetPitch, -0.78, 0.78);
+    const basis = makeBasis(totalYaw, totalPitch);
     const focal = Math.min(width, height * 1.35) * 0.86;
-    const horizonY = height * 0.51;
+    const streakStrength = clamp(Math.abs(velocity) * 0.24, 0, 14);
 
-    drawCosmosBackdrop(pal, horizonY, totalYaw, focal, nowSec);
-    drawAbyssGrid(pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+    drawDeepSpaceBackdrop(pal, basis, focal, nowSec);
+    drawWarpStarfield(pal, basis, camX, camY, camZ, focal, nowSec, streakStrength);
+    drawStarStreamFilaments(pal, basis, camX, camY, camZ, focal, nowSec);
 
-    const quads = collectRoadQuads(camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-    drawRoadQuads(quads, pal);
-
-    drawStreamAndDust(pal, nowSec, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
-
-    // Unified depth-sorted Painter's queue for portals & fork signposts
+    // Unified Painter's queue for constellation nodes & fork signposts
     const renderList = [];
     for (const item of nodePlacements) {
-      const dist = (item.sp.x - camX) * fx + (item.sp.z - camZ) * fz;
-      if (dist > -1 && dist < FAR_CLIP) {
-        renderList.push({ dist, type: "portal", data: item });
+      const dist = (item.sp.x - camX) * basis.fx + (item.sp.y - camY) * basis.fy + (item.sp.z - camZ) * basis.fz;
+      if (dist > -2 && dist < FAR_CLIP) {
+        renderList.push({ dist, type: "node", data: item });
       }
     }
     const forkLabels = [
-      { br: getBranchById("branch-a"), x: -12.5, y: 2.9, z: FORK_Z + 24, text: "← VLA 进阶" },
-      { br: getBranchById("branch-b"), x: -1.8, y: 3.1, z: FORK_Z + 28, text: "↑ 世界模型/WAM" },
-      { br: getBranchById("branch-c"), x: 14.5, y: 3.2, z: FORK_Z + 28, text: "经验/新范式 →" },
+      { br: getBranchById("branch-a"), x: -13, y: 6.5, z: FORK_Z + 28, text: "← VLA 进阶" },
+      { br: getBranchById("branch-b"), x: -0.5, y: 2.2, z: FORK_Z + 32, text: "↑ 世界模型/WAM" },
+      { br: getBranchById("branch-c"), x: 11.2, y: -7.2, z: FORK_Z + 28, text: "经验/新范式 →" },
     ];
     for (const fl of forkLabels) {
-      const dist = (fl.x - camX) * fx + (fl.z - camZ) * fz;
-      if (dist > 2 && dist < 140) {
+      const dist = (fl.x - camX) * basis.fx + (fl.y - camY) * basis.fy + (fl.z - camZ) * basis.fz;
+      if (dist > 2 && dist < 165) {
         renderList.push({ dist, type: "signpost", data: fl });
       }
     }
@@ -1042,10 +940,10 @@ export function createRoad3D({
     const progress = getProgress();
 
     for (const obj of renderList) {
-      if (obj.type === "portal") {
-        drawMilestonePortal(obj.data, pal, progress, nowSec, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+      if (obj.type === "node") {
+        drawCelestialNode(obj.data, pal, progress, nowSec, basis, camX, camY, camZ, focal);
       } else {
-        drawForkSignpost(obj.data, pal, camX, eyeY, camZ, fx, fz, rx, rz, focal, horizonY);
+        drawForkSignpost(obj.data, pal, basis, camX, camY, camZ, focal);
       }
     }
 
@@ -1079,13 +977,13 @@ export function createRoad3D({
       if (branchId === "main" && s >= splines.main.length - 44) {
         setNextBranch("branch-a");
       } else {
-        lookTargetYaw = clamp(lookTargetYaw - 0.14, -0.45, 0.45);
+        lookTargetYaw = clamp(lookTargetYaw - 0.16, -0.85, 0.85);
       }
     } else if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") {
       if (branchId === "main" && s >= splines.main.length - 44) {
         setNextBranch("branch-c");
       } else {
-        lookTargetYaw = clamp(lookTargetYaw + 0.14, -0.45, 0.45);
+        lookTargetYaw = clamp(lookTargetYaw + 0.16, -0.85, 0.85);
       }
     }
   };
@@ -1099,13 +997,14 @@ export function createRoad3D({
     if (document.body.classList.contains("has-drawer")) return;
     e.preventDefault();
     autoWalk = false;
-    velocity += Math.sign(e.deltaY) * 6.5;
+    velocity += Math.sign(e.deltaY) * 8.5;
   };
 
   const onPointerDown = (e) => {
     isDragging = true;
     dragMoved = false;
     dragStartX = e.clientX;
+    dragStartY = e.clientY;
     canvas.setPointerCapture?.(e.pointerId);
   };
 
@@ -1115,9 +1014,12 @@ export function createRoad3D({
     pointerHoverY = e.clientY - rect.top;
     if (!isDragging) return;
     const dx = e.clientX - dragStartX;
-    if (Math.abs(dx) > 4) dragMoved = true;
+    const dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) dragMoved = true;
     dragStartX = e.clientX;
-    lookTargetYaw = clamp(lookTargetYaw - dx * 0.0045, -0.58, 0.58);
+    dragStartY = e.clientY;
+    lookTargetYaw = clamp(lookTargetYaw - dx * 0.005, -1.05, 1.05);
+    lookTargetPitch = clamp(lookTargetPitch + dy * 0.004, -0.58, 0.58);
   };
 
   const onPointerUp = (e) => {
@@ -1141,24 +1043,24 @@ export function createRoad3D({
     if (!node) return;
     autoWalk = false;
     const targetSpline = splines[node.branchId];
-    const targetS = Math.max(0, node.t * targetSpline.length - 13.5);
+    const targetS = Math.max(0, node.t * targetSpline.length - 15);
     if (node.branchId === branchId) {
       teleport = {
         targetBranchId: branchId,
         fromS: s,
         targetS,
         startTime: performance.now(),
-        duration: 620,
+        duration: 760,
       };
     } else {
       teleport = {
         targetBranchId: node.branchId,
         fromS: s,
-        fadeS: Math.min(splines[branchId].length, s + 8),
-        startSOnTarget: Math.max(0, targetS - 10),
+        fadeS: Math.min(splines[branchId].length, s + 10),
+        startSOnTarget: Math.max(0, targetS - 14),
         targetS,
         startTime: performance.now(),
-        duration: 680,
+        duration: 840,
       };
     }
     lastPassedId = null;
@@ -1190,10 +1092,14 @@ export function createRoad3D({
     nextBranchId = "branch-a";
     lookTargetYaw = 0;
     lookOffsetYaw = 0;
+    lookTargetPitch = 0;
+    lookOffsetPitch = 0;
     const sp = sampleSplineByS(splines.main, 0);
-    camX = sp.x - sp.tx * 7;
-    camZ = sp.z - sp.tz * 7;
+    camX = sp.x - sp.tx * 9;
+    camY = sp.y - sp.ty * 9 + 0.6;
+    camZ = sp.z - sp.tz * 9;
     camYaw = Math.atan2(sp.tx, sp.tz);
+    camPitch = Math.asin(clamp(sp.ty, -0.7, 0.7));
     lastPassedId = null;
   }
 

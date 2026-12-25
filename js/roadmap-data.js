@@ -39,14 +39,14 @@ export const BRANCHES = [
     parentNodeId: null,
     defaultChildBranchId: "branch-a",
     pts3d: [
-      { x: 0, z: -12 },
-      { x: 0, z: 0 },
-      { x: -10, z: 52 },
-      { x: 9, z: 104 },
-      { x: -9, z: 156 },
-      { x: 8, z: 208 },
-      { x: -6, z: 262 },
-      { x: 0, z: 316 },
+      { x: 0, y: 0, z: -12 },
+      { x: 0, y: 0, z: 0 },
+      { x: -10, y: 5, z: 52 },
+      { x: 9, y: -3, z: 104 },
+      { x: -9, y: 5, z: 156 },
+      { x: 8, y: -2, z: 208 },
+      { x: -6, y: 3, z: 262 },
+      { x: 0, y: 0, z: 316 },
     ],
     path2d: "M 48,108 C 122,68 186,144 268,98 C 350,52 418,142 496,104 C 528,88 556,100 578,100",
     labelPos2d: { x: 312, y: 172 },
@@ -60,12 +60,12 @@ export const BRANCHES = [
     parentNodeId: "m7",
     directionHint: "左转 · ←",
     pts3d: [
-      { x: 0, z: 316 },
-      { x: -18, z: 360 },
-      { x: -40, z: 416 },
-      { x: -52, z: 476 },
-      { x: -54, z: 534 },
-      { x: -50, z: 584 },
+      { x: 0, y: 0, z: 316 },
+      { x: -18, y: 8, z: 360 },
+      { x: -40, y: 16, z: 416 },
+      { x: -52, y: 22, z: 476 },
+      { x: -54, y: 26, z: 534 },
+      { x: -50, y: 28, z: 584 },
     ],
     path2d: "M 578,100 C 638,98 660,38 728,34 C 846,28 960,44 1112,34",
     labelPos2d: { x: 1126, y: 38 },
@@ -79,12 +79,12 @@ export const BRANCHES = [
     parentNodeId: "m7",
     directionHint: "直行 · ↑",
     pts3d: [
-      { x: 0, z: 316 },
-      { x: 4, z: 362 },
-      { x: -6, z: 420 },
-      { x: 6, z: 478 },
-      { x: -2, z: 536 },
-      { x: 0, z: 584 },
+      { x: 0, y: 0, z: 316 },
+      { x: 4, y: 3, z: 362 },
+      { x: -6, y: -3, z: 420 },
+      { x: 6, y: 2, z: 478 },
+      { x: -2, y: 0, z: 536 },
+      { x: 0, y: 1, z: 584 },
     ],
     path2d: "M 578,100 C 668,102 748,116 844,98 C 942,80 1028,108 1112,100",
     labelPos2d: { x: 1126, y: 104 },
@@ -98,12 +98,12 @@ export const BRANCHES = [
     parentNodeId: "m7",
     directionHint: "右转 · →",
     pts3d: [
-      { x: 0, z: 316 },
-      { x: 18, z: 360 },
-      { x: 40, z: 416 },
-      { x: 52, z: 476 },
-      { x: 54, z: 534 },
-      { x: 50, z: 584 },
+      { x: 0, y: 0, z: 316 },
+      { x: 18, y: -7, z: 360 },
+      { x: 40, y: -15, z: 416 },
+      { x: 52, y: -21, z: 476 },
+      { x: 54, y: -25, z: 534 },
+      { x: 50, y: -27, z: 584 },
     ],
     path2d: "M 578,100 C 638,102 660,162 728,166 C 846,172 960,154 1112,164",
     labelPos2d: { x: 1126, y: 168 },
@@ -416,23 +416,31 @@ export function buildSpline3D(points, samples = 240) {
     const p2 = points[seg + 1];
     const p3 = points[Math.min(n - 1, seg + 2)];
     const x = catmullRom(p0.x, p1.x, p2.x, p3.x, u);
+    const y = catmullRom(p0.y || 0, p1.y || 0, p2.y || 0, p3.y || 0, u);
     const z = catmullRom(p0.z, p1.z, p2.z, p3.z, u);
     if (i > 0) {
-      totalLen += Math.hypot(x - sampled[i - 1].x, z - sampled[i - 1].z);
+      totalLen += Math.hypot(
+        x - sampled[i - 1].x,
+        y - sampled[i - 1].y,
+        z - sampled[i - 1].z
+      );
     }
-    sampled.push({ x, z, s: totalLen, t: i / samples });
+    sampled.push({ x, y, z, s: totalLen, t: i / samples });
   }
 
   for (let i = 0; i < sampled.length; i++) {
     const prev = sampled[Math.max(0, i - 1)];
     const next = sampled[Math.min(sampled.length - 1, i + 1)];
     const tx = next.x - prev.x;
+    const ty = next.y - prev.y;
     const tz = next.z - prev.z;
-    const len = Math.hypot(tx, tz) || 1;
+    const len = Math.hypot(tx, ty, tz) || 1;
     sampled[i].tx = tx / len;
+    sampled[i].ty = ty / len;
     sampled[i].tz = tz / len;
-    sampled[i].rx = sampled[i].tz;
-    sampled[i].rz = -sampled[i].tx;
+    const rlen = Math.hypot(tz, -tx) || 1;
+    sampled[i].rx = tz / rlen;
+    sampled[i].rz = -tx / rlen;
   }
 
   return { samples: sampled, length: totalLen };
@@ -452,19 +460,24 @@ export function sampleSplineByS(spline, s) {
   const b = arr[hi];
   const f = (clamped - a.s) / (b.s - a.s || 1);
   const tx = a.tx + (b.tx - a.tx) * f;
+  const ty = a.ty + (b.ty - a.ty) * f;
   const tz = a.tz + (b.tz - a.tz) * f;
-  const tlen = Math.hypot(tx, tz) || 1;
+  const tlen = Math.hypot(tx, ty, tz) || 1;
   const utx = tx / tlen;
+  const uty = ty / tlen;
   const utz = tz / tlen;
+  const rlen = Math.hypot(utz, -utx) || 1;
   return {
     x: a.x + (b.x - a.x) * f,
+    y: a.y + (b.y - a.y) * f,
     z: a.z + (b.z - a.z) * f,
     s: clamped,
     t: a.t + (b.t - a.t) * f,
     tx: utx,
+    ty: uty,
     tz: utz,
-    rx: utz,
-    rz: -utx,
+    rx: utz / rlen,
+    rz: -utx / rlen,
   };
 }
 

@@ -26,8 +26,8 @@
         <span class="hud-branch-label" id="hudBranchLabel">主干 · 共同起点</span>
       </div>
       <div class="hud-legend">
-        <span><i class="lg-dot lg-unvisited"></i>未经过</span>
-        <span><i class="lg-dot lg-visited"></i>已经过</span>
+        <span><i class="lg-dot lg-unvisited"></i>未抵达</span>
+        <span><i class="lg-dot lg-visited"></i>已抵达</span>
         <span><i class="lg-dot lg-learned"></i>已学完</span>
       </div>
     </div>
@@ -61,23 +61,23 @@
     <div class="fork-overlay" id="forkOverlay" hidden>
       <div class="fork-title">
         <span class="sq-dot sq-dot-accent" aria-hidden="true"></span>
-        <span>前方到达双系统分叉口 M7 — 选择接下来要走进的专题路线</span>
+        <span>抵达双系统跃迁奇点 M7 — 选择接下来要穿梭的星轨分支</span>
       </div>
       <div class="fork-choices">
         <button type="button" class="fork-btn is-selected" data-branch="branch-a">
           <span class="fork-dir">←</span>
           <span class="fork-name">VLA 进阶</span>
-          <span class="fork-sub">π0.5 · RTC · π*0.6 · FAR-1</span>
+          <span class="fork-sub">左上攀升 · π0.5 / FAR-1</span>
         </button>
         <button type="button" class="fork-btn" data-branch="branch-b">
           <span class="fork-dir">↑</span>
           <span class="fork-name">世界模型 / WAM</span>
-          <span class="fork-sub">Dreamer · JEPA · Cosmos</span>
+          <span class="fork-sub">正前巡航 · Dreamer / WAM</span>
         </button>
         <button type="button" class="fork-btn" data-branch="branch-c">
           <span class="fork-dir">→</span>
           <span class="fork-name">经验 / 新范式</span>
-          <span class="fork-sub">Natura-1 · CO01 · 预留</span>
+          <span class="fork-sub">右下俯冲 · Natura-1 / CO01</span>
         </button>
       </div>
     </div>
@@ -104,19 +104,19 @@
     </div>
 
     <div class="walk-controls">
-      <button type="button" class="walk-btn" id="prevNodeBtn" title="上一节点">← 上一节点</button>
-      <button type="button" class="walk-btn" id="holdBackBtn" title="按住后退">↓ 后退</button>
-      <button type="button" class="walk-btn walk-btn-primary" id="autoWalkBtn" title="自动向前漫步">自动前进 ▸</button>
-      <button type="button" class="walk-btn" id="holdFwdBtn" title="按住前进">前进 ↑</button>
-      <button type="button" class="walk-btn" id="nextNodeBtn" title="下一节点">下一节点 →</button>
+      <button type="button" class="walk-btn" id="prevNodeBtn" title="上一星站">← 上一站</button>
+      <button type="button" class="walk-btn" id="holdBackBtn" title="按住倒航">↓ 倒航</button>
+      <button type="button" class="walk-btn walk-btn-primary" id="autoWalkBtn" title="自动星际巡航">自动巡航 ▸</button>
+      <button type="button" class="walk-btn" id="holdFwdBtn" title="按住加速穿梭">加速 ↑</button>
+      <button type="button" class="walk-btn" id="nextNodeBtn" title="下一星站">下一站 →</button>
     </div>
 
     <div class="walk-tips">
-      <span>W/S 或滚轮行走</span>
+      <span>W/S 或滚轮穿梭</span>
       <span class="tel-sep">·</span>
-      <span>拖拽环顾</span>
+      <span>拖拽 360° 环顾</span>
       <span class="tel-sep">·</span>
-      <span>点 2D 节点瞬移</span>
+      <span>点 2D 节点跃迁</span>
     </div>
   </footer>
 
@@ -196,6 +196,6 @@
 
   <div class="toast-notice" id="toastNotice" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/roadmap-page.js"></script>
+  <script type="module" src="./js/roadmap-page.js?v=5"></script>
 </body>
 </html>
