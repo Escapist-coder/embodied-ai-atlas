@@ -18,7 +18,7 @@ import {
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=15";
+} from "./roadmap-data.js?v=16";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 340;
@@ -195,6 +195,10 @@ export function createRoad3D({
   let hitboxes = [];
   let lastNotifyTime = 0;
   let lastPassedId = null;
+  let cruisePauseUntil = 0; // timestamp (ms) while auto-cruise pauses calmly at a station
+  let pausedStationIds = new Set(); // tracks stations already dwelt on in current run
+  let lastDetentId = null; // tracks gentle manual wheel brake detent per node
+  let wheelMomentum = 0; // lets wheel impulses glide naturally before damping
 
   const nodePlacements = NODES.map((node) => {
     const spline = splines[node.branchId];
@@ -947,6 +951,8 @@ export function createRoad3D({
     }
 
     if (teleport) {
+      cruisePauseUntil = 0;
+      wheelMomentum = 0;
       const p = clamp((now - teleport.startTime) / teleport.duration, 0, 1);
       const ease = 1 - Math.pow(1 - p, 3);
       if (teleport.targetBranchId !== branchId) {
@@ -977,11 +983,55 @@ export function createRoad3D({
       let moveInput = holdMove;
       if (keys.forward) moveInput = 1;
       if (keys.backward) moveInput = -1;
-      if (autoWalk && moveInput === 0) moveInput = 1;
 
-      const maxSpeed = 28;
-      velocity = lerp(velocity, moveInput * maxSpeed, clamp(dt * 6.5, 0, 1));
+      const isPausingAtStation = autoWalk && now < cruisePauseUntil;
+      if (autoWalk && moveInput === 0 && !isPausingAtStation) {
+        moveInput = 1;
+      }
+
+      // 2x snappier wheel/scroll & keyboard response
+      const maxSpeed = 36;
+      if (moveInput !== 0) {
+        wheelMomentum = 0;
+        const targetVel = moveInput * (autoWalk && !keys.forward && !keys.backward ? 24 : maxSpeed);
+        velocity = lerp(velocity, targetVel, clamp(dt * 7.5, 0, 1));
+      } else if (Math.abs(wheelMomentum) > 0.15) {
+        velocity = lerp(velocity, wheelMomentum, clamp(dt * 10, 0, 1));
+        wheelMomentum *= Math.pow(0.08, dt); // smooth natural inertia decay
+      } else {
+        wheelMomentum = 0;
+        velocity = lerp(velocity, 0, clamp(dt * (isPausingAtStation ? 8.5 : 5.5), 0, 1));
+      }
+
+      const prevS = s;
       s += velocity * dt;
+
+      // Check station arrival pause (auto-cruise dwells calmly; manual scroll gets a soft detent)
+      for (const item of nodePlacements) {
+        if (item.node.branchId !== branchId) continue;
+        const stopS = Math.max(0, item.s - 14);
+        const crossedForward = prevS < stopS && s >= stopS && velocity > 0;
+        if (crossedForward) {
+          if (autoWalk && !pausedStationIds.has(item.node.id)) {
+            pausedStationIds.add(item.node.id);
+            s = stopS;
+            velocity = 0;
+            if (item.node.isFork) {
+              // At fork M7, hold completely so the user chooses their branch calmly
+              autoWalk = false;
+            } else {
+              // Dwell 2.4s to savor the station inscription before resuming cruise
+              cruisePauseUntil = now + 2400;
+            }
+            break;
+          } else if (!autoWalk && lastDetentId !== item.node.id) {
+            // Soft magnetic stop at the viewing spot (scrolling again breaks free immediately!)
+            lastDetentId = item.node.id;
+            velocity *= 0.22;
+            wheelMomentum *= 0.22;
+          }
+        }
+      }
 
       if (branchId === "main" && s >= curSpline.length) {
         branchId = nextBranchId;
@@ -1165,7 +1215,15 @@ export function createRoad3D({
     if (document.body.classList.contains("has-drawer")) return;
     e.preventDefault();
     autoWalk = false;
-    velocity += Math.sign(e.deltaY) * 8.5;
+    cruisePauseUntil = 0;
+    // 2x doubled sensitivity for crisp effortless gliding on both mouse & trackpad
+    const impulse = Math.sign(e.deltaY) * Math.min(34, 17 + Math.abs(e.deltaY) * 0.08);
+    wheelMomentum = clamp(wheelMomentum + impulse, -48, 48);
+    velocity = clamp(velocity + impulse * 0.72, -48, 48);
+    // Reset detent if scrolling strongly backwards or away
+    if (Math.abs(impulse) > 16) {
+      lastDetentId = null;
+    }
   };
 
   const onPointerDown = (e) => {
@@ -1246,6 +1304,24 @@ export function createRoad3D({
 
   function setAutoWalk(enabled) {
     autoWalk = Boolean(enabled);
+    if (autoWalk) {
+      cruisePauseUntil = 0;
+      // Clear past stations behind current position so cruising dwells on every upcoming one
+      pausedStationIds = new Set(
+        nodePlacements
+          .filter((item) => item.node.branchId === branchId && item.s - 14 <= s + 2)
+          .map((item) => item.node.id)
+      );
+    }
+  }
+
+  function enterBranch(targetBranchId) {
+    if (!splines[targetBranchId] || targetBranchId === "main") return;
+    nextBranchId = targetBranchId;
+    const firstNode = NODES.find((n) => n.branchId === targetBranchId);
+    if (firstNode) {
+      jumpToNode(firstNode.id);
+    }
   }
 
   function setHoldMove(dir) {
@@ -1285,6 +1361,7 @@ export function createRoad3D({
   return {
     jumpToNode,
     setNextBranch,
+    enterBranch,
     setTheme,
     setAutoWalk,
     setHoldMove,

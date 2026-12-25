@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=15";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=16";
 import {
   loadState,
   saveState,
@@ -7,11 +7,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=15";
-import { createMap2D } from "./map2d.js?v=15";
-import { createRoad3D } from "./road3d.js?v=15";
-import { renderMarkdown } from "./markdown.js?v=15";
-import { createSpaceAudio } from "./audio.js?v=15";
+} from "./store.js?v=16";
+import { createMap2D } from "./map2d.js?v=16";
+import { createRoad3D } from "./road3d.js?v=16";
+import { renderMarkdown } from "./markdown.js?v=16";
+import { createSpaceAudio } from "./audio.js?v=16";
 
 let state = loadState();
 let openNodeId = null;
@@ -365,16 +365,16 @@ el.resetAllBtn.addEventListener("click", () => {
   showToast("已清空全部本地记录");
 });
 
-/* ---- Fork Branch Choice ---- */
+/* ---- Fork Branch Choice (click directly launches into that branch!) ---- */
 el.forkOverlay.querySelectorAll(".fork-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const brId = btn.dataset.branch;
-    road.setNextBranch(brId);
     el.forkOverlay.querySelectorAll(".fork-btn").forEach((b) =>
       b.classList.toggle("is-selected", b.dataset.branch === brId)
     );
+    road.enterBranch(brId);
     const br = getBranchById(brId);
-    showToast(`已切换下一段路线：${br.shortLabel}（继续向前走即可进入）`);
+    showToast(`跃迁进入 ${br.shortLabel}`);
   });
 });
 

@@ -528,20 +528,24 @@
   transform: translate(3px, -50%);
 }
 
-/* ---- Minimal Borderless Fork Branch Selector (only near M7) ---- */
+/* ---- Prominent Upper-Center Fork Branch Selector (only near M7) ---- */
 .fork-overlay {
   position: fixed;
   left: 50%;
-  bottom: 34px;
+  top: 150px;
   transform: translateX(-50%);
   z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  background: transparent;
-  animation: fork-fade 0.3s var(--ease-out) both;
+  gap: 14px;
+  padding: 16px 32px 18px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 76%);
+  animation: fork-fade 0.34s var(--ease-out) both;
+}
+
+.roadmap-body[data-theme="light"] .fork-overlay {
+  background: radial-gradient(ellipse at center, rgba(246, 246, 245, 0.88) 0%, rgba(246, 246, 245, 0) 76%);
 }
 
 .fork-overlay[hidden] {
@@ -549,55 +553,84 @@
 }
 
 @keyframes fork-fade {
-  from { opacity: 0; transform: translate(-50%, 8px); }
+  from { opacity: 0; transform: translate(-50%, -8px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 .fork-title {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  color: var(--hud-muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--hud-ink);
+  opacity: 0.78;
   white-space: nowrap;
 }
 
 .fork-choices {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 36px;
 }
 
 .fork-btn {
   border: none;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
   background: transparent;
-  padding: 5px 2px;
-  color: var(--hud-muted);
-  font-size: 13px;
-  font-weight: 400;
+  padding: 6px 4px 8px;
+  color: var(--hud-ink);
+  opacity: 0.72;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  transition: color 0.2s, border-color 0.2s;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.roadmap-body[data-theme="light"] .fork-btn {
+  border-bottom-color: rgba(24, 26, 30, 0.2);
+  text-shadow: none;
 }
 
 .fork-btn:hover {
-  color: var(--hud-ink);
+  opacity: 1;
+  transform: translateY(-1px);
 }
 
-.fork-btn.is-selected {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-  font-weight: 500;
+.fork-btn[data-branch="branch-a"]:hover,
+.fork-btn[data-branch="branch-a"].is-selected {
+  opacity: 1;
+  color: #ff8248;
+  border-bottom-color: #ff8248;
 }
+
+.fork-btn[data-branch="branch-b"]:hover,
+.fork-btn[data-branch="branch-b"].is-selected {
+  opacity: 1;
+  color: #6ee0f5;
+  border-bottom-color: #6ee0f5;
+}
+
+.fork-btn[data-branch="branch-c"]:hover,
+.fork-btn[data-branch="branch-c"].is-selected {
+  opacity: 1;
+  color: #a8b6ff;
+  border-bottom-color: #a8b6ff;
+}
+
+.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-a"].is-selected { color: #b84722; border-bottom-color: #b84722; }
+.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-b"].is-selected { color: #1e6f72; border-bottom-color: #1e6f72; }
+.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-c"].is-selected { color: #445494; border-bottom-color: #445494; }
 
 .drawer-continue-row {
   display: flex;
   justify-content: flex-end;
 }
 
-/* Keep transient toasts clear of the top map HUD & harmonized with theme */
+/* Keep transient toasts cleanly in the open bottom-center sky */
 .roadmap-body .toast-notice {
-  bottom: auto;
-  top: 132px;
+  bottom: 32px;
+  top: auto;
   background: var(--hud-bg);
   color: var(--hud-ink);
   border-color: var(--hud-border);
