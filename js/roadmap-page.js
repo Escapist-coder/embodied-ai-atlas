@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=14";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=15";
 import {
   loadState,
   saveState,
@@ -7,11 +7,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=14";
-import { createMap2D } from "./map2d.js?v=14";
-import { createRoad3D } from "./road3d.js?v=14";
-import { renderMarkdown } from "./markdown.js?v=14";
-import { createSpaceAudio } from "./audio.js?v=14";
+} from "./store.js?v=15";
+import { createMap2D } from "./map2d.js?v=15";
+import { createRoad3D } from "./road3d.js?v=15";
+import { renderMarkdown } from "./markdown.js?v=15";
+import { createSpaceAudio } from "./audio.js?v=15";
 
 let state = loadState();
 let openNodeId = null;
@@ -46,18 +46,9 @@ const el = {
   importInput: document.getElementById("importInput"),
   resetPosBtn: document.getElementById("resetPosBtn"),
   resetAllBtn: document.getElementById("resetAllBtn"),
-  nodePrompt: document.getElementById("nodePrompt"),
-  promptCode: document.getElementById("promptCode"),
-  promptTitle: document.getElementById("promptTitle"),
-  promptSubtitle: document.getElementById("promptSubtitle"),
-  promptOpenBtn: document.getElementById("promptOpenBtn"),
   forkOverlay: document.getElementById("forkOverlay"),
-  telemetryPos: document.getElementById("telemetryPos"),
-  telemetryProgress: document.getElementById("telemetryProgress"),
   prevNodeBtn: document.getElementById("prevNodeBtn"),
-  holdBackBtn: document.getElementById("holdBackBtn"),
   autoWalkBtn: document.getElementById("autoWalkBtn"),
-  holdFwdBtn: document.getElementById("holdFwdBtn"),
   nextNodeBtn: document.getElementById("nextNodeBtn"),
   drawerBackdrop: document.getElementById("drawerBackdrop"),
   drawer: document.getElementById("milestoneDrawer"),
@@ -170,12 +161,12 @@ const road = createRoad3D({
     const br = getBranchById(pose.branchId);
     el.hudBranchLabel.textContent = br.label;
 
-    const absMeters = pose.branchId === "main" ? pose.s : FORK_Z + pose.s;
-    el.telemetryPos.textContent = `POS ${String(Math.round(absMeters)).padStart(3, "0")}m`;
-
-    // Sync auto walk visual
-    el.autoWalkBtn.classList.toggle("is-active", pose.autoWalk);
-    el.autoWalkBtn.textContent = pose.autoWalk ? "暂停巡航 ❚❚" : "自动巡航 ▸";
+    // Sync top-header cruise option state
+    el.autoWalkBtn?.classList.toggle("is-active", pose.autoWalk);
+    el.autoWalkBtn?.setAttribute("aria-pressed", String(pose.autoWalk));
+    if (el.autoWalkBtn) {
+      el.autoWalkBtn.textContent = pose.autoWalk ? "巡航 · 开" : "巡航";
+    }
 
     // Sync 2D curved map cursor
     map2d.update({
@@ -187,19 +178,7 @@ const road = createRoad3D({
       nextBranchId: pose.nextBranchId,
     });
 
-    // Nearest milestone prompt
-    if (pose.nearestNode && !openNodeId) {
-      el.promptCode.textContent = pose.nearestNode.code;
-      el.promptTitle.textContent = pose.nearestNode.title;
-      el.promptSubtitle.textContent = pose.nearestNode.isFork
-        ? "分叉路口 · 可在上方选择分支或按 E 查看说明"
-        : "按 E 或点击右侧按钮展开讲解";
-      el.nodePrompt.hidden = false;
-    } else {
-      el.nodePrompt.hidden = true;
-    }
-
-    // Fork junction selector overlay
+    // Minimal borderless fork branch switcher (only near M7)
     const showFork = pose.nearFork && !openNodeId;
     el.forkOverlay.hidden = !showFork;
     if (showFork) {
@@ -230,8 +209,7 @@ function syncHudCounters() {
   const visited = Object.keys(state.visitedNodes || {}).length;
   const learned = Object.keys(state.learnedNodes || {}).length;
   const total = NODES.length;
-    el.telemetryProgress.textContent = `已达 ${visited}/${total}`;
-    el.popoverStat.textContent = `已抵达 ${visited} / ${total} · 已学 ${learned}`;
+  el.popoverStat.textContent = `已抵达 ${visited} / ${total} · 已学 ${learned}`;
 }
 syncHudCounters();
 
@@ -400,28 +378,19 @@ el.forkOverlay.querySelectorAll(".fork-btn").forEach((btn) => {
   });
 });
 
-/* ---- Bottom Walk Controls ---- */
-el.autoWalkBtn.addEventListener("click", () => {
+/* ---- Navigation Controls (Wheel + Edge Chevrons + Top Cruise Option) ---- */
+el.autoWalkBtn?.addEventListener("click", () => {
   road.setAutoWalk(!currentPose.autoWalk);
 });
 
-const bindHold = (btn, dir) => {
-  btn.addEventListener("pointerdown", () => road.setHoldMove(dir));
-  btn.addEventListener("pointerup", () => road.setHoldMove(0));
-  btn.addEventListener("pointerleave", () => road.setHoldMove(0));
-  btn.addEventListener("pointercancel", () => road.setHoldMove(0));
-};
-bindHold(el.holdFwdBtn, 1);
-bindHold(el.holdBackBtn, -1);
-
-el.prevNodeBtn.addEventListener("click", () => {
+el.prevNodeBtn?.addEventListener("click", () => {
   const target = getNeighborNode(-1);
   road.jumpToNode(target.id);
   state.activeNodeId = target.id;
   saveState(state);
 });
 
-el.nextNodeBtn.addEventListener("click", () => {
+el.nextNodeBtn?.addEventListener("click", () => {
   const target = getNeighborNode(1);
   road.jumpToNode(target.id);
   state.activeNodeId = target.id;
@@ -432,10 +401,6 @@ el.nextNodeBtn.addEventListener("click", () => {
     saveState(state);
   }
   syncHudCounters();
-});
-
-el.promptOpenBtn.addEventListener("click", () => {
-  if (currentPose.nearestNode) openDrawer(currentPose.nearestNode.id);
 });
 
 /* ---- Slide-Over Milestone Explanation Drawer ---- */

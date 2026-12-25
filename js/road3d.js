@@ -18,7 +18,7 @@ import {
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=14";
+} from "./roadmap-data.js?v=15";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 340;
@@ -733,17 +733,16 @@ export function createRoad3D({
     ctx.moveTo(pCore.x, pCore.y + gap); ctx.lineTo(pCore.x, pCore.y + cr);
     ctx.stroke();
 
-    // 2. Smooth proximity-driven reveal factors (zero rigid boxes!)
-    // - codeReveal: starts softly appearing around 120m → full by 62m
-    // - detailReveal: title + hairline underline unfurls gracefully as you close in (56m → 22m)
-    // - cueReveal: "点击或按 E 展开讲解 →" whispers in when right next to the station (32m → 16m)
+    // 2. Unified whole-block spatial zoom-in reveal (ALL lines appear TOGETHER & scale smoothly from small → full!)
+    // Feels like physically drifting up to a suspended luminous inscription in deep space.
     const smoothstep = (e0, e1, x) => {
       const t = clamp((x - e0) / (e1 - e0), 0, 1);
       return t * t * (3 - 2 * t);
     };
-    const codeReveal = isHovered ? 1 : 1 - smoothstep(62, 128, dist);
-    const detailReveal = isHovered ? 1 : 1 - smoothstep(24, 58, dist);
-    const cueReveal = isHovered ? 1 : 1 - smoothstep(16, 36, dist);
+    // Far (> 105m): invisible pure starlight. Closing in (105m → 22m): smooth simultaneous fade + scale 0.42 → 1.0
+    const proximity = 1 - smoothstep(22, 105, dist);
+    const reveal = isHovered ? 1 : proximity;
+    const textScale = isHovered ? 1.02 : 0.42 + 0.58 * proximity;
 
     // Beacon star clickable hitbox
     if (dist < 135) {
@@ -758,146 +757,120 @@ export function createRoad3D({
       });
     }
 
-    if (codeReveal > 0.04) {
+    if (reveal > 0.025) {
       const side = node.side || 1;
-      // Anchor smoothly offset laterally & gently above star
-      const floatOff = reducedMotion ? 0 : Math.sin(nowSec * 0.9 + node.t * 10) * 0.08;
-      const leaderLen = (18 + 38 * detailReveal) * clamp(28 / Math.max(14, dist), 0.72, 1.35);
-      const liftY = 18 * clamp(28 / Math.max(14, dist), 0.7, 1.25);
+      const floatOff = reducedMotion ? 0 : Math.sin(nowSec * 0.85 + node.t * 10) * 0.1;
+      const leaderLen = (16 + 34 * reveal) * clamp(28 / Math.max(14, dist), 0.72, 1.32);
+      const liftY = 16 * clamp(28 / Math.max(14, dist), 0.7, 1.25);
 
       const anchorX = pCore.x + side * leaderLen;
-      const rawAnchorY = pCore.y - liftY + floatOff * 18;
-      // Keep unfurled typography cleanly between top 2D map HUD and bottom prompt bar
-      const anchorY = clamp(rawAnchorY, 152, Math.max(180, height - 245));
-      const elbowX = pCore.x + side * (leaderLen * 0.36);
-      const elbowY = anchorY;
+      const rawAnchorY = pCore.y - liftY + floatOff * 16;
+      const anchorY = clamp(rawAnchorY, 148, Math.max(180, height - 150));
+      const elbowX = pCore.x + side * (leaderLen * 0.38);
 
-      // Subtle rising parallax drift while unfurling
-      const slideY = (1 - detailReveal) * 8;
-      const textStartX = anchorX + side * 10;
-      const textY = anchorY + slideY;
-
-      ctx.textAlign = side > 0 ? "left" : "right";
-      ctx.textBaseline = "middle";
-
-      // Hairline optical callout leader (draws smoothly outward as you approach!)
+      // Delicate optical callout leader (fades simultaneously with the text block)
       ctx.save();
-      ctx.globalAlpha = alpha * codeReveal * (isHovered ? 0.95 : 0.56);
+      ctx.globalAlpha = alpha * reveal * (isHovered ? 0.92 : 0.52);
       ctx.strokeStyle = activeHex;
-      ctx.lineWidth = isHovered ? 1.15 : 0.85;
+      ctx.lineWidth = isHovered ? 1.15 : 0.8;
       ctx.beginPath();
       ctx.moveTo(pCore.x + side * (gap + 3), pCore.y - 2);
-      ctx.lineTo(elbowX, elbowY + slideY);
-      ctx.lineTo(anchorX, anchorY + slideY);
+      ctx.lineTo(elbowX, anchorY);
+      ctx.lineTo(anchorX, anchorY);
       ctx.stroke();
 
-      // Tiny anchor pinpoint dot at end of leader line
       ctx.fillStyle = activeHex;
       ctx.beginPath();
-      ctx.arc(anchorX, anchorY + slideY, isHovered ? 2.4 : 1.7, 0, Math.PI * 2);
+      ctx.arc(anchorX, anchorY, isHovered ? 2.4 : 1.7, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Whisper-soft edgeless radial cushion behind floating text (zero box border, effortless legibility!)
-      if (detailReveal > 0.1) {
-        const cushionX = textStartX + side * 95;
-        const cushionR = 135;
-        const cGrad = ctx.createRadialGradient(cushionX, textY + 12, 8, cushionX, textY + 12, cushionR);
-        if (pal.isDark) {
-          cGrad.addColorStop(0, `rgba(0, 0, 0, ${(0.56 * detailReveal).toFixed(3)})`);
-          cGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        } else {
-          cGrad.addColorStop(0, `rgba(246, 246, 245, ${(0.72 * detailReveal).toFixed(3)})`);
-          cGrad.addColorStop(1, "rgba(246, 246, 245, 0)");
-        }
-        ctx.fillStyle = cGrad;
-        ctx.fillRect(cushionX - cushionR, textY - 68, cushionR * 2, 165);
+      // Transform entire text block as ONE cohesive physical object scaling from anchor point!
+      const localOriginX = anchorX + side * 12;
+      const localOriginY = anchorY;
+
+      ctx.save();
+      ctx.translate(localOriginX, localOriginY);
+      ctx.scale(textScale, textScale);
+      ctx.globalAlpha = alpha * reveal;
+      ctx.textAlign = side > 0 ? "left" : "right";
+      ctx.textBaseline = "middle";
+
+      // Soft edgeless radial cushion behind whole block (zero visible rectangle)
+      const cushionX = side * 112;
+      const cushionR = 148;
+      const cGrad = ctx.createRadialGradient(cushionX, 24, 10, cushionX, 24, cushionR);
+      if (pal.isDark) {
+        cGrad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
+        cGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      } else {
+        cGrad.addColorStop(0, "rgba(246, 246, 245, 0.78)");
+        cGrad.addColorStop(1, "rgba(246, 246, 245, 0)");
+      }
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(cushionX - cushionR, -56, cushionR * 2, 178);
+
+      // All lines drawn TOGETHER with identical opacity & unified scale!
+      if (pal.isDark) {
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
       }
 
-      // Line 1: Monospace coordinate code + live status dot (always shows once in mid-range)
-      const codeSize = clamp(12.5 * Math.pow(32 / Math.max(18, dist), 0.25), 11, 14.5);
-      ctx.save();
-      ctx.globalAlpha = alpha * codeReveal;
-      if (pal.isDark) {
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = "rgba(0,0,0,0.9)";
-      }
-      ctx.font = `600 ${codeSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+      // Line 1: Code + Date + Status
+      ctx.font = `500 12px "JetBrains Mono", ui-monospace, monospace`;
       ctx.fillStyle = isLearned || node.isFork ? pal.accent : activeHex;
       const statusTag = isLearned ? " · 已学完" : isVisited ? " · 已抵达" : node.isFork ? " · 跃迁奇点" : "";
-      const metaLine = `${node.code}${detailReveal > 0.35 ? `  ${node.yearSlot}${statusTag}` : ""}`;
-      ctx.fillText(metaLine, textStartX, textY);
+      ctx.fillText(`${node.code}  ${node.yearSlot}${statusTag}`, 0, 0);
+
+      // Line 2: Editorial title (serif-free crisp typography scaled cleanly as one unit)
+      ctx.font = `500 21px "Inter", "PingFang SC", sans-serif`;
+      ctx.fillStyle = isHovered ? (pal.isDark ? "#FFFFFF" : pal.accent) : pal.ink;
+      ctx.fillText(node.title, 0, 29);
+      const titleW = ctx.measureText(node.title).width;
+
+      // Delicate fading hairline shelf
+      ctx.shadowBlur = 0;
+      const shelfLen = Math.min(265, Math.max(124, titleW + 32));
+      const shelfGrad = ctx.createLinearGradient(0, 48, side * shelfLen, 48);
+      shelfGrad.addColorStop(0, `rgba(${activeRgb}, ${isHovered ? 0.95 : 0.56})`);
+      shelfGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.strokeStyle = shelfGrad;
+      ctx.lineWidth = isHovered ? 1.3 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, 48);
+      ctx.lineTo(side * shelfLen, 48);
+      ctx.stroke();
+
+      // Line 3: Subtitle
+      if (pal.isDark) {
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
+      }
+      ctx.font = `400 12.5px "Inter", "PingFang SC", sans-serif`;
+      ctx.fillStyle = pal.muted;
+      const subText = node.subtitle;
+      ctx.fillText(subText, 0, 67);
+
+      // Line 4: Quiet affordance cue (simultaneous with the rest!)
+      ctx.font = `500 11px "JetBrains Mono", "PingFang SC", monospace`;
+      ctx.fillStyle = isHovered || isLearned || node.isFork ? pal.accent : activeHex;
+      ctx.fillText("展开讲解  →", 0, 90);
+
       ctx.restore();
 
-      // Line 2 + Fading Hairline Shelf + Line 3: Unfurl smoothly as you fly closer!
-      let hitW = 84;
-      let hitH = 28;
-      if (detailReveal > 0.04) {
-        const titleSize = clamp(19 * Math.pow(28 / Math.max(16, dist), 0.28), 15, 22);
-        ctx.save();
-        ctx.globalAlpha = alpha * detailReveal;
-        if (pal.isDark) {
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = "rgba(0,0,0,0.92)";
-        }
-        ctx.font = `500 ${titleSize.toFixed(1)}px "Inter", "PingFang SC", sans-serif`;
-        ctx.fillStyle = isHovered ? (pal.isDark ? "#FFFFFF" : pal.accent) : pal.ink;
-        ctx.fillText(node.title, textStartX, textY + titleSize + 5);
-        const titleW = ctx.measureText(node.title).width;
-        hitW = Math.max(130, titleW + 24);
-        ctx.restore();
-
-        // Architectural fading hairline rule underneath title (NO box enclosure!)
-        const shelfLen = Math.min(260, Math.max(110, titleW + 34)) * (0.45 + 0.55 * detailReveal);
-        const shelfY = textY + titleSize + 21;
-        const shelfGrad = ctx.createLinearGradient(
-          textStartX, shelfY,
-          textStartX + side * shelfLen, shelfY
-        );
-        shelfGrad.addColorStop(0, `rgba(${activeRgb}, ${(isHovered ? 0.92 : 0.55) * detailReveal})`);
-        shelfGrad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.strokeStyle = shelfGrad;
-        ctx.lineWidth = isHovered ? 1.3 : 0.9;
-        ctx.beginPath();
-        ctx.moveTo(textStartX, shelfY);
-        ctx.lineTo(textStartX + side * shelfLen, shelfY);
-        ctx.stroke();
-
-        // Line 3: Compact subtitle + clickable affordance hint
-        ctx.save();
-        ctx.globalAlpha = alpha * detailReveal * 0.84;
-        if (pal.isDark) {
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = "rgba(0,0,0,0.9)";
-        }
-        ctx.font = `400 12px "Inter", "PingFang SC", sans-serif`;
-        ctx.fillStyle = pal.muted;
-        const subText = node.subtitle.length > 26 ? `${node.subtitle.slice(0, 26)}…` : node.subtitle;
-        ctx.fillText(subText, textStartX, shelfY + 17);
-        hitH = titleSize + 52;
-        ctx.restore();
-
-        if (cueReveal > 0.05) {
-          ctx.save();
-          ctx.globalAlpha = alpha * cueReveal * (isHovered ? 1 : 0.88);
-          ctx.font = `500 11px "JetBrains Mono", "PingFang SC", monospace`;
-          ctx.fillStyle = isHovered || isLearned || node.isFork ? pal.accent : activeHex;
-          ctx.fillText("展开讲解  →", textStartX, shelfY + 37);
-          hitH = titleSize + 72;
-          ctx.restore();
-        }
-      }
-
-      // Clickable hitbox covers the entire floating borderless text cluster
-      const hx1 = side > 0 ? textStartX - 8 : textStartX - hitW - 8;
-      const hx2 = side > 0 ? textStartX + hitW + 8 : textStartX + 8;
+      // Exact scaled clickable hitbox matching the unified text block
+      const hitW = Math.max(150, Math.max(titleW, ctx.measureText(subText).width) + 20) * textScale;
+      const topOff = -14 * textScale;
+      const botOff = 104 * textScale;
+      const hx1 = side > 0 ? localOriginX - 8 : localOriginX - hitW - 8;
+      const hx2 = side > 0 ? localOriginX + hitW + 8 : localOriginX + 8;
       hitboxes.push({
         nodeId: node.id,
         dist,
         x1: hx1,
-        y1: textY - 14,
+        y1: localOriginY + topOff,
         x2: hx2,
-        y2: textY + hitH,
+        y2: localOriginY + botOff,
       });
     }
 
