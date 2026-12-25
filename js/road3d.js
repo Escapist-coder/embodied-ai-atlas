@@ -18,7 +18,7 @@ import {
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=8";
+} from "./roadmap-data.js?v=10";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 340;
@@ -149,6 +149,14 @@ export function createRoad3D({
   const getGlow = (bId) =>
     bId === "branch-a" ? glowAmber : bId === "branch-b" ? glowCyan : bId === "branch-c" ? glowIndigo : glowWhite;
 
+  // Ultra-soft desaturated photographic nebula dust puff sprites (never neon/cartoon)
+  const wispMain = makeGlowSprite(128, "rgba(218,214,208,0.16)", "rgba(162,166,174,0.06)", "rgba(92,94,102,0.015)");
+  const wispAmber = makeGlowSprite(128, "rgba(244,186,148,0.18)", "rgba(196,118,78,0.07)", "rgba(110,60,38,0.015)");
+  const wispCyan = makeGlowSprite(128, "rgba(182,226,234,0.18)", "rgba(96,164,178,0.07)", "rgba(48,92,104,0.015)");
+  const wispIndigo = makeGlowSprite(128, "rgba(196,204,238,0.18)", "rgba(118,128,176,0.07)", "rgba(64,70,108,0.015)");
+  const getWisp = (bId) =>
+    bId === "branch-a" ? wispAmber : bId === "branch-b" ? wispCyan : bId === "branch-c" ? wispIndigo : wispMain;
+
   let width = 1280;
   let height = 720;
   let theme = initialTheme === "light" ? "light" : "dark";
@@ -267,16 +275,64 @@ export function createRoad3D({
     });
   }
 
-  // 5. Fine photonic pulses traveling smoothly along each real branch laser filament
+  // 5. Stippled Nebula Particle Trail (brings the Homepage point-cloud manifold texture into 3D space!)
+  const nebulaWisps = [];
+  const trailDots = [];
+  const gauss = (seed) => (seeded(seed) + seeded(seed + 19.7) + seeded(seed + 41.3)) / 3 - 0.5;
+
+  for (const br of BRANCHES) {
+    const isMain = br.id === "main";
+    // Volumetric soft dust wisps along the curve
+    const wispCount = isMain ? 46 : 32;
+    for (let i = 0; i < wispCount; i++) {
+      const u = i / (wispCount - 1);
+      // Taper gently at start & expand softly near fork M7
+      const forkFlare = isMain ? Math.pow(u, 2.2) * 1.6 : 0;
+      nebulaWisps.push({
+        branchId: br.id,
+        u,
+        lat: gauss(i * 5.3 + br.id.length * 13) * (3.2 + forkFlare),
+        vert: gauss(i * 8.1 + br.id.length * 29) * (1.8 + forkFlare * 0.6),
+        radius: 4.8 + seeded(i * 3.7 + br.id.length * 17) * 5.2 + forkFlare,
+        phase: seeded(i * 6.7 + br.id.length * 7) * Math.PI * 2,
+      });
+    }
+
+    // Fine stippled Nature-Will-style point-cloud stream forming the organic trail
+    const dotCount = isMain ? 520 : 320;
+    for (let i = 0; i < dotCount; i++) {
+      const sBase = i * 3.17 + br.id.length * 71;
+      const coreBias = Math.pow(seeded(sBase + 1), 1.6); // tighter density along core spine, airy feathered wings
+      const angle = seeded(sBase + 2) * Math.PI * 2;
+      const spread = (isMain ? 2.9 : 2.3) * (0.28 + coreBias * 1.45);
+      // Subtle ribbon-sheet width > thickness echoing Homepage 3D manifold sheet
+      const lat = Math.cos(angle) * spread * 1.45;
+      const vert = Math.sin(angle) * spread * 0.58;
+      trailDots.push({
+        branchId: br.id,
+        uBase: seeded(sBase + 3),
+        lat,
+        vert,
+        speed: (isMain ? 0.011 : 0.014) * (0.65 + seeded(sBase + 4) * 0.9),
+        size: seeded(sBase + 5) > 0.86 ? 1.85 : seeded(sBase + 5) > 0.45 ? 1.15 : 0.72,
+        alpha: (1 - coreBias * 0.62) * (0.34 + seeded(sBase + 6) * 0.6),
+        phase: seeded(sBase + 7) * Math.PI * 2,
+        brightCore: coreBias < 0.22 && seeded(sBase + 8) > 0.72,
+      });
+    }
+  }
+
+  // Sparse bright specular photon motes drifting forward to keep unmistakable flow direction
   const filamentPulses = [];
   for (const br of BRANCHES) {
-    const count = br.id === "main" ? 18 : 14;
+    const count = br.id === "main" ? 20 : 14;
     for (let i = 0; i < count; i++) {
       filamentPulses.push({
         branchId: br.id,
         uBase: i / count,
-        speed: br.id === "main" ? 0.045 : 0.056,
-        lenU: br.id === "main" ? 0.022 : 0.03,
+        speed: br.id === "main" ? 0.044 : 0.054,
+        lat: (seeded(i * 7.3 + br.id.length * 11) - 0.5) * 1.6,
+        vert: (seeded(i * 4.1 + br.id.length * 19) - 0.5) * 0.7,
       });
     }
   }
@@ -505,73 +561,93 @@ export function createRoad3D({
     ctx.lineJoin = "miter";
   }
 
-  function drawTrajectoryLasers(pal, b, eyeX, eyeY, eyeZ, focal, nowSec) {
+  function drawNebulaParticleTrail(pal, b, eyeX, eyeY, eyeZ, focal, nowSec) {
     const bCols = BRANCH_COLORS[theme] || BRANCH_COLORS.dark;
     if (pal.isDark) ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
 
-    for (const br of BRANCHES) {
-      const spline = splines[br.id];
-      const arr = spline.samples;
-      const col = bCols[br.id] || bCols.main;
-      const active = br.id === branchId || (branchId === "main" && br.id === nextBranchId);
+    // Pass 1: Soft volumetric desaturated cosmic dust ribbon (NO hard rigid stroke line!)
+    for (let i = 0; i < nebulaWisps.length; i++) {
+      const nw = nebulaWisps[i];
+      const spline = splines[nw.branchId];
+      const active = nw.branchId === branchId || (branchId === "main" && nw.branchId === nextBranchId);
+      const sp = sampleSplineByS(spline, nw.u * spline.length);
+      const breathe = reducedMotion ? 0 : Math.sin(nowSec * 0.35 + nw.phase) * 0.45;
+      const wx = sp.x + sp.rx * (nw.lat + breathe * 0.6);
+      const wy = (sp.y || 0) + nw.vert + breathe * 0.35;
+      const wz = sp.z + sp.rz * (nw.lat + breathe * 0.6);
+      const p = project(wx, wy, wz, eyeX, eyeY, eyeZ, b, focal);
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
 
-      // Build continuous projected screen polyline segments (no butt-cap seams or ribbon artifacts)
-      const pts = [];
-      for (let i = 0; i < arr.length; i += 2) {
-        const a = arr[i];
-        const p = project(a.x, a.y, a.z, eyeX, eyeY, eyeZ, b, focal);
-        pts.push(p);
-      }
+      const fog = clamp((p.z - 28) / (FAR_CLIP - 34), 0, 0.92);
+      const nearFade = clamp((p.z - 2.5) / 8, 0, 1);
+      const alpha = (1 - fog) * nearFade * (active ? (pal.isDark ? 0.78 : 0.34) : (pal.isDark ? 0.56 : 0.22));
+      if (alpha < 0.02) continue;
 
-      const strokePoly = (widthPx, color) => {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = widthPx;
-        ctx.beginPath();
-        let started = false;
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          if (!p) { started = false; continue; }
-          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      };
+      const sz = clamp(nw.radius * p.scale * 2.1, 20, 260);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(getWisp(nw.branchId), p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+    }
 
-      if (pal.isDark) {
-        strokePoly(active ? 5.2 : 2.6, `rgba(${col.rgb}, ${active ? 0.14 : 0.06})`);
-        strokePoly(active ? 2.2 : 1.3, `rgba(${col.rgb}, ${active ? 0.34 : 0.16})`);
-        strokePoly(active ? 0.95 : 0.65, active ? "rgba(255, 255, 255, 0.85)" : `rgba(${col.rgb}, 0.45)`);
+    // Pass 2: Stippled point-cloud manifold stream (echoing the serene Homepage hero particle sheet!)
+    for (let i = 0; i < trailDots.length; i++) {
+      const td = trailDots[i];
+      const spline = splines[td.branchId];
+      const col = bCols[td.branchId] || bCols.main;
+      const active = td.branchId === branchId || (branchId === "main" && td.branchId === nextBranchId);
+
+      const u = reducedMotion ? td.uBase : (td.uBase + nowSec * td.speed) % 1;
+      const sp = sampleSplineByS(spline, u * spline.length);
+      const wave = reducedMotion ? 0 : Math.sin(u * Math.PI * 6 + nowSec * 0.55 + td.phase) * 0.38;
+      // Soft manifold ripple reminiscent of the homepage hero wave
+      const sheetRipple = Math.sin(u * 14 + td.lat * 0.7) * 0.32;
+
+      const wx = sp.x + sp.rx * (td.lat + wave);
+      const wy = (sp.y || 0) + td.vert + sheetRipple;
+      const wz = sp.z + sp.rz * (td.lat + wave);
+      const p = project(wx, wy, wz, eyeX, eyeY, eyeZ, b, focal);
+      if (!p || p.x < -12 || p.x > width + 12 || p.y < -12 || p.y > height + 12) continue;
+
+      const fog = clamp((p.z - 30) / (FAR_CLIP - 38), 0, 0.94);
+      const nearFade = clamp((p.z - 1.8) / 5.5, 0, 1);
+      const shimmer = reducedMotion ? 1 : 0.72 + 0.28 * Math.sin(nowSec * 1.4 + td.phase);
+      const alpha = (1 - fog) * nearFade * td.alpha * shimmer * (active ? 1.0 : 0.72) * (pal.isDark ? 1 : 0.96);
+      if (alpha < 0.03) continue;
+
+      const sz = clamp(td.size * (24 / Math.max(10, p.z)) * (pal.isDark ? 1 : 1.32), 0.75, 3.0);
+      ctx.globalAlpha = alpha;
+      if (td.brightCore && pal.isDark) {
+        const gs = sz * 4.8;
+        ctx.drawImage(getGlow(td.branchId), p.x - gs * 0.5, p.y - gs * 0.5, gs, gs);
       } else {
-        strokePoly(active ? 1.5 : 0.9, active ? col.core : `rgba(${col.rgb}, 0.4)`);
+        ctx.fillStyle = td.brightCore && pal.isDark ? "#FFFFFF" : active && pal.isDark && td.branchId === "main" ? "#EDEAE4" : col.hex;
+        ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
       }
     }
 
-    // High-speed photonic pulse streaks racing along the laser tracks
+    // Pass 3: Subtle flowing directional dust-photon motes guiding the eye down the stream
     for (let i = 0; i < filamentPulses.length; i++) {
       const fp = filamentPulses[i];
       const spline = splines[fp.branchId];
       const col = bCols[fp.branchId] || bCols.main;
       const u1 = reducedMotion ? fp.uBase : (fp.uBase + nowSec * fp.speed) % 1;
-      const u2 = Math.min(1, u1 + fp.lenU);
+      const u2 = Math.min(1, u1 + 0.018);
       if (u2 <= u1) continue;
 
       const s1 = sampleSplineByS(spline, u1 * spline.length);
       const s2 = sampleSplineByS(spline, u2 * spline.length);
-      const p1 = project(s1.x, s1.y, s1.z, eyeX, eyeY, eyeZ, b, focal);
-      const p2 = project(s2.x, s2.y, s2.z, eyeX, eyeY, eyeZ, b, focal);
+      const p1 = project(s1.x + s1.rx * fp.lat, (s1.y || 0) + fp.vert, s1.z + s1.rz * fp.lat, eyeX, eyeY, eyeZ, b, focal);
+      const p2 = project(s2.x + s2.rx * fp.lat, (s2.y || 0) + fp.vert, s2.z + s2.rz * fp.lat, eyeX, eyeY, eyeZ, b, focal);
       if (!p1 || !p2) continue;
 
-      const avgZ = (p1.z + p2.z) * 0.5;
-      const alpha = clamp(1 - avgZ / 210, 0, 0.92);
+      const alpha = clamp((1 - p2.z / 210) * 0.65, 0, 0.72);
       const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
       grad.addColorStop(0, `rgba(${col.rgb}, 0)`);
-      grad.addColorStop(0.7, `rgba(${col.rgb}, ${(alpha * 0.78).toFixed(3)})`);
+      grad.addColorStop(0.75, `rgba(${col.rgb}, ${(alpha * 0.65).toFixed(3)})`);
       grad.addColorStop(1, pal.isDark ? `rgba(255,255,255,${alpha.toFixed(3)})` : col.core);
 
       ctx.strokeStyle = grad;
-      ctx.lineWidth = pal.isDark ? 2.2 : 1.8;
+      ctx.lineWidth = pal.isDark ? 1.2 : 1.0;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
@@ -581,7 +657,6 @@ export function createRoad3D({
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     ctx.lineCap = "butt";
-    ctx.lineJoin = "miter";
   }
 
   function drawCornerTicks(x, y, w, h, len, color) {
@@ -960,7 +1035,7 @@ export function createRoad3D({
 
     drawTrueVacuumSky(pal, basis, focal, nowSec);
     drawPassingParticlesAndLasers(pal, basis, camX, camY, camZ, focal, ambientDrift, speedBoost);
-    drawTrajectoryLasers(pal, basis, camX, camY, camZ, focal, nowSec);
+    drawNebulaParticleTrail(pal, basis, camX, camY, camZ, focal, nowSec);
 
     // Unified Painter's queue for optical beacons & fork signposts
     const renderList = [];
@@ -973,7 +1048,7 @@ export function createRoad3D({
     const forkLabels = [
       { br: getBranchById("branch-a"), x: -13, y: 6.5, z: FORK_Z + 28, text: "← VLA 进阶" },
       { br: getBranchById("branch-b"), x: -0.5, y: 2.2, z: FORK_Z + 32, text: "↑ 世界模型/WAM" },
-      { br: getBranchById("branch-c"), x: 11.2, y: -7.2, z: FORK_Z + 28, text: "经验/新范式 →" },
+      { br: getBranchById("branch-c"), x: 11.4, y: -4.2, z: FORK_Z + 28, text: "经验/新范式 →" },
     ];
     for (const fl of forkLabels) {
       const dist = (fl.x - camX) * basis.fx + (fl.y - camY) * basis.fy + (fl.z - camZ) * basis.fz;

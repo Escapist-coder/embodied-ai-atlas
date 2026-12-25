@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=8";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=10";
 import {
   loadState,
   saveState,
@@ -7,10 +7,10 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=8";
-import { createMap2D } from "./map2d.js?v=8";
-import { createRoad3D } from "./road3d.js?v=8";
-import { renderMarkdown } from "./markdown.js?v=8";
+} from "./store.js?v=10";
+import { createMap2D } from "./map2d.js?v=10";
+import { createRoad3D } from "./road3d.js?v=10";
+import { renderMarkdown } from "./markdown.js?v=10";
 
 let state = loadState();
 let openNodeId = null;
