@@ -1,9 +1,13 @@
-# 具身智能图谱（Embodied AI Atlas）— 3D + 2D 交互骨架版
+# 具身智能图谱（Embodied AI Atlas）— 3D 宇宙星际演进图谱
 
 在线体验地址：**https://escapist-coder.github.io/embodied-ai-atlas/**  
-源代码仓库：**https://github.com/Escapist-coder/embodied-ai-atlas**
+源代码仓库：**https://github.com/Escapist-coder/embodied-ai-atlas**  
+内容与项目记忆指南：[CONTENT_GUIDE.md](./CONTENT_GUIDE.md)
 
-一个**零服务器、零外部依赖、可直接托管在 GitHub Pages** 的具身智能入门网站骨架。
+一个**零服务器、零外部依赖、可直接托管在 GitHub Pages** 的可交互具身智能入门网站：
+- **真空纯黑 3D 宇宙穿梭**：物理激光与景深粒子流、星云点阵流形轨迹、无边框整体缩放浮现文字、双主题（`深空星轨` / `星昼银白`）
+- **顶部 2D 曲线分枝导航**：公共主干 `M1–M7` → `VLA 进阶 (A1–A4)` / `世界模型→WAM (B1–B4)` / `经验/新范式 (C1–C3)`，点击直达跃迁并本地自动保存进度
+- **原创深空互动声景**：72 BPM Web Audio API 实时合成（零版权风险，默认开启，可手动静音）
 
 ## 页面结构
 
