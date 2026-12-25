@@ -6,7 +6,7 @@
  * - 支持点击任意节点直接跳转，悬停预览标题
  */
 
-import { BRANCHES, NODES, getBranchById } from "./roadmap-data.js?v=12";
+import { BRANCHES, NODES, getBranchById } from "./roadmap-data.js?v=13";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

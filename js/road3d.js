@@ -18,7 +18,7 @@ import {
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=12";
+} from "./roadmap-data.js?v=13";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 340;

@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=12";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=13";
 import {
   loadState,
   saveState,
@@ -7,10 +7,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=12";
-import { createMap2D } from "./map2d.js?v=12";
-import { createRoad3D } from "./road3d.js?v=12";
-import { renderMarkdown } from "./markdown.js?v=12";
+} from "./store.js?v=13";
+import { createMap2D } from "./map2d.js?v=13";
+import { createRoad3D } from "./road3d.js?v=13";
+import { renderMarkdown } from "./markdown.js?v=13";
+import { createSpaceAudio } from "./audio.js?v=13";
 
 let state = loadState();
 let openNodeId = null;
@@ -33,6 +34,9 @@ const el = {
   map2dContainer: document.getElementById("map2dContainer"),
   roadCanvas: document.getElementById("roadCanvas"),
   hudBranchLabel: document.getElementById("hudBranchLabel"),
+  toggleAudioBtn: document.getElementById("toggleAudioBtn"),
+  audioBtnLabel: document.getElementById("audioBtnLabel"),
+  volumeSlider: document.getElementById("volumeSlider"),
   toggleMapExpandBtn: document.getElementById("toggleMapExpandBtn"),
   toggleThemeBtn: document.getElementById("toggleThemeBtn"),
   menuBtn: document.getElementById("menuBtn"),
@@ -111,6 +115,10 @@ function getNeighborNode(delta) {
   return NODES[nextIdx];
 }
 
+// Mount original procedural deep-space chillstep soundscape (0 copyright, Web Audio API)
+const spaceAudio = createSpaceAudio({ initialVolume: 0.72 });
+let lastSForAudio = state.roadPos?.s || 0;
+
 // Mount 2D Top Curved Branching Map
 const map2d = createMap2D({
   container: el.map2dContainer,
@@ -151,6 +159,7 @@ const road = createRoad3D({
     } else {
       saveState(state);
     }
+    spaceAudio.playArrivalChime(Boolean(state.learnedNodes[node.id]));
     syncHudCounters();
   },
   onNodeClick(nodeId) {
@@ -199,6 +208,14 @@ const road = createRoad3D({
       });
     }
 
+    // Sync audio dynamics with flight speed & active branch timbre
+    const estSpeed = Math.abs(pose.s - lastSForAudio) / 0.06;
+    lastSForAudio = pose.s;
+    spaceAudio.setFlightState({
+      speed: pose.autoWalk ? Math.max(18, estSpeed) : estSpeed,
+      branchId: pose.branchId,
+    });
+
     // Persist 3D walking position smoothly (throttled)
     const now = performance.now();
     if (now - lastSaveAt > 450) {
@@ -219,6 +236,18 @@ function syncHudCounters() {
 syncHudCounters();
 
 /* ---- Top HUD Controls ---- */
+el.toggleAudioBtn?.addEventListener("click", async () => {
+  const playing = await spaceAudio.toggle();
+  el.toggleAudioBtn.classList.toggle("is-playing", playing);
+  el.toggleAudioBtn.setAttribute("aria-pressed", String(playing));
+  if (el.audioBtnLabel) el.audioBtnLabel.textContent = playing ? "声景 · 开" : "声景";
+  showToast(playing ? "已开启原创深空氛围声景（72 BPM）" : "已静音");
+});
+
+el.volumeSlider?.addEventListener("input", (e) => {
+  spaceAudio.setVolume(Number(e.target.value) / 100);
+});
+
 el.toggleMapExpandBtn.addEventListener("click", () => {
   const expanded = el.mapHud.classList.toggle("is-expanded");
   el.toggleMapExpandBtn.textContent = expanded ? "收起地图" : "展开地图";
@@ -485,6 +514,7 @@ el.drawerLearnedBtn.addEventListener("click", () => {
   } else {
     state.learnedNodes[openNodeId] = getTodayKey();
     bumpActivity(state, 2);
+    spaceAudio.playArrivalChime(true);
     showToast("已点亮橙色节点，完成学习打卡！");
   }
   syncHudCounters();
