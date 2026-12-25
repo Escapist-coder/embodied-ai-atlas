@@ -418,7 +418,14 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
     initGraph();
     if (!ctx) return false;
     if (ctx.state === "suspended") {
-      await ctx.resume();
+      // Never hang indefinitely on page load when browsers block autoplay
+      await Promise.race([
+        ctx.resume().catch(() => {}),
+        new Promise((resolve) => window.setTimeout(resolve, 180)),
+      ]);
+    }
+    if (ctx.state !== "running") {
+      return false;
     }
     if (isPlaying) return true;
     isPlaying = true;

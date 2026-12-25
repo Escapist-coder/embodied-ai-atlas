@@ -38,6 +38,7 @@ export function createEmptyState() {
     checkinDays: {},
     activityLog: {},
     theme: "dark", // "dark" (深空星轨，默认) | "light" (星昼银白)
+    audioMuted: false, // 默认开启声景；仅当用户主动关闭后保持静音
   };
 }
 

@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=13";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=14";
 import {
   loadState,
   saveState,
@@ -7,11 +7,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=13";
-import { createMap2D } from "./map2d.js?v=13";
-import { createRoad3D } from "./road3d.js?v=13";
-import { renderMarkdown } from "./markdown.js?v=13";
-import { createSpaceAudio } from "./audio.js?v=13";
+} from "./store.js?v=14";
+import { createMap2D } from "./map2d.js?v=14";
+import { createRoad3D } from "./road3d.js?v=14";
+import { renderMarkdown } from "./markdown.js?v=14";
+import { createSpaceAudio } from "./audio.js?v=14";
 
 let state = loadState();
 let openNodeId = null;
@@ -236,12 +236,81 @@ function syncHudCounters() {
 syncHudCounters();
 
 /* ---- Top HUD Controls ---- */
-el.toggleAudioBtn?.addEventListener("click", async () => {
-  const playing = await spaceAudio.toggle();
+function updateAudioButtonUI(playing, pendingUnlock = false) {
+  if (!el.toggleAudioBtn) return;
   el.toggleAudioBtn.classList.toggle("is-playing", playing);
   el.toggleAudioBtn.setAttribute("aria-pressed", String(playing));
-  if (el.audioBtnLabel) el.audioBtnLabel.textContent = playing ? "声景 · 开" : "声景";
-  showToast(playing ? "已开启原创深空氛围声景（72 BPM）" : "已静音");
+  if (el.audioBtnLabel) {
+    el.audioBtnLabel.textContent = playing ? "声景 · 开" : pendingUnlock ? "声景 · 待启" : "声景 · 关";
+  }
+}
+
+let gestureListenersAttached = false;
+const unlockEvents = ["pointerdown", "keydown", "wheel", "touchstart"];
+
+function detachUnlockListeners() {
+  if (!gestureListenersAttached) return;
+  gestureListenersAttached = false;
+  unlockEvents.forEach((evt) => window.removeEventListener(evt, handleFirstGesture, true));
+}
+
+async function handleFirstGesture(e) {
+  // Let direct clicks on the toggle button be handled solely by its click handler
+  if (e?.target && el.toggleAudioBtn?.contains(e.target)) return;
+  if (state.audioMuted) {
+    detachUnlockListeners();
+    return;
+  }
+  const started = await spaceAudio.start();
+  if (started) {
+    detachUnlockListeners();
+    updateAudioButtonUI(true, false);
+  }
+}
+
+function attachUnlockListeners() {
+  if (gestureListenersAttached || state.audioMuted) return;
+  gestureListenersAttached = true;
+  unlockEvents.forEach((evt) =>
+    window.addEventListener(evt, handleFirstGesture, { capture: true, passive: true })
+  );
+}
+
+// Default-ON soundscape: start immediately on entry; if browser blocks autoplay,
+// arm one-shot unlock so ANY first interaction seamlessly fades music in.
+(async () => {
+  if (state.audioMuted) {
+    updateAudioButtonUI(false, false);
+    return;
+  }
+  const started = await spaceAudio.start();
+  if (started) {
+    updateAudioButtonUI(true, false);
+  } else {
+    updateAudioButtonUI(false, true);
+    attachUnlockListeners();
+  }
+})();
+
+el.toggleAudioBtn?.addEventListener("click", async () => {
+  detachUnlockListeners();
+  if (spaceAudio.isPlaying()) {
+    spaceAudio.stop();
+    state.audioMuted = true;
+    saveState(state);
+    updateAudioButtonUI(false, false);
+    showToast("已关闭声景（下次进入将保持静音）");
+  } else {
+    state.audioMuted = false;
+    saveState(state);
+    const playing = await spaceAudio.start();
+    updateAudioButtonUI(playing, !playing);
+    if (playing) {
+      showToast("已开启原创深空氛围声景（72 BPM）");
+    } else {
+      attachUnlockListeners();
+    }
+  }
 });
 
 el.volumeSlider?.addEventListener("input", (e) => {
