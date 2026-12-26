@@ -10,13 +10,15 @@
 - **本地工作区**：`/Users/yongdachen/具身智能图谱`
 - **GitHub 公开仓库**：`https://github.com/Escapist-coder/embodied-ai-atlas`（账号：`Escapist-coder`）
 - **GitHub Pages 在线地址**：`https://escapist-coder.github.io/embodied-ai-atlas/`
-  - 首页：`index.html`（待下一阶段优化，与深空宇宙衔接）
-  - 前置知识占位页：`prerequisites.html`（仅预留 4 模块槽位与本地打卡接口）
-  - 3D 宇宙演进页：`roadmap.html`（当前已上线至 **`?v=16`**，commit `912bdda`）
+  - 首页：`index.html`（已升级为白纸 5 层框架版，含 2D 交互全景地图 + 背景路径切换 + 4 卫星板块入口 + 精选透出与误区澄清）
+  - 前置知识占位页：`prerequisites.html`（预留 4 模块槽位与本地打卡接口）
+  - 学术热点与论文跟进占位页：`papers.html`（按方向筛选 + 节点映射 + 本地已读追踪）
+  - 进阶与求职占位页：`career.html`（`#interview` 面经考点 / `#projects` 分级项目推荐 / `#autumn` 秋招清单三合一）
+  - 3D 宇宙演进页：`roadmap.html`（当前已更新至 **`?v=17`**，支持 `?node=<id>` 与 `&open=1` 直达跃迁）
 - **架构特点**：纯原生 HTML / CSS / ES Modules，**零服务器、零打包、零外部 CDN**（Google Fonts 有本地回退），直接托管 GitHub Pages。
 - **本地预览**：`python3 -m http.server 8123 --bind 127.0.0.1`
-- **缓存版本号规则**：每次更新 `roadmap.html` / `js/road3d.js` / `js/map2d.js` / `js/roadmap-page.js` / `js/audio.js` / `js/store.js` / `js/roadmap-data.js` / `css/roadmap.css` 时，务必**同步递增 `?v=` 查询参数**（含 `road3d.js` 和 `map2d.js` 内部对 `roadmap-data.js` 的 import！），避免浏览器混用旧缓存。
-- **本地持久化 Key**：`embodied_atlas_v4_state`（存 `roadPos`、`activeNodeId`、`visitedNodes`、`learnedNodes`、`draftNotes`、`personalNotes`、`prereqChecked`、`theme`、`audioMuted`）。
+- **缓存版本号规则**：每次更新 `roadmap.html` / `js/road3d.js` / `js/map2d.js` / `js/roadmap-page.js` / `js/audio.js` / `js/store.js` / `js/roadmap-data.js` / `js/site-modules-data.js` / `css/roadmap.css` / `css/styles.css` 时，务必**同步递增 `?v=` 查询参数**（含模块内部 import），避免浏览器混用旧缓存。
+- **本地持久化 Key**：`embodied_atlas_v4_state`（存 `roadPos`、`activeNodeId`、`visitedNodes`、`learnedNodes`、`draftNotes`、`personalNotes`、`prereqChecked`、`autumnChecked`、`papersRead`、`savedProjects`、`theme`、`audioMuted`）。
 - **当前 3D 视觉与交互（已定型）**：
   - 真空纯黑 `#000000` + 去饱和暖灰银河尘埃带 + 1050 颗真实黑体色温点星 + 65mm 单色微胶片颗粒与暗角；
   - 持续掠过镜头的 320 颗景深微粒与 34 道准直激光束；

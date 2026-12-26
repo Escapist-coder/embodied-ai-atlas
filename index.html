@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>具身智能图谱 — Embodied AI Field Guide</title>
-  <meta name="description" content="零服务器可交互具身智能入门网站骨架：前置知识打卡接口、2D 曲线分枝导航与 3D 第一视角演进道路。" />
+  <meta name="description" content="面向入门小白、兼顾学术热点跟进、面经、项目推荐与秋招清单的零服务器具身智能交互图谱。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=18" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -26,11 +26,13 @@
         <a href="./index.html" class="is-active">总览</a>
         <a href="./prerequisites.html">前置知识</a>
         <a href="./roadmap.html">3D 演进路线</a>
+        <a href="./papers.html">学术热点</a>
+        <a href="./career.html">进阶与求职</a>
       </nav>
 
       <div class="header-actions">
         <a
-          href="#github-setup"
+          href="https://github.com/Escapist-coder/embodied-ai-atlas"
           class="github-star-btn"
           id="githubStarBtn"
           target="_blank"
@@ -44,12 +46,23 @@
           <span class="progress-dot" aria-hidden="true"></span>
           <span id="headerProgressText">1 / 18 节点</span>
         </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航" hidden>
+      <a href="./index.html">总览</a>
+      <a href="./prerequisites.html">前置知识</a>
+      <a href="./roadmap.html">3D 演进路线</a>
+      <a href="./papers.html">学术热点</a>
+      <a href="./career.html">进阶与求职</a>
+    </nav>
   </header>
 
   <main>
-    <!-- 01 INTRO HERO -->
+    <!-- 01 INTRO HERO (Paper-white skeleton preserved) -->
     <section class="hero hero-portal" id="intro">
       <canvas class="hero-field" id="heroCanvas" aria-hidden="true"></canvas>
 
@@ -57,7 +70,7 @@
         <div class="hero-content">
           <div class="chapter-tag">
             <span class="sq-dot" aria-hidden="true"></span>
-            <span>01 / 具身智能入门空间 · 交互骨架版</span>
+            <span>01 / 具身智能图谱 · 白纸框架版</span>
           </div>
 
           <h1 class="hero-title">
@@ -69,7 +82,7 @@
           </h1>
 
           <p class="hero-lead">
-            先修前置坐标，再走入一条可分枝的 3D 演进长路。上方实时同步 2D 曲线地图，走到哪里自动保存在哪里；具体课程内容后续可按你的大纲自由填入。
+            面向入门小白的具身智能互动学习图谱。先补前置知识、走完 3D 分枝演进主干，再按需切入学术热点跟进、面经考点、项目推荐与秋招清单。
           </p>
 
           <div class="hero-cta-row">
@@ -78,55 +91,94 @@
               <span aria-hidden="true">→</span>
             </a>
             <a href="./prerequisites.html" class="btn btn-ghost btn-lg">
-              <span>前置知识入口</span>
+              <span>从前置知识开始</span>
             </a>
           </div>
 
           <div class="resume-banner" id="resumeBanner" hidden>
             <span class="sq-dot sq-dot-accent" aria-hidden="true"></span>
-            <span id="resumeBannerText">上次停靠：起点节点 01</span>
+            <span id="resumeBannerText">上次停靠：起点节点 M1</span>
             <a href="./roadmap.html" class="text-link-btn">从这里继续走 →</a>
           </div>
         </div>
 
         <div class="hero-canvas-legend" aria-hidden="true">
           <span class="target-box"></span>
-          <span class="legend-text">MANIFOLD FIELD · STATIC &amp; ZERO-SERVER</span>
+          <span class="legend-text">BEGINNER FIRST · STATIC &amp; ZERO-SERVER</span>
         </div>
       </div>
 
       <div class="hero-bottom-bar container">
         <span>01 序章</span>
-        <span class="hero-scroll-hint">选择入口开启 ↓</span>
+        <span class="hero-scroll-hint">向下浏览全景与模块 ↓</span>
       </div>
     </section>
 
-    <!-- 02 PORTAL ENTRY CARDS -->
-    <section class="section section-paper portal-section">
+    <!-- 02 INTERACTIVE 2D MAP OVERVIEW + ROLE PATH SWITCHER -->
+    <section class="section section-paper portal-map-section" id="overview-map">
       <div class="container">
         <div class="section-head">
           <div class="section-head-left">
             <div class="chapter-tag">
               <span class="sq-dot" aria-hidden="true"></span>
-              <span>02 / 学习入口</span>
+              <span>02 / 演进全景地图</span>
             </div>
-            <h2 class="section-title">你想从哪里开始？</h2>
+            <h2 class="section-title">先看懂全貌，再走进路线</h2>
             <p class="section-desc">
-              整个站点采用纯静态结构（GitHub Pages 零成本托管）。进度、已走过的节点与草稿均自动保存在本地浏览器。
+              公共主干 <code>M1–M7</code> 跨过双系统奇点后分为三条专题曲线。点击地图上任意站点，直接跃迁至 3D 对应位置。
+            </p>
+          </div>
+          <div class="portal-map-legend" aria-label="图例">
+            <span><i class="pml-dot pml-unvisited"></i>未抵达</span>
+            <span><i class="pml-dot pml-visited"></i>已抵达</span>
+            <span><i class="pml-dot pml-learned"></i>已学完</span>
+          </div>
+        </div>
+
+        <div class="portal-map-card bracket-card">
+          <div class="portal-map-wrap" id="homeMap2d"></div>
+          <div class="portal-map-foot">
+            <span id="homeMapStatus">当前主干 7 站 → 3 条专题分支（共 18 站）</span>
+            <a href="./roadmap.html" class="text-link-btn">打开全屏 3D 漫游 →</a>
+          </div>
+        </div>
+
+        <!-- Beginner / Transfer / Career Route Switcher -->
+        <div class="path-switcher bracket-card">
+          <div class="path-switcher-head">
+            <span class="mono-label">START BY BACKGROUND · 按你的背景推荐顺序</span>
+            <div class="path-tabs" role="tablist" aria-label="学习背景选择" id="pathTabs"></div>
+          </div>
+          <div class="path-panel" id="pathPanel" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 BEGINNER CORE ENTRIES (2 PRIMARY CARDS) -->
+    <section class="section section-soft portal-section" id="core-entries">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>03 / 入门主线</span>
+            </div>
+            <h2 class="section-title">从零建立具身坐标</h2>
+            <p class="section-desc">
+              第一次接触具身智能，只需顺着这两个入口推进；所有进度与打卡均自动保存在本地浏览器。
             </p>
           </div>
         </div>
 
         <div class="portal-grid">
-          <!-- Entry 1: Prerequisites Skeleton -->
           <a href="./prerequisites.html" class="portal-card bracket-card">
             <div class="portal-card-top">
-              <span class="mono-label">ENTRY 01 · 接口预留</span>
+              <span class="mono-label">CORE 01 · 入门必过</span>
               <span class="portal-status" id="portalPrereqStatus">0 / 8 占位打卡</span>
             </div>
             <h3 class="portal-card-title">前置知识与打卡</h3>
             <p class="portal-card-desc">
-              已预留模块卡片与本地打卡接口，后续确定前置学习清单后可直接填入内容、视频或自测链接。
+              进主干 M1 前的最小准备清单。已预留 4 组模块槽位与本地打卡接口，后续逐步填入推荐免费资料与自测要点。
             </p>
             <div class="portal-visual" aria-hidden="true">
               <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -142,20 +194,19 @@
               </svg>
             </div>
             <div class="portal-card-foot">
-              <span>进入前置模块骨架</span>
+              <span>进入前置知识清单</span>
               <span class="portal-arrow" aria-hidden="true">→</span>
             </div>
           </a>
 
-          <!-- Entry 2: 3D + 2D Evolution Roadmap -->
           <a href="./roadmap.html" class="portal-card bracket-card portal-card-featured">
             <div class="portal-card-top">
-              <span class="mono-label">ENTRY 02 · 3D + 2D 联动</span>
+              <span class="mono-label">CORE 02 · 3D + 2D 联动</span>
               <span class="portal-status is-accent" id="portalRoadStatus">已经过 1 / 18 节点</span>
             </div>
             <h3 class="portal-card-title">具身演进路线（第一视角）</h3>
             <p class="portal-card-desc">
-              走在第一视角 3D 曲线道路上依次经过里程碑与分叉路口；上方实时显示 2D 曲线分枝图，随时点击节点跳转，并自动记录你走到哪里。
+              走在第一视角 3D 曲线道路上依次经过里程碑与分叉路口；上方实时显示 2D 曲线分枝图，支持讲解草稿与已学完打卡。
             </p>
             <div class="portal-visual" aria-hidden="true">
               <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -179,18 +230,145 @@
         </div>
       </div>
     </section>
+
+    <!-- 04 ADVANCED & CAREER SATELLITE MODULES (4-CARD MATRIX) -->
+    <section class="section section-paper portal-sat-section" id="advanced-modules">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>04 / 进阶与求职</span>
+            </div>
+            <h2 class="section-title">走完主干之后去哪里？</h2>
+            <p class="section-desc">
+              四个卫星板块均与 3D 图谱节点双向挂钩，框架与状态接口已就绪，后续可持续往里填充精读、题解与实战项目。
+            </p>
+          </div>
+        </div>
+
+        <div class="sat-grid">
+          <a href="./papers.html" class="sat-card bracket-card">
+            <div class="sat-card-top">
+              <span class="mono-label">SAT 01 · FRONTIER</span>
+              <span class="portal-status" id="satPapersStatus">0 / 4 已读</span>
+            </div>
+            <h3 class="sat-card-title">学术热点与论文跟进</h3>
+            <p class="sat-card-desc">
+              按 VLA / 世界模型 / 经验范式 / 基石分类追踪新论文，每篇解读绑定对应分支或未来候选节点。
+            </p>
+            <div class="sat-card-foot">
+              <span>查看热点雷达骨架</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a href="./career.html#interview" class="sat-card bracket-card">
+            <div class="sat-card-top">
+              <span class="mono-label">SAT 02 · INTERVIEW</span>
+              <span class="portal-status" id="satInterviewStatus">6 题考点占位</span>
+            </div>
+            <h3 class="sat-card-title">面经与高频考点</h3>
+            <p class="sat-card-desc">
+              按策略基础、VLA、世界模型与部署工程整理面试问题，点击节点标签直达 3D 路线补概念。
+            </p>
+            <div class="sat-card-foot">
+              <span>进入面经题库骨架</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a href="./career.html#projects" class="sat-card bracket-card">
+            <div class="sat-card-top">
+              <span class="mono-label">SAT 03 · PROJECTS</span>
+              <span class="portal-status" id="satProjectsStatus">0 / 4 已收藏</span>
+            </div>
+            <h3 class="sat-card-title">项目推荐与动手生态</h3>
+            <p class="sat-card-desc">
+              按零显卡、单卡仿真、低成本真机与简历综合项目四档分级，解决“看完论文没法动手”的断层。
+            </p>
+            <div class="sat-card-foot">
+              <span>浏览项目槽位骨架</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a href="./career.html#autumn" class="sat-card bracket-card">
+            <div class="sat-card-top">
+              <span class="mono-label">SAT 04 · CAREER</span>
+              <span class="portal-status" id="satAutumnStatus">0 / 8 清单打卡</span>
+            </div>
+            <h3 class="sat-card-title">秋招注意事项与清单</h3>
+            <p class="sat-card-desc">
+              覆盖时间线节奏、简历项目包装、岗位方向拆解与面试反问避坑清单，支持本地进度勾选。
+            </p>
+            <div class="sat-card-foot">
+              <span>打开秋招检查清单</span>
+              <span class="portal-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 DUAL FEED: PAPER HOTSPOT PREVIEW + VERIFIED MYTH BUSTERS -->
+    <section class="section section-soft portal-feed-section" id="highlights">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>05 / 精选透出与避坑</span>
+            </div>
+            <h2 class="section-title">前沿跟进槽位 &amp; 高频误区澄清</h2>
+          </div>
+        </div>
+
+        <div class="feed-grid">
+          <div class="feed-col bracket-card">
+            <div class="feed-col-head">
+              <span class="mono-label">LATEST · 学术热点槽位预览</span>
+              <a href="./papers.html" class="text-link-btn">查看全部 →</a>
+            </div>
+            <div class="feed-list" id="homePapersPreview"></div>
+          </div>
+
+          <div class="feed-col bracket-card">
+            <div class="feed-col-head">
+              <span class="mono-label">MYTH BUSTERS · 已核实的 3 个常见误区</span>
+              <a href="./career.html#interview" class="text-link-btn">去刷考点 →</a>
+            </div>
+            <div class="feed-list" id="homeMythsPreview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
       <div class="footer-rule"></div>
+      <div class="footer-portal-row">
+        <div>
+          <span class="mono-label">RECOMMENDED READING ORDER</span>
+          <p class="footer-order-text">前置知识 → 公共主干 M1–M7 → 分支 A（VLA）→ 分支 B（世界模型/WAM）→ 分支 C（经验/新范式）</p>
+        </div>
+        <div class="footer-quick-links">
+          <a href="./prerequisites.html">前置知识</a>
+          <a href="./roadmap.html">3D 路线</a>
+          <a href="./papers.html">学术热点</a>
+          <a href="./career.html#interview">面经</a>
+          <a href="./career.html#projects">项目</a>
+          <a href="./career.html#autumn">秋招</a>
+        </div>
+      </div>
       <div class="footer-bottom">
-        <span>具身智能图谱 · 聚合站骨架版（公共主干 7 站 → 3 条专题曲线，共 18 站）</span>
+        <span>具身智能图谱 · 白纸框架版（公共主干 7 站 → 3 条专题曲线，共 18 站）</span>
         <span>Zero-Server · GitHub Pages Ready</span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./js/home.js"></script>
+  <script type="module" src="./js/home.js?v=17"></script>
 </body>
 </html>

@@ -1,5 +1,8 @@
-import { PREREQ_SLOTS } from "./roadmap-data.js";
-import { loadState, saveState, bumpActivity } from "./store.js";
+import { PREREQ_SLOTS } from "./roadmap-data.js?v=17";
+import { loadState, saveState, bumpActivity } from "./store.js?v=17";
+import { escapeHtml, initSharedShell } from "./ui-shell.js?v=17";
+
+initSharedShell();
 
 let state = loadState();
 
@@ -7,14 +10,6 @@ const grid = document.getElementById("prereqGrid");
 const pctEl = document.getElementById("prereqPct");
 const fillEl = document.getElementById("prereqProgressFill");
 const statusEl = document.getElementById("prereqStatusText");
-
-function escapeHtml(raw) {
-  return String(raw)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 function render() {
   let total = 0;

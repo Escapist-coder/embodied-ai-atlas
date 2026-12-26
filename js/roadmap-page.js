@@ -1,4 +1,4 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=16";
+import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=17";
 import {
   loadState,
   saveState,
@@ -7,11 +7,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=16";
-import { createMap2D } from "./map2d.js?v=16";
-import { createRoad3D } from "./road3d.js?v=16";
-import { renderMarkdown } from "./markdown.js?v=16";
-import { createSpaceAudio } from "./audio.js?v=16";
+} from "./store.js?v=17";
+import { createMap2D } from "./map2d.js?v=17";
+import { createRoad3D } from "./road3d.js?v=17";
+import { renderMarkdown } from "./markdown.js?v=17";
+import { createSpaceAudio } from "./audio.js?v=17";
 
 let state = loadState();
 let openNodeId = null;
@@ -212,6 +212,26 @@ function syncHudCounters() {
   el.popoverStat.textContent = `已抵达 ${visited} / ${total} · 已学 ${learned}`;
 }
 syncHudCounters();
+
+// Support deep-linking from portal/papers/career pages: roadmap.html?node=m6(&open=1)
+const urlParams = new URLSearchParams(window.location.search);
+const deepNodeId = urlParams.get("node");
+if (deepNodeId && NODES.some((n) => n.id === deepNodeId)) {
+  const targetNode = getNodeById(deepNodeId);
+  road.jumpToNode(deepNodeId);
+  state.activeNodeId = deepNodeId;
+  if (!state.visitedNodes[deepNodeId]) {
+    state.visitedNodes[deepNodeId] = getTodayKey();
+    bumpActivity(state, 1);
+  } else {
+    saveState(state);
+  }
+  syncHudCounters();
+  showToast(`已直达 ${targetNode.code} · ${targetNode.title}`);
+  if (urlParams.get("open") === "1") {
+    requestAnimationFrame(() => openDrawer(deepNodeId));
+  }
+}
 
 /* ---- Top HUD Controls ---- */
 function updateAudioButtonUI(playing, pendingUnlock = false) {

@@ -35,6 +35,9 @@ export function createEmptyState() {
     draftNotes: {},
     personalNotes: {},
     prereqChecked: {},
+    autumnChecked: {},
+    papersRead: {},
+    savedProjects: {},
     checkinDays: {},
     activityLog: {},
     theme: "dark", // "dark" (深空星轨，默认) | "light" (星昼银白)
@@ -57,6 +60,9 @@ export function loadState() {
       draftNotes: parsed.draftNotes || {},
       personalNotes: parsed.personalNotes || {},
       prereqChecked: parsed.prereqChecked || {},
+      autumnChecked: parsed.autumnChecked || {},
+      papersRead: parsed.papersRead || {},
+      savedProjects: parsed.savedProjects || {},
       checkinDays: parsed.checkinDays || {},
       activityLog: parsed.activityLog || {},
     };

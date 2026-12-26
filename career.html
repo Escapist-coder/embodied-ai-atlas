@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>进阶与求职 — 具身智能图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css?v=18" />
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-en">embodied atlas</span>
+        <span class="brand-zh">具身图谱</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="./index.html">总览</a>
+        <a href="./prerequisites.html">前置知识</a>
+        <a href="./roadmap.html">3D 演进路线</a>
+        <a href="./papers.html">学术热点</a>
+        <a href="./career.html" class="is-active">进阶与求职</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./roadmap.html" class="btn btn-sm btn-primary">3D 演进路线 →</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航" hidden>
+      <a href="./index.html">总览</a>
+      <a href="./prerequisites.html">前置知识</a>
+      <a href="./roadmap.html">3D 演进路线</a>
+      <a href="./papers.html">学术热点</a>
+      <a href="./career.html">进阶与求职</a>
+    </nav>
+  </header>
+
+  <main class="subpage-main">
+    <section class="section section-paper">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>CAREER / 进阶与求职（三合一骨架预留）</span>
+            </div>
+            <h1 class="section-title">面经、项目推荐与秋招清单</h1>
+            <p class="section-desc">
+              收口在一个页面保持顶栏清爽，通过标签切换三个子模块。数据全部集中在 <code>js/site-modules-data.js</code>，后续可随时逐条填充。
+            </p>
+          </div>
+
+          <div class="readiness-panel bracket-card">
+            <div class="readiness-top">
+              <span class="mono-label">LOCAL TRACKING · 本地状态</span>
+              <span class="readiness-pct" id="careerAutumnPct">0%</span>
+            </div>
+            <div class="hairline-progress">
+              <div class="hairline-progress-fill" id="careerAutumnFill"></div>
+            </div>
+            <div class="readiness-foot">
+              <span id="careerSummaryText">秋招清单 0 / 8 · 收藏项目 0</span>
+              <a href="./index.html" class="text-link-btn">回首页总览 →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Sub-Tab Switcher -->
+        <div class="subtab-bar" role="tablist" aria-label="进阶与求职子模块">
+          <button type="button" role="tab" class="subtab-btn is-active" data-tab="interview">01 · 面经与高频考点</button>
+          <button type="button" role="tab" class="subtab-btn" data-tab="projects">02 · 项目推荐与分级</button>
+          <button type="button" role="tab" class="subtab-btn" data-tab="autumn">03 · 秋招注意事项</button>
+        </div>
+
+        <!-- Tab 1: Interview -->
+        <div id="tabPanelInterview" class="subtab-panel" role="tabpanel">
+          <div class="module-toolbar">
+            <div class="filter-bar" id="interviewFilterBar" role="tablist" aria-label="按面试方向筛选"></div>
+            <span class="mono-label" id="interviewCountHint">6 题考点占位</span>
+          </div>
+          <div class="interview-grid" id="interviewGrid"></div>
+        </div>
+
+        <!-- Tab 2: Projects -->
+        <div id="tabPanelProjects" class="subtab-panel" role="tabpanel" hidden>
+          <div class="module-toolbar">
+            <div class="filter-bar" id="projectFilterBar" role="tablist" aria-label="按硬件门槛筛选"></div>
+            <span class="mono-label" id="projectCountHint">4 个项目槽位</span>
+          </div>
+          <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+
+        <!-- Tab 3: Autumn Recruiting -->
+        <div id="tabPanelAutumn" class="subtab-panel" role="tabpanel" hidden>
+          <div class="prereq-grid" id="autumnGrid"></div>
+        </div>
+
+        <div class="prereq-next-bar bracket-card">
+          <div>
+            <span class="mono-label">BACK TO CORE</span>
+            <p>刷题或准备项目时遇到概念模糊，直接点击卡片上的节点标签（如 <code>M4</code> / <code>M6</code> / <code>A1</code>）跳回 3D 演进路线。</p>
+          </div>
+          <div class="prereq-next-actions">
+            <a href="./papers.html" class="btn btn-ghost">← 学术热点</a>
+            <a href="./roadmap.html" class="btn btn-primary">进入 3D 演进路线 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/career.js?v=17"></script>
+</body>
+</html>

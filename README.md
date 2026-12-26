@@ -13,22 +13,28 @@
 
 ```text
 具身智能图谱/
-├── index.html          # 主页：介绍 + 双入口（前置知识 / 3D 演进路线）+ 上次进度续读
-├── prerequisites.html  # 前置知识入口（已预留模块槽位与本地打卡接口）
-├── roadmap.html        # 3D 第一视角演进道路 + 顶部 2D 曲线分枝导航地图
+├── index.html          # 首页（白纸 5 层框架）：序章 + 2D 全景地图 + 入门主线 + 4 卫星板块 + 精选动态与误区澄清
+├── prerequisites.html  # 前置知识入口（已预留 4 模块槽位与本地打卡接口）
+├── roadmap.html        # 3D 第一视角演进道路 + 顶部 2D 曲线分枝导航地图（支持 ?node=<id> 直达）
+├── papers.html         # 学术热点与论文跟进（分类筛选、节点映射、本地已读追踪）
+├── career.html         # 进阶与求职三合一（#interview 面经考点 / #projects 分级项目 / #autumn 秋招清单）
 ├── css/
-│   ├── styles.css      # 公共设计系统、首页与前置页样式
+│   ├── styles.css      # 公共设计系统、首页框架与子页面样式
 │   └── roadmap.css     # 3D 全屏画布、顶部 2D 地图 HUD 与分叉选择器样式
 └── js/
-    ├── roadmap-data.js # 【唯一核心配置】曲线分支拓扑、里程碑节点与前置占位槽位
-    ├── store.js        # 跨页面本地持久化（保存 3D 坐标、已经过、已学完、草稿与 JSON 导入导出）
-    ├── map2d.js        # 顶部 SVG 曲线分枝图（实时同步光标、状态标识、点击跳转）
-    ├── road3d.js       # 纯 Canvas 2D 透视投影 3D 第一视角道路引擎（零 CDN 依赖）
-    ├── roadmap-page.js # 3D + 2D 联动控制、分叉选择与讲解抽屉
-    ├── home.js         # 首页点云流形场、动词轮换与进度同步
-    ├── prerequisites.js# 前置知识占位打卡接口
-    ├── canvas.js       # 首页点云动画画布
-    └── markdown.js     # 零依赖安全 Markdown 渲染器
+    ├── roadmap-data.js      # 【路线核心配置】曲线分支拓扑、18 站里程碑与前置占位槽位
+    ├── site-modules-data.js # 【扩展板块配置】背景路径、常见误区、学术热点、面经、项目与秋招清单
+    ├── store.js             # 跨页面本地持久化（保存 3D 坐标、已经过、已学完、打卡/已读/收藏与 JSON 导入导出）
+    ├── ui-shell.js          # 公共顶栏/移动导航、GitHub Star 与节点跳转标签组件
+    ├── map2d.js             # 2D SVG 曲线分枝图（首页预览与 3D 顶栏复用）
+    ├── road3d.js            # 纯 Canvas 2D 透视投影 3D 第一视角道路引擎（零 CDN 依赖）
+    ├── roadmap-page.js      # 3D + 2D 联动控制、分叉选择与讲解抽屉
+    ├── home.js              # 首页点云流形场、2D 地图预览、路径切换与进度同步
+    ├── prerequisites.js     # 前置知识占位打卡接口
+    ├── papers.js            # 学术热点筛选与已读追踪
+    ├── career.js            # 面经考点 / 项目推荐 / 秋招清单标签切换与本地状态
+    ├── canvas.js            # 首页点云动画画布
+    └── markdown.js          # 零依赖安全 Markdown 渲染器
 ```
 
 ## 核心交互亮点

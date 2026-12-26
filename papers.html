@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学术热点与论文跟进 — 具身智能图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css?v=18" />
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-en">embodied atlas</span>
+        <span class="brand-zh">具身图谱</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="./index.html">总览</a>
+        <a href="./prerequisites.html">前置知识</a>
+        <a href="./roadmap.html">3D 演进路线</a>
+        <a href="./papers.html" class="is-active">学术热点</a>
+        <a href="./career.html">进阶与求职</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./roadmap.html" class="btn btn-sm btn-primary">3D 演进路线 →</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航" hidden>
+      <a href="./index.html">总览</a>
+      <a href="./prerequisites.html">前置知识</a>
+      <a href="./roadmap.html">3D 演进路线</a>
+      <a href="./papers.html">学术热点</a>
+      <a href="./career.html">进阶与求职</a>
+    </nav>
+  </header>
+
+  <main class="subpage-main">
+    <section class="section section-paper">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>PAPERS / 学术热点与论文跟进（骨架预留）</span>
+            </div>
+            <h1 class="section-title">前沿动态雷达</h1>
+            <p class="section-desc">
+              不堆砌孤立文章流：每条论文精读都挂靠到 3D 图谱节点或未来候选槽位。后续直接往 <code>js/site-modules-data.js</code> 的 <code>PAPERS_HOTSPOTS</code> 追加条目即可更新。
+            </p>
+          </div>
+
+          <div class="readiness-panel bracket-card">
+            <div class="readiness-top">
+              <span class="mono-label">READING PROGRESS · 已读追踪</span>
+              <span class="readiness-pct" id="papersPct">0%</span>
+            </div>
+            <div class="hairline-progress">
+              <div class="hairline-progress-fill" id="papersProgressFill"></div>
+            </div>
+            <div class="readiness-foot">
+              <span id="papersStatusText">已读 0 / 4 个槽位</span>
+              <a href="./roadmap.html" class="text-link-btn">去 3D 图谱对照 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-toolbar">
+          <div class="filter-bar" id="paperFilterBar" role="tablist" aria-label="按方向筛选"></div>
+          <span class="mono-label" id="paperCountHint">共 4 个占位槽位</span>
+        </div>
+
+        <div class="papers-grid" id="papersGrid"></div>
+
+        <div class="prereq-next-bar bracket-card">
+          <div>
+            <span class="mono-label">SUGGESTED WORKFLOW</span>
+            <p>推荐流程：先读完公共主干 <code>M1–M7</code> 建立坐标系，再回来按分支追踪最新论文与精读笔记。</p>
+          </div>
+          <div class="prereq-next-actions">
+            <a href="./index.html" class="btn btn-ghost">← 返回首页</a>
+            <a href="./career.html#interview" class="btn btn-primary">去面经与求职 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/papers.js?v=17"></script>
+</body>
+</html>
