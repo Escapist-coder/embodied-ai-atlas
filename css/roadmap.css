@@ -32,20 +32,28 @@
 }
 
 .roadmap-body[data-theme="dark"] .map2d-branch-label {
-  fill: rgba(226, 230, 236, 0.74);
+  fill: rgba(226, 230, 236, 0.72);
 }
 
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-a.is-active,
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-a.is-next {
-  stroke: rgba(255, 130, 72, 0.76);
+.map2d-converge-arc {
+  fill: none;
+  stroke: var(--curve-base);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 4;
+  opacity: 0.48;
 }
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-b.is-active,
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-b.is-next {
-  stroke: rgba(110, 224, 245, 0.76);
+
+.map2d-curve.is-dashed {
+  stroke-dasharray: 4 3;
 }
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-c.is-active,
-.roadmap-body[data-theme="dark"] .map2d-curve-branch-c.is-next {
-  stroke: rgba(168, 182, 255, 0.76);
+
+.map2d-branch-label.is-stem {
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.map2d-node.is-aw0 .map2d-node-ring {
+  stroke-width: 1.6;
 }
 
 .road-canvas {
@@ -102,7 +110,7 @@
 }
 
 .map-hud.is-expanded .map2d-wrap {
-  height: 178px;
+  height: 244px;
 }
 
 .map-hud-left {
@@ -184,8 +192,8 @@
 
 .map2d-wrap {
   width: 100%;
-  max-width: 980px;
-  height: 98px;
+  max-width: 1080px;
+  height: 126px;
   transition: height 0.25s var(--ease-out);
 }
 
@@ -193,7 +201,6 @@
   width: 100%;
   height: 100%;
   display: block;
-  overflow: visible;
 }
 
 .map2d-grid-line {
@@ -238,9 +245,9 @@
 
 .map2d-branch-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11.5px;
   fill: var(--hud-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   transition: fill 0.2s;
 }
 
@@ -297,9 +304,9 @@
 
 .map2d-node-code {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   fill: var(--hud-ink);
-  opacity: 0.72;
+  opacity: 0.78;
   pointer-events: none;
 }
 
@@ -569,17 +576,35 @@
 .fork-choices {
   display: flex;
   align-items: center;
-  gap: 36px;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: nowrap;
+  max-width: 1120px;
+}
+
+.fork-choices.is-dense {
+  gap: 24px;
+}
+
+@media (max-width: 960px) {
+  .fork-choices {
+    flex-wrap: wrap;
+    max-width: 92vw;
+  }
 }
 
 .fork-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   border: none;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
   background: transparent;
   padding: 6px 4px 8px;
   color: var(--hud-ink);
-  opacity: 0.72;
-  font-size: 16px;
+  opacity: 0.74;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -587,40 +612,26 @@
   transition: opacity 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
+.fork-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  opacity: 0.65;
+  letter-spacing: 0.03em;
+}
+
 .roadmap-body[data-theme="light"] .fork-btn {
   border-bottom-color: rgba(24, 26, 30, 0.2);
   text-shadow: none;
 }
 
-.fork-btn:hover {
+.fork-btn:hover,
+.fork-btn.is-selected {
   opacity: 1;
+  color: var(--fork-accent, var(--accent));
+  border-bottom-color: var(--fork-accent, var(--accent));
   transform: translateY(-1px);
 }
-
-.fork-btn[data-branch="branch-a"]:hover,
-.fork-btn[data-branch="branch-a"].is-selected {
-  opacity: 1;
-  color: #ff8248;
-  border-bottom-color: #ff8248;
-}
-
-.fork-btn[data-branch="branch-b"]:hover,
-.fork-btn[data-branch="branch-b"].is-selected {
-  opacity: 1;
-  color: #6ee0f5;
-  border-bottom-color: #6ee0f5;
-}
-
-.fork-btn[data-branch="branch-c"]:hover,
-.fork-btn[data-branch="branch-c"].is-selected {
-  opacity: 1;
-  color: #a8b6ff;
-  border-bottom-color: #a8b6ff;
-}
-
-.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-a"].is-selected { color: #b84722; border-bottom-color: #b84722; }
-.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-b"].is-selected { color: #1e6f72; border-bottom-color: #1e6f72; }
-.roadmap-body[data-theme="light"] .fork-btn[data-branch="branch-c"].is-selected { color: #445494; border-bottom-color: #445494; }
 
 .drawer-continue-row {
   display: flex;

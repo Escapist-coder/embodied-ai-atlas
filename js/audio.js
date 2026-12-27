@@ -192,7 +192,9 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
     const padGain = ctx.createGain();
     const padFilter = ctx.createBiquadFilter();
     padFilter.type = "lowpass";
-    const baseCutoff = currentBranch === "branch-a" ? 1150 : currentBranch === "branch-b" ? 900 : 760;
+    const isVla = currentBranch.startsWith("vla");
+    const isWam = currentBranch.startsWith("wam");
+    const baseCutoff = isVla ? 1180 : isWam ? 920 : 780;
     padFilter.frequency.setValueAtTime(baseCutoff * 0.6, time);
     padFilter.frequency.exponentialRampToValueAtTime(baseCutoff * 1.4, time + durSec * 0.5);
     padFilter.frequency.exponentialRampToValueAtTime(baseCutoff * 0.72, time + durSec);
@@ -332,7 +334,7 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
   function triggerGlassNote(freq, time, amp = 0.065) {
     const osc = ctx.createOscillator();
     const harm = ctx.createOscillator();
-    const isBright = currentBranch === "branch-b";
+    const isBright = currentBranch.startsWith("wam") || currentBranch === "converge";
     osc.type = "sine";
     harm.type = "triangle";
     osc.frequency.setValueAtTime(freq, time);
@@ -374,7 +376,7 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
     }
 
     // Half-time chillstep percussion (softer on Branch C for floating feel)
-    const drumScale = currentBranch === "branch-c" ? 0.52 : 1.0;
+    const drumScale = currentBranch.startsWith("rua") || currentBranch === "data" ? 0.56 : 1.0;
     if (barStep === 0 || barStep === 8) {
       triggerKick(time, 0.92 * drumScale);
     } else if (barStep === 14) {
@@ -399,8 +401,8 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
       14: 5,
     };
     if (arpPattern[barStep] !== undefined) {
-      const noteIdx = (arpPattern[barStep] + (currentBranch === "branch-a" ? 1 : 0)) % chord.arp.length;
-      const octaveMul = currentBranch === "branch-b" ? 2 : 1;
+      const noteIdx = (arpPattern[barStep] + (currentBranch.startsWith("vla") ? 1 : 0)) % chord.arp.length;
+      const octaveMul = currentBranch.startsWith("wam") || currentBranch === "converge" ? 2 : 1;
       triggerGlassNote(chord.arp[noteIdx] * octaveMul, time, 0.052);
     }
   }
@@ -483,7 +485,7 @@ export function createSpaceAudio({ initialVolume = 0.72 } = {}) {
     airFilter.frequency.setTargetAtTime(280 + boost * 680, now, 0.25);
     airGain.gain.setTargetAtTime(0.01 + boost * 0.038, now, 0.25);
     // Deeper space reverb on Branch B
-    reverbSend.gain.setTargetAtTime(currentBranch === "branch-b" ? 0.72 : 0.56, now, 0.6);
+    reverbSend.gain.setTargetAtTime(currentBranch.startsWith("wam") || currentBranch === "converge" ? 0.72 : 0.56, now, 0.6);
   }
 
   function playArrivalChime(isLearned = false) {

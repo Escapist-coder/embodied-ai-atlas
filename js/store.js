@@ -45,16 +45,33 @@ export function createEmptyState() {
   };
 }
 
+const LEGACY_BRANCH_MAP = {
+  "branch-a": "vla",
+  "branch-b": "wam",
+  "branch-c": "rua",
+};
+
+const VALID_BRANCH_IDS = new Set([
+  "main", "vla", "vla-flow", "vla-disc",
+  "wam", "wam-cas", "wam-joint",
+  "rua", "rua-harness", "rua-train",
+  "rl-manip", "rl-loco", "data", "converge",
+]);
+
 export function loadState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw);
     const base = createEmptyState();
+    const rawBranch = parsed.roadPos?.branchId;
+    const mappedBranch = LEGACY_BRANCH_MAP[rawBranch] || rawBranch;
+    const safeBranch = VALID_BRANCH_IDS.has(mappedBranch) ? mappedBranch : "main";
+    const safeS = safeBranch === rawBranch ? (parsed.roadPos?.s ?? 0) : 0;
     return {
       ...base,
       ...parsed,
-      roadPos: { ...base.roadPos, ...(parsed.roadPos || {}) },
+      roadPos: { branchId: safeBranch, s: safeS },
       visitedNodes: { ...base.visitedNodes, ...(parsed.visitedNodes || {}) },
       learnedNodes: parsed.learnedNodes || {},
       draftNotes: parsed.draftNotes || {},

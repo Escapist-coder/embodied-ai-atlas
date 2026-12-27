@@ -13,30 +13,19 @@
 import {
   BRANCHES,
   NODES,
-  FORK_Z,
+  FORK_MENUS,
+  BRANCH_PALETTE,
   buildBranchSplines,
   sampleSplineByS,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=17";
+  getAncestorBranchIds,
+} from "./roadmap-data.js?v=19";
 
 const NEAR_CLIP = 0.9;
-const FAR_CLIP = 340;
+const FAR_CLIP = 380;
 
-const BRANCH_COLORS = {
-  dark: {
-    main: { core: "#F5FAFF", rgb: "220, 236, 255", hex: "#DCEEFF" },
-    "branch-a": { core: "#FFF0E6", rgb: "255, 130, 72", hex: "#FF8248" }, // tungsten amber laser
-    "branch-b": { core: "#EBFCFF", rgb: "110, 224, 245", hex: "#6EE0F5" }, // cyan-white laser
-    "branch-c": { core: "#EEF1FF", rgb: "168, 182, 255", hex: "#A8B6FF" }, // silver-indigo laser
-  },
-  light: {
-    main: { core: "#15171A", rgb: "30, 34, 40", hex: "#1E2228" },
-    "branch-a": { core: "#B84722", rgb: "184, 71, 34", hex: "#B84722" },
-    "branch-b": { core: "#1E6F72", rgb: "30, 111, 114", hex: "#1E6F72" },
-    "branch-c": { core: "#445494", rgb: "68, 84, 148", hex: "#445494" },
-  },
-};
+const BRANCH_COLORS = BRANCH_PALETTE;
 
 const PALETTES = {
   dark: {
@@ -146,16 +135,38 @@ export function createRoad3D({
   const glowAmber = makeGlowSprite(96, "rgba(255,250,244,1)", "rgba(255,148,88,0.42)", "rgba(255,108,48,0.06)");
   const glowCyan = makeGlowSprite(96, "rgba(248,255,255,1)", "rgba(116,226,246,0.42)", "rgba(68,188,220,0.06)");
   const glowIndigo = makeGlowSprite(96, "rgba(250,252,255,1)", "rgba(176,188,255,0.4)", "rgba(128,144,235,0.06)");
-  const getGlow = (bId) =>
-    bId === "branch-a" ? glowAmber : bId === "branch-b" ? glowCyan : bId === "branch-c" ? glowIndigo : glowWhite;
+  const glowEmerald = makeGlowSprite(96, "rgba(244,255,248,1)", "rgba(110,224,174,0.42)", "rgba(56,178,132,0.06)");
+  const glowRose = makeGlowSprite(96, "rgba(255,248,252,1)", "rgba(232,184,200,0.42)", "rgba(184,120,148,0.06)");
+  const glowGold = makeGlowSprite(96, "rgba(255,253,242,1)", "rgba(255,232,172,0.46)", "rgba(220,180,96,0.08)");
+  const getGlow = (bId) => {
+    const fam = getBranchById(bId).family;
+    if (fam === "vla") return glowAmber;
+    if (fam === "wam") return glowCyan;
+    if (fam === "rua") return glowIndigo;
+    if (fam === "rl") return glowEmerald;
+    if (fam === "data") return glowRose;
+    if (fam === "converge") return glowGold;
+    return glowWhite;
+  };
 
   // Ultra-soft desaturated photographic nebula dust puff sprites (never neon/cartoon)
   const wispMain = makeGlowSprite(128, "rgba(218,214,208,0.16)", "rgba(162,166,174,0.06)", "rgba(92,94,102,0.015)");
   const wispAmber = makeGlowSprite(128, "rgba(244,186,148,0.18)", "rgba(196,118,78,0.07)", "rgba(110,60,38,0.015)");
   const wispCyan = makeGlowSprite(128, "rgba(182,226,234,0.18)", "rgba(96,164,178,0.07)", "rgba(48,92,104,0.015)");
   const wispIndigo = makeGlowSprite(128, "rgba(196,204,238,0.18)", "rgba(118,128,176,0.07)", "rgba(64,70,108,0.015)");
-  const getWisp = (bId) =>
-    bId === "branch-a" ? wispAmber : bId === "branch-b" ? wispCyan : bId === "branch-c" ? wispIndigo : wispMain;
+  const wispEmerald = makeGlowSprite(128, "rgba(164,228,198,0.17)", "rgba(86,168,132,0.06)", "rgba(40,92,70,0.015)");
+  const wispRose = makeGlowSprite(128, "rgba(232,190,206,0.16)", "rgba(168,116,136,0.06)", "rgba(92,56,72,0.015)");
+  const wispGold = makeGlowSprite(128, "rgba(248,236,196,0.20)", "rgba(202,174,104,0.07)", "rgba(112,92,48,0.015)");
+  const getWisp = (bId) => {
+    const fam = getBranchById(bId).family;
+    if (fam === "vla") return wispAmber;
+    if (fam === "wam") return wispCyan;
+    if (fam === "rua") return wispIndigo;
+    if (fam === "rl") return wispEmerald;
+    if (fam === "data") return wispRose;
+    if (fam === "converge") return wispGold;
+    return wispMain;
+  };
 
   let width = 1280;
   let height = 720;
@@ -165,7 +176,7 @@ export function createRoad3D({
 
   let branchId = splines[initialPos?.branchId] ? initialPos.branchId : "main";
   let s = clamp(initialPos?.s ?? 0, 0, splines[branchId].length);
-  let nextBranchId = "branch-a";
+  let nextBranchId = "vla";
   let velocity = 0;
   let ambientDrift = 0;
 
@@ -286,32 +297,31 @@ export function createRoad3D({
 
   for (const br of BRANCHES) {
     const isMain = br.id === "main";
-    // Volumetric soft dust wisps along the curve
-    const wispCount = isMain ? 46 : 32;
+    const isShort = splines[br.id].length < 130;
+    // Volumetric soft dust wisps along the curve (scaled for crisp FPS across 14 sub-branches)
+    const wispCount = isMain ? 44 : isShort ? 16 : 22;
     for (let i = 0; i < wispCount; i++) {
-      const u = i / (wispCount - 1);
-      // Taper gently at start & expand softly near fork M7
+      const u = i / Math.max(1, wispCount - 1);
       const forkFlare = isMain ? Math.pow(u, 2.2) * 1.6 : 0;
       nebulaWisps.push({
         branchId: br.id,
         u,
-        lat: gauss(i * 5.3 + br.id.length * 13) * (3.2 + forkFlare),
-        vert: gauss(i * 8.1 + br.id.length * 29) * (1.8 + forkFlare * 0.6),
-        radius: 4.8 + seeded(i * 3.7 + br.id.length * 17) * 5.2 + forkFlare,
+        lat: gauss(i * 5.3 + br.id.length * 13) * (3.0 + forkFlare),
+        vert: gauss(i * 8.1 + br.id.length * 29) * (1.7 + forkFlare * 0.6),
+        radius: 4.5 + seeded(i * 3.7 + br.id.length * 17) * 4.8 + forkFlare,
         phase: seeded(i * 6.7 + br.id.length * 7) * Math.PI * 2,
       });
     }
 
     // Fine stippled Nature-Will-style point-cloud stream forming the organic trail
-    const dotCount = isMain ? 520 : 320;
+    const dotCount = isMain ? 480 : isShort ? 120 : 180;
     for (let i = 0; i < dotCount; i++) {
-      const sBase = i * 3.17 + br.id.length * 71;
-      const coreBias = Math.pow(seeded(sBase + 1), 1.6); // tighter density along core spine, airy feathered wings
+      const sBase = i * 3.17 + br.id.length * 71 + br.id.charCodeAt(br.id.length - 1) * 13;
+      const coreBias = Math.pow(seeded(sBase + 1), 1.6);
       const angle = seeded(sBase + 2) * Math.PI * 2;
-      const spread = (isMain ? 2.9 : 2.3) * (0.28 + coreBias * 1.45);
-      // Subtle ribbon-sheet width > thickness echoing Homepage 3D manifold sheet
-      const lat = Math.cos(angle) * spread * 1.45;
-      const vert = Math.sin(angle) * spread * 0.58;
+      const spread = (isMain ? 2.9 : 2.15) * (0.28 + coreBias * 1.4);
+      const lat = Math.cos(angle) * spread * 1.42;
+      const vert = Math.sin(angle) * spread * 0.56;
       trailDots.push({
         branchId: br.id,
         uBase: seeded(sBase + 3),
@@ -329,14 +339,14 @@ export function createRoad3D({
   // Sparse bright specular photon motes drifting forward to keep unmistakable flow direction
   const filamentPulses = [];
   for (const br of BRANCHES) {
-    const count = br.id === "main" ? 20 : 14;
+    const count = br.id === "main" ? 18 : 7;
     for (let i = 0; i < count; i++) {
       filamentPulses.push({
         branchId: br.id,
         uBase: i / count,
-        speed: br.id === "main" ? 0.044 : 0.054,
-        lat: (seeded(i * 7.3 + br.id.length * 11) - 0.5) * 1.6,
-        vert: (seeded(i * 4.1 + br.id.length * 19) - 0.5) * 0.7,
+        speed: br.id === "main" ? 0.044 : 0.056,
+        lat: (seeded(i * 7.3 + br.id.length * 11) - 0.5) * 1.5,
+        vert: (seeded(i * 4.1 + br.id.length * 19) - 0.5) * 0.65,
       });
     }
   }
@@ -573,7 +583,8 @@ export function createRoad3D({
     for (let i = 0; i < nebulaWisps.length; i++) {
       const nw = nebulaWisps[i];
       const spline = splines[nw.branchId];
-      const active = nw.branchId === branchId || (branchId === "main" && nw.branchId === nextBranchId);
+      const ancestors = getAncestorBranchIds(branchId);
+      const active = nw.branchId === branchId || ancestors.has(nw.branchId) || nw.branchId === nextBranchId;
       const sp = sampleSplineByS(spline, nw.u * spline.length);
       const breathe = reducedMotion ? 0 : Math.sin(nowSec * 0.35 + nw.phase) * 0.45;
       const wx = sp.x + sp.rx * (nw.lat + breathe * 0.6);
@@ -597,7 +608,8 @@ export function createRoad3D({
       const td = trailDots[i];
       const spline = splines[td.branchId];
       const col = bCols[td.branchId] || bCols.main;
-      const active = td.branchId === branchId || (branchId === "main" && td.branchId === nextBranchId);
+      const ancestors = getAncestorBranchIds(branchId);
+      const active = td.branchId === branchId || ancestors.has(td.branchId) || td.branchId === nextBranchId;
 
       const u = reducedMotion ? td.uBase : (td.uBase + nowSec * td.speed) % 1;
       const sp = sampleSplineByS(spline, u * spline.length);
@@ -1017,7 +1029,7 @@ export function createRoad3D({
             s = stopS;
             velocity = 0;
             if (item.node.isFork) {
-              // At fork M7, hold completely so the user chooses their branch calmly
+              // At any fork hub (M9 / A1 / B2 / C1 / BJ2), hold completely so the user chooses their branch calmly
               autoWalk = false;
             } else {
               // Dwell 2.4s to savor the station inscription before resuming cruise
@@ -1033,18 +1045,25 @@ export function createRoad3D({
         }
       }
 
-      if (branchId === "main" && s >= curSpline.length) {
-        branchId = nextBranchId;
+      const curBr = getBranchById(branchId);
+      const childIds = BRANCHES.filter((br) => br.parentBranchId === branchId).map((br) => br.id);
+      const defaultChild =
+        childIds.includes(nextBranchId)
+          ? nextBranchId
+          : curBr.defaultChildBranchId || childIds[0] || null;
+
+      if (s >= curSpline.length && defaultChild) {
+        branchId = defaultChild;
         s = 0.5;
         onBranchChange?.(branchId);
-      } else if (branchId !== "main" && s <= 0 && velocity < 0) {
+      } else if (curBr.parentBranchId && s <= 0 && velocity < 0) {
         nextBranchId = branchId;
-        branchId = "main";
-        s = splines.main.length - 1.2;
+        branchId = curBr.parentBranchId;
+        s = splines[branchId].length - 1.2;
         onBranchChange?.(branchId);
       } else {
         s = clamp(s, 0, splines[branchId].length);
-        if (branchId !== "main" && s >= splines[branchId].length && autoWalk) {
+        if (!defaultChild && s >= splines[branchId].length && autoWalk) {
           autoWalk = false;
         }
       }
@@ -1097,6 +1116,17 @@ export function createRoad3D({
       }
     }
 
+    const forkNodeHere = nodePlacements.find(
+      (item) => item.node.branchId === branchId && FORK_MENUS[item.node.id] && Math.abs(s - item.s) < 38
+    );
+    const activeForkNodeId = forkNodeHere ? forkNodeHere.node.id : null;
+    if (activeForkNodeId) {
+      const validIds = FORK_MENUS[activeForkNodeId].choices.map((c) => c.branchId);
+      if (!validIds.includes(nextBranchId)) {
+        nextBranchId = validIds[0];
+      }
+    }
+
     if (now - lastNotifyTime > 60) {
       lastNotifyTime = now;
       onPoseChange?.({
@@ -1106,7 +1136,8 @@ export function createRoad3D({
         length: activeSpline.length,
         nextBranchId,
         nearestNode: nearest && nearestDist < 20 ? nearest.node : null,
-        nearFork: branchId === "main" && s >= splines.main.length - 38,
+        nearFork: Boolean(activeForkNodeId),
+        forkNodeId: activeForkNodeId,
         autoWalk,
       });
     }
@@ -1138,15 +1169,27 @@ export function createRoad3D({
         renderList.push({ dist, type: "node", data: item });
       }
     }
-    const forkLabels = [
-      { br: getBranchById("branch-a"), x: -17.5, y: 10.5, z: FORK_Z + 38, text: "← VLA 进阶" },
-      { br: getBranchById("branch-b"), x: 0.0, y: 7.4, z: FORK_Z + 40, text: "↑ 世界模型/WAM" },
-      { br: getBranchById("branch-c"), x: 17.0, y: -9.8, z: FORK_Z + 42, text: "经验/新范式 →" },
-    ];
-    for (const fl of forkLabels) {
-      const dist = (fl.x - camX) * basis.fx + (fl.y - camY) * basis.fy + (fl.z - camZ) * basis.fz;
-      if (dist > 2 && dist < 165) {
-        renderList.push({ dist, type: "signpost", data: fl });
+    const activeForkHub = nodePlacements.find(
+      (item) => item.node.branchId === branchId && FORK_MENUS[item.node.id] && Math.abs(s - item.s) < 95
+    );
+    // Hide 3D floating signpost text once the upper-center forkOverlay takes over (< 38m), preventing clutter/overlap!
+    if (activeForkHub && Math.abs(s - activeForkHub.s) >= 38) {
+      const menu = FORK_MENUS[activeForkHub.node.id];
+      for (const ch of menu.choices) {
+        const spCh = splines[ch.branchId];
+        if (!spCh) continue;
+        const pt = sampleSplineByS(spCh, Math.min(spCh.length * 0.45, 34));
+        const fl = {
+          br: getBranchById(ch.branchId),
+          x: pt.x,
+          y: (pt.y || 0) + 3.2,
+          z: pt.z,
+          text: ch.label,
+        };
+        const dist = (fl.x - camX) * basis.fx + (fl.y - camY) * basis.fy + (fl.z - camZ) * basis.fz;
+        if (dist > 2 && dist < 165) {
+          renderList.push({ dist, type: "signpost", data: fl });
+        }
       }
     }
     renderList.sort((a, b) => b.dist - a.dist);
@@ -1192,17 +1235,9 @@ export function createRoad3D({
       keys.backward = true;
       autoWalk = false;
     } else if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") {
-      if (branchId === "main" && s >= splines.main.length - 44) {
-        setNextBranch("branch-a");
-      } else {
-        lookTargetYaw = clamp(lookTargetYaw - 0.16, -0.85, 0.85);
-      }
+      lookTargetYaw = clamp(lookTargetYaw - 0.16, -0.85, 0.85);
     } else if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") {
-      if (branchId === "main" && s >= splines.main.length - 44) {
-        setNextBranch("branch-c");
-      } else {
-        lookTargetYaw = clamp(lookTargetYaw + 0.16, -0.85, 0.85);
-      }
+      lookTargetYaw = clamp(lookTargetYaw + 0.16, -0.85, 0.85);
     }
   };
 
@@ -1333,7 +1368,7 @@ export function createRoad3D({
     autoWalk = false;
     branchId = "main";
     s = 0;
-    nextBranchId = "branch-a";
+    nextBranchId = "vla";
     lookTargetYaw = 0;
     lookOffsetYaw = 0;
     lookTargetPitch = 0;

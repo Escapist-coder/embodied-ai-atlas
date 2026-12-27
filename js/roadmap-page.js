@@ -1,4 +1,10 @@
-import { NODES, BRANCHES, FORK_Z, getBranchById, getNodeById } from "./roadmap-data.js?v=17";
+import {
+  NODES,
+  FORK_MENUS,
+  BRANCH_PALETTE,
+  getBranchById,
+  getNodeById,
+} from "./roadmap-data.js?v=19";
 import {
   loadState,
   saveState,
@@ -7,11 +13,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=17";
-import { createMap2D } from "./map2d.js?v=17";
-import { createRoad3D } from "./road3d.js?v=17";
-import { renderMarkdown } from "./markdown.js?v=17";
-import { createSpaceAudio } from "./audio.js?v=17";
+} from "./store.js?v=19";
+import { createMap2D } from "./map2d.js?v=19";
+import { createRoad3D } from "./road3d.js?v=19";
+import { renderMarkdown } from "./markdown.js?v=19";
+import { createSpaceAudio } from "./audio.js?v=19";
 
 let state = loadState();
 let openNodeId = null;
@@ -20,11 +26,13 @@ let currentPose = {
   branchId: state.roadPos?.branchId || "main",
   s: state.roadPos?.s || 0,
   t: 0,
-  nextBranchId: "branch-a",
+  nextBranchId: "vla",
   nearestNode: null,
   nearFork: false,
+  forkNodeId: null,
   autoWalk: false,
 };
+let renderedForkNodeId = null;
 let lastSaveAt = 0;
 let toastTimer = null;
 
@@ -113,6 +121,7 @@ let lastSForAudio = state.roadPos?.s || 0;
 // Mount 2D Top Curved Branching Map
 const map2d = createMap2D({
   container: el.map2dContainer,
+  theme: state.theme || "dark",
   onNodeClick(nodeId) {
     road.jumpToNode(nodeId);
     const node = getNodeById(nodeId);
@@ -178,13 +187,23 @@ const road = createRoad3D({
       nextBranchId: pose.nextBranchId,
     });
 
-    // Minimal borderless fork branch switcher (only near M7)
-    const showFork = pose.nearFork && !openNodeId;
+    // Dynamic borderless fork branch switcher (works at M9, A1, B2, C1!)
+    const showFork = Boolean(pose.nearFork && pose.forkNodeId && FORK_MENUS[pose.forkNodeId] && !openNodeId);
     el.forkOverlay.hidden = !showFork;
     if (showFork) {
+      if (renderedForkNodeId !== pose.forkNodeId) {
+        renderedForkNodeId = pose.forkNodeId;
+        renderForkOverlay(pose.forkNodeId);
+      }
+      const pal = BRANCH_PALETTE[state.theme || "dark"] || BRANCH_PALETTE.dark;
       el.forkOverlay.querySelectorAll(".fork-btn").forEach((btn) => {
-        btn.classList.toggle("is-selected", btn.dataset.branch === pose.nextBranchId);
+        const isSel = btn.dataset.branch === pose.nextBranchId;
+        const col = pal[btn.dataset.branch] || pal.main;
+        btn.classList.toggle("is-selected", isSel);
+        btn.style.setProperty("--fork-accent", col.hex);
       });
+    } else {
+      renderedForkNodeId = null;
     }
 
     // Sync audio dynamics with flight speed & active branch timbre
@@ -325,6 +344,8 @@ el.toggleThemeBtn.addEventListener("click", () => {
   saveState(state);
   applyTheme(state.theme);
   road.setTheme(state.theme);
+  map2d.setTheme(state.theme);
+  if (renderedForkNodeId) renderForkOverlay(renderedForkNodeId);
 });
 
 el.menuBtn.addEventListener("click", (e) => {
@@ -385,18 +406,38 @@ el.resetAllBtn.addEventListener("click", () => {
   showToast("已清空全部本地记录");
 });
 
-/* ---- Fork Branch Choice (click directly launches into that branch!) ---- */
-el.forkOverlay.querySelectorAll(".fork-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const brId = btn.dataset.branch;
-    el.forkOverlay.querySelectorAll(".fork-btn").forEach((b) =>
-      b.classList.toggle("is-selected", b.dataset.branch === brId)
-    );
-    road.enterBranch(brId);
-    const br = getBranchById(brId);
-    showToast(`跃迁进入 ${br.shortLabel}`);
+/* ---- Dynamic Fork Branch Choice (M9 / A1 / B2 / C1) ---- */
+function renderForkOverlay(forkNodeId) {
+  const menu = FORK_MENUS[forkNodeId];
+  if (!menu) return;
+  const pal = BRANCH_PALETTE[state.theme || "dark"] || BRANCH_PALETTE.dark;
+  el.forkOverlay.innerHTML = `
+    <div class="fork-title">${menu.title}</div>
+    <div class="fork-choices ${menu.choices.length > 3 ? "is-dense" : ""}">
+      ${menu.choices
+        .map((ch) => {
+          const col = pal[ch.branchId] || pal.main;
+          return `
+            <button type="button" class="fork-btn" data-branch="${ch.branchId}" style="--fork-accent:${col.hex}">
+              <span class="fork-name">${ch.label}</span>
+              ${ch.hint ? `<span class="fork-hint">${ch.hint}</span>` : ""}
+            </button>`;
+        })
+        .join("")}
+    </div>
+  `;
+  el.forkOverlay.querySelectorAll(".fork-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const brId = btn.dataset.branch;
+      el.forkOverlay.querySelectorAll(".fork-btn").forEach((b) =>
+        b.classList.toggle("is-selected", b.dataset.branch === brId)
+      );
+      road.enterBranch(brId);
+      const br = getBranchById(brId);
+      showToast(`跃迁进入 ${br.shortLabel}`);
+    });
   });
-});
+}
 
 /* ---- Navigation Controls (Wheel + Edge Chevrons + Top Cruise Option) ---- */
 el.autoWalkBtn?.addEventListener("click", () => {

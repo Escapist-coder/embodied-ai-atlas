@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./css/styles.css?v=18" />
+  <link rel="stylesheet" href="./css/styles.css?v=19" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -44,7 +44,7 @@
         </a>
         <a href="./roadmap.html" class="progress-pill" id="headerResumePill" title="继续探索 3D 演进路线">
           <span class="progress-dot" aria-hidden="true"></span>
-          <span id="headerProgressText">1 / 18 节点</span>
+          <span id="headerProgressText">1 / 33 节点</span>
         </a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
           <span></span>
@@ -125,7 +125,7 @@
             </div>
             <h2 class="section-title">先看懂全貌，再走进路线</h2>
             <p class="section-desc">
-              公共主干 <code>M1–M7</code> 跨过双系统奇点后分为三条专题曲线。点击地图上任意站点，直接跃迁至 3D 对应位置。
+              公共主干 <code>M1–M9</code> 跨过双系统奇点后分出五大正交星轨，并在各分支内部继续细分（流式/离散、级联/联合、Harness/后训练、操作/全身）。点击地图上任意站点直达 3D 对应位置。
             </p>
           </div>
           <div class="portal-map-legend" aria-label="图例">
@@ -138,7 +138,7 @@
         <div class="portal-map-card bracket-card">
           <div class="portal-map-wrap" id="homeMap2d"></div>
           <div class="portal-map-foot">
-            <span id="homeMapStatus">当前主干 7 站 → 3 条专题分支（共 18 站）</span>
+            <span id="homeMapStatus">当前主干 9 站 → 5 大范式细分星轨（共 33 站 · 含 AW-0 汇合）</span>
             <a href="./roadmap.html" class="text-link-btn">打开全屏 3D 漫游 →</a>
           </div>
         </div>
@@ -202,7 +202,7 @@
           <a href="./roadmap.html" class="portal-card bracket-card portal-card-featured">
             <div class="portal-card-top">
               <span class="mono-label">CORE 02 · 3D + 2D 联动</span>
-              <span class="portal-status is-accent" id="portalRoadStatus">已经过 1 / 18 节点</span>
+              <span class="portal-status is-accent" id="portalRoadStatus">已经过 1 / 33 节点</span>
             </div>
             <h3 class="portal-card-title">具身演进路线（第一视角）</h3>
             <p class="portal-card-desc">
@@ -210,16 +210,28 @@
             </p>
             <div class="portal-visual" aria-hidden="true">
               <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18,52 C60,26 104,70 156,48" stroke="#242525" stroke-width="1.6"/>
-                <path d="M156,48 C206,46 232,18 338,18" stroke="#C84B24" stroke-width="1.3"/>
-                <path d="M156,48 C218,48 268,54 338,48" stroke="#3E5C54" stroke-width="1.3"/>
-                <path d="M156,48 C206,50 232,76 338,76" stroke="#888B8B" stroke-width="1.2" stroke-dasharray="4 3"/>
-                <circle cx="32" cy="45" r="4" fill="#242525"/>
-                <circle cx="96" cy="54" r="4" fill="#242525"/>
-                <circle cx="156" cy="48" r="5.5" fill="#FFFFFF" stroke="#C84B24" stroke-width="2"/>
-                <circle cx="242" cy="24" r="3.5" fill="#FFFFFF" stroke="#C84B24" stroke-width="1.3"/>
-                <circle cx="256" cy="50" r="3.5" fill="#FFFFFF" stroke="#3E5C54" stroke-width="1.3"/>
-                <circle cx="242" cy="70" r="3.5" fill="#FFFFFF" stroke="#888B8B" stroke-width="1.3"/>
+                <path d="M12,46 C50,24 88,66 130,44" stroke="#1E2228" stroke-width="1.6"/>
+                <path d="M130,44 C158,42 174,14 202,14" stroke="#B84722" stroke-width="1.2"/>
+                <path d="M202,14 C232,12 246,7 318,7" stroke="#B84722" stroke-width="1.1"/>
+                <path d="M202,14 C232,16 246,21 318,21" stroke="#A86614" stroke-width="1.1"/>
+                <path d="M130,44 C160,44 176,34 214,34" stroke="#1B6E7A" stroke-width="1.2"/>
+                <path d="M214,34 C240,34 252,29 318,29" stroke="#1F7560" stroke-width="1.1"/>
+                <path d="M214,34 C240,34 252,40 318,40" stroke="#14628A" stroke-width="1.1"/>
+                <path d="M130,44 C158,46 174,56 202,56" stroke="#445494" stroke-width="1.2"/>
+                <path d="M202,56 C232,54 246,50 318,50" stroke="#445494" stroke-width="1.1"/>
+                <path d="M202,56 C232,58 246,62 318,62" stroke="#6A3FA0" stroke-width="1.1"/>
+                <path d="M130,44 C160,54 182,72 318,72" stroke="#1E784F" stroke-width="1.1"/>
+                <path d="M130,44 C156,58 182,82 318,82" stroke="#8F4A62" stroke-width="1.0" stroke-dasharray="3 2"/>
+                <path d="M318,21 C334,21 336,40 346,40" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <path d="M318,40 C334,40 336,40 346,40" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <path d="M318,62 C334,62 336,40 346,40" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <circle cx="30" cy="40" r="3" fill="#1E2228"/>
+                <circle cx="84" cy="50" r="3" fill="#1E2228"/>
+                <circle cx="130" cy="44" r="4.6" fill="#FFFFFF" stroke="#B84722" stroke-width="1.8"/>
+                <circle cx="202" cy="14" r="3" fill="#FFFFFF" stroke="#B84722" stroke-width="1.3"/>
+                <circle cx="214" cy="34" r="3" fill="#FFFFFF" stroke="#1B6E7A" stroke-width="1.3"/>
+                <circle cx="202" cy="56" r="3" fill="#FFFFFF" stroke="#445494" stroke-width="1.3"/>
+                <polygon points="346,35 351,40 346,45 341,40" fill="#FFFDF5" stroke="#8A6512" stroke-width="1.2"/>
               </svg>
             </div>
             <div class="portal-card-foot">
@@ -351,7 +363,7 @@
       <div class="footer-portal-row">
         <div>
           <span class="mono-label">RECOMMENDED READING ORDER</span>
-          <p class="footer-order-text">前置知识 → 公共主干 M1–M7 → 分支 A（VLA）→ 分支 B（世界模型/WAM）→ 分支 C（经验/新范式）</p>
+          <p class="footer-order-text">前置知识 → 公共主干 M1–M9 → A · VLA（流式/离散）→ B · WAM（级联/联合）→ C · RUA（Harness/后训练）→ D · RL 全身 → E · 数据飞轮 → AW-0</p>
         </div>
         <div class="footer-quick-links">
           <a href="./prerequisites.html">前置知识</a>
@@ -363,12 +375,12 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>具身智能图谱 · 白纸框架版（公共主干 7 站 → 3 条专题曲线，共 18 站）</span>
+        <span>具身智能图谱 · 精选版（公共主干 9 站 → 5 大范式细分星轨，共 33 站）</span>
         <span>Zero-Server · GitHub Pages Ready</span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./js/home.js?v=17"></script>
+  <script type="module" src="./js/home.js?v=19"></script>
 </body>
 </html>

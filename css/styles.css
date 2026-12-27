@@ -526,6 +526,7 @@ button {
   height: 32px;
   border: 1px solid var(--ink-hairline);
   background: var(--paper-pure);
+  color: var(--ink-strong);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2781,44 +2782,30 @@ button {
   stroke-width: 1;
 }
 
+.portal-map-wrap .map2d-converge-arc {
+  fill: none;
+  stroke: rgba(36, 37, 37, 0.24);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
 .portal-map-wrap .map2d-curve {
   fill: none;
   stroke: rgba(36, 37, 37, 0.22);
-  stroke-width: 2;
+  stroke-width: 1.85;
   stroke-linecap: round;
 }
 
-.portal-map-wrap .map2d-curve-branch-a.is-active,
-.portal-map-wrap .map2d-curve-branch-a.is-next {
-  stroke: rgba(200, 75, 36, 0.45);
-}
-
-.portal-map-wrap .map2d-curve-branch-b.is-active {
-  stroke: rgba(62, 92, 84, 0.55);
-}
-
-.portal-map-wrap .map2d-curve-branch-c.is-active {
-  stroke: rgba(74, 90, 120, 0.55);
+.portal-map-wrap .map2d-curve.is-dashed {
+  stroke-dasharray: 4 3;
 }
 
 .portal-map-wrap .map2d-curve-progress {
   fill: none;
   stroke: var(--ink-strong);
-  stroke-width: 2.2;
+  stroke-width: 2.3;
   stroke-linecap: round;
-  opacity: 0.72;
-}
-
-.portal-map-wrap .map2d-curve-progress[data-branch="branch-a"] {
-  stroke: var(--accent);
-}
-
-.portal-map-wrap .map2d-curve-progress[data-branch="branch-b"] {
-  stroke: #3e5c54;
-}
-
-.portal-map-wrap .map2d-curve-progress[data-branch="branch-c"] {
-  stroke: #4a5a78;
+  opacity: 0.85;
 }
 
 .portal-map-wrap .map2d-branch-label {
@@ -2826,6 +2813,11 @@ button {
   font-size: 11px;
   fill: var(--ink-muted);
   letter-spacing: 0.02em;
+}
+
+.portal-map-wrap .map2d-branch-label.is-stem {
+  font-size: 10.5px;
+  font-weight: 500;
 }
 
 .portal-map-wrap .map2d-branch-label.is-active {

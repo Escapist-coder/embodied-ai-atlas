@@ -1,12 +1,19 @@
 /**
- * 顶部 2D 曲线分枝导航地图（SVG）
- * - 使用与 3D 道路同一份 BRANCHES / NODES 拓扑
- * - 动态把节点精确落在三次贝塞尔曲线上（getPointAtLength）
- * - 实时同步 3D 人物所在曲线位置（脉冲光标）
- * - 支持点击任意节点直接跳转，悬停预览标题
+ * 顶部 2D 嵌套曲线分枝导航地图（SVG）
+ * - 与 3D 星云共用同一份 BRANCHES / NODES / FORK_MENUS / BRANCH_PALETTE
+ * - 支持多级父子分叉（如 M9 → VLA/WAM/RUA/RL/Data，A1 → 流式/离散 等）
+ * - 支持极淡虚线汇合弧指向 AW-0
+ * - 点击任意节点直达对应 3D 站点
  */
 
-import { BRANCHES, NODES, getBranchById } from "./roadmap-data.js?v=17";
+import {
+  BRANCHES,
+  NODES,
+  CONVERGE_ARCS_2D,
+  BRANCH_PALETTE,
+  getBranchById,
+  getAncestorBranchIds,
+} from "./roadmap-data.js?v=19";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -18,66 +25,88 @@ function createEl(tag, attrs = {}) {
   return el;
 }
 
-export function createMap2D({ container, onNodeClick }) {
+const NODE_CODE_BELOW = new Set([
+  "m2", "m4", "m6", "m8",
+  "b1",
+  "ad1", "ad2",
+  "bj1", "bj2",
+  "ct1", "ct2", "ct3",
+  "rl1", "rl2",
+  "e1", "e2",
+]);
+
+export function createMap2D({ container, theme = "dark", onNodeClick }) {
   if (!container) {
-    return { update() {} };
+    return { update() {}, setTheme() {} };
   }
 
+  let curTheme = theme === "light" ? "light" : "dark";
+
   const svg = createEl("svg", {
-    viewBox: "0 0 1240 200",
+    viewBox: "0 0 1340 314",
     class: "map2d-svg",
     role: "img",
-    "aria-label": "具身智能演进 2D 曲线分枝地图",
+    "aria-label": "具身智能演进 2D 嵌套分枝地图",
   });
 
-  // Subtle horizontal contour ticks in background
+  // Subtle vertical drafting guides
   const bgGroup = createEl("g", { class: "map2d-bg" });
-  for (let x = 80; x <= 1160; x += 120) {
+  for (let x = 90; x <= 1220; x += 140) {
     bgGroup.appendChild(
       createEl("line", {
         x1: x,
-        y1: 10,
+        y1: 8,
         x2: x,
-        y2: 190,
+        y2: 306,
         class: "map2d-grid-line",
       })
     );
   }
   svg.appendChild(bgGroup);
 
-  // Branch base curves & progress overlay curves
+  // Faint convergence arcs into AW-0
+  const convGroup = createEl("g", { class: "map2d-converge-arcs" });
+  for (const d of CONVERGE_ARCS_2D) {
+    convGroup.appendChild(
+      createEl("path", {
+        d,
+        class: "map2d-converge-arc",
+      })
+    );
+  }
+  svg.appendChild(convGroup);
+
   const pathEls = {};
   const progressPathEls = {};
   const pathLengths = {};
-
   const curvesGroup = createEl("g", { class: "map2d-curves" });
   const labelGroup = createEl("g", { class: "map2d-labels" });
 
   for (const br of BRANCHES) {
-    // Base hairline curve
     const base = createEl("path", {
       d: br.path2d,
-      class: `map2d-curve map2d-curve-${br.id}`,
+      class: `map2d-curve map2d-curve-${br.id}${br.isDashed ? " is-dashed" : ""}`,
       "data-branch": br.id,
+      "data-family": br.family,
     });
     curvesGroup.appendChild(base);
     pathEls[br.id] = base;
 
-    // Active / visited overlay curve
     const prog = createEl("path", {
       d: br.path2d,
-      class: `map2d-curve-progress`,
+      class: "map2d-curve-progress",
       "data-branch": br.id,
+      "data-family": br.family,
     });
     curvesGroup.appendChild(prog);
     progressPathEls[br.id] = prog;
 
-    // Branch name label
+    const anchor = br.id === "main" || br.id === "converge" ? "middle" : br.id === "vla" || br.id === "wam" || br.id === "rua" ? "middle" : "start";
     const lbl = createEl("text", {
       x: br.labelPos2d.x,
       y: br.labelPos2d.y,
-      class: "map2d-branch-label",
-      "text-anchor": br.id === "main" ? "middle" : "start",
+      class: `map2d-branch-label${br.id === "vla" || br.id === "wam" || br.id === "rua" ? " is-stem" : ""}`,
+      "text-anchor": anchor,
       "data-branch": br.id,
     });
     lbl.textContent = br.shortLabel;
@@ -86,7 +115,6 @@ export function createMap2D({ container, onNodeClick }) {
   svg.appendChild(curvesGroup);
   svg.appendChild(labelGroup);
 
-  // Measure path lengths once SVG is mounted
   container.innerHTML = "";
   container.appendChild(svg);
 
@@ -97,7 +125,6 @@ export function createMap2D({ container, onNodeClick }) {
     progressPathEls[br.id].style.strokeDashoffset = `${len}`;
   }
 
-  // Create clickable nodes directly on the exact curve points
   const nodesGroup = createEl("g", { class: "map2d-nodes" });
   const nodeEls = {};
 
@@ -105,9 +132,10 @@ export function createMap2D({ container, onNodeClick }) {
     const pathEl = pathEls[node.branchId];
     const len = pathLengths[node.branchId] || 1;
     const pt = pathEl.getPointAtLength(node.t * len);
+    const isAw0 = node.id === "aw0";
 
     const g = createEl("g", {
-      class: "map2d-node",
+      class: `map2d-node${node.isFork ? " is-fork" : ""}${isAw0 ? " is-aw0" : ""}`,
       transform: `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
       role: "button",
       tabindex: "0",
@@ -115,18 +143,33 @@ export function createMap2D({ container, onNodeClick }) {
       "data-node-id": node.id,
     });
 
-    const hit = createEl("circle", { r: 15, fill: "transparent" });
-    const ring = createEl("circle", {
-      r: node.isFork ? 9.5 : 7,
-      class: "map2d-node-ring",
-    });
-    const dot = createEl("circle", {
-      r: node.isFork ? 5.2 : 4.2,
-      class: "map2d-node-dot",
-    });
+    const hit = createEl("circle", { r: 14, fill: "transparent" });
+    let ring;
+    let dot;
+    if (isAw0) {
+      ring = createEl("polygon", {
+        points: "0,-9.5 9.5,0 0,9.5 -9.5,0",
+        class: "map2d-node-ring",
+      });
+      dot = createEl("polygon", {
+        points: "0,-4.5 4.5,0 0,4.5 -4.5,0",
+        class: "map2d-node-dot",
+      });
+    } else {
+      ring = createEl("circle", {
+        r: node.isFork ? 7.8 : 5.8,
+        class: "map2d-node-ring",
+      });
+      dot = createEl("circle", {
+        r: node.isFork ? 4.0 : 3.2,
+        class: "map2d-node-dot",
+      });
+    }
 
+    const below = NODE_CODE_BELOW.has(node.id);
+    const codeY = isAw0 ? -14 : below ? (node.isFork ? 18 : 16) : (node.isFork ? -12 : -10);
     const codeLabel = createEl("text", {
-      y: node.branchId === "branch-a" ? -12 : node.branchId === "branch-c" ? 18 : -12,
+      y: codeY,
       "text-anchor": "middle",
       class: "map2d-node-code",
     });
@@ -154,17 +197,42 @@ export function createMap2D({ container, onNodeClick }) {
   }
   svg.appendChild(nodesGroup);
 
-  // Live traveler reticle moving continuously along the active branch curve
   const traveler = createEl("g", { class: "map2d-traveler", "pointer-events": "none" });
-  traveler.appendChild(createEl("circle", { r: 10.5, class: "map2d-traveler-pulse" }));
-  traveler.appendChild(createEl("rect", { x: -3.5, y: -3.5, width: 7, height: 7, class: "map2d-traveler-core" }));
+  traveler.appendChild(createEl("circle", { r: 10, class: "map2d-traveler-pulse" }));
+  traveler.appendChild(createEl("rect", { x: -3.2, y: -3.2, width: 6.4, height: 6.4, class: "map2d-traveler-core" }));
   svg.appendChild(traveler);
 
-  // Update visual state whenever position or progress changes
-  function update({ branchId, t, visitedNodes, learnedNodes, activeNodeId, nextBranchId }) {
-    const activeBr = getBranchById(branchId);
+  function applyPalette(activeBranchId, nextBranchId) {
+    const pal = BRANCH_PALETTE[curTheme] || BRANCH_PALETTE.dark;
+    const ancestors = getAncestorBranchIds(activeBranchId);
 
-    // Highlight active curve & visited progress
+    for (const br of BRANCHES) {
+      const col = pal[br.id] || pal.main;
+      const base = pathEls[br.id];
+      const prog = progressPathEls[br.id];
+      const lbl = labelGroup.querySelector(`[data-branch="${br.id}"]`);
+      const isLit = br.id === activeBranchId || ancestors.has(br.id) || br.id === nextBranchId;
+
+      base.style.stroke = isLit
+        ? col.hex
+        : curTheme === "dark"
+          ? `rgba(${col.rgb}, 0.28)`
+          : `rgba(${col.rgb}, 0.24)`;
+      base.style.strokeOpacity = isLit ? (curTheme === "dark" ? "0.78" : "0.62") : "1";
+      prog.style.stroke = col.hex;
+      if (lbl) {
+        lbl.style.fill = isLit
+          ? col.hex
+          : curTheme === "dark"
+            ? "rgba(224, 228, 236, 0.62)"
+            : "rgba(56, 62, 72, 0.68)";
+      }
+    }
+  }
+
+  function update({ branchId, t, visitedNodes, learnedNodes, activeNodeId, nextBranchId }) {
+    const ancestors = getAncestorBranchIds(branchId);
+
     for (const br of BRANCHES) {
       const len = pathLengths[br.id] || 1;
       const base = pathEls[br.id];
@@ -172,16 +240,15 @@ export function createMap2D({ container, onNodeClick }) {
       const lbl = labelGroup.querySelector(`[data-branch="${br.id}"]`);
 
       const isCurrent = br.id === branchId;
-      const isParentOfCurrent = activeBr.parentBranchId === br.id;
-      const isSelectedNext = branchId === "main" && br.id === nextBranchId;
+      const isAnc = ancestors.has(br.id);
+      const isSelectedNext = br.id === nextBranchId;
 
-      base.classList.toggle("is-active", isCurrent || isParentOfCurrent);
+      base.classList.toggle("is-active", isCurrent || isAnc);
       base.classList.toggle("is-next", isSelectedNext);
       if (lbl) {
-        lbl.classList.toggle("is-active", isCurrent || isSelectedNext);
+        lbl.classList.toggle("is-active", isCurrent || isAnc || isSelectedNext);
       }
 
-      // Compute progress stroke length from visited nodes + live cursor
       const branchNodes = NODES.filter((n) => n.branchId === br.id);
       let maxVisitedT = 0;
       for (const n of branchNodes) {
@@ -191,16 +258,17 @@ export function createMap2D({ container, onNodeClick }) {
       }
       if (isCurrent) {
         maxVisitedT = Math.max(maxVisitedT, t);
-      } else if (isParentOfCurrent) {
+      } else if (isAnc) {
         maxVisitedT = 1;
       }
 
       const drawRatio = Math.max(0, Math.min(1, maxVisitedT));
       prog.style.strokeDashoffset = String(len * (1 - drawRatio));
-      prog.classList.toggle("is-active", isCurrent || isParentOfCurrent);
+      prog.classList.toggle("is-active", isCurrent || isAnc);
     }
 
-    // Update every node badge state
+    applyPalette(branchId, nextBranchId);
+
     for (const node of NODES) {
       const g = nodeEls[node.id];
       if (!g) continue;
@@ -213,7 +281,6 @@ export function createMap2D({ container, onNodeClick }) {
       g.classList.toggle("is-current", isCurrentNode);
     }
 
-    // Move live pulsing traveler reticle smoothly along active SVG curve
     const curPath = pathEls[branchId];
     const curLen = pathLengths[branchId] || 1;
     if (curPath) {
@@ -222,5 +289,9 @@ export function createMap2D({ container, onNodeClick }) {
     }
   }
 
-  return { update };
+  function setTheme(nextTheme) {
+    curTheme = nextTheme === "light" ? "light" : "dark";
+  }
+
+  return { update, setTheme };
 }
