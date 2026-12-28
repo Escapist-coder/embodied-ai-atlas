@@ -13,7 +13,7 @@ import {
   BRANCH_PALETTE,
   getBranchById,
   getAncestorBranchIds,
-} from "./roadmap-data.js?v=19";
+} from "./roadmap-data.js?v=21";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -27,12 +27,10 @@ function createEl(tag, attrs = {}) {
 
 const NODE_CODE_BELOW = new Set([
   "m2", "m4", "m6", "m8",
-  "b1",
   "ad1", "ad2",
-  "bj1", "bj2",
-  "ct1", "ct2", "ct3",
-  "rl1", "rl2",
-  "e1", "e2",
+  "bl1", "bl2",
+  "ra1", "ra2",
+  "rn1", "rn2",
 ]);
 
 export function createMap2D({ container, theme = "dark", onNodeClick }) {
@@ -43,7 +41,7 @@ export function createMap2D({ container, theme = "dark", onNodeClick }) {
   let curTheme = theme === "light" ? "light" : "dark";
 
   const svg = createEl("svg", {
-    viewBox: "0 0 1340 314",
+    viewBox: "0 0 1340 294",
     class: "map2d-svg",
     role: "img",
     "aria-label": "具身智能演进 2D 嵌套分枝地图",
@@ -57,7 +55,7 @@ export function createMap2D({ container, theme = "dark", onNodeClick }) {
         x1: x,
         y1: 8,
         x2: x,
-        y2: 306,
+        y2: 286,
         class: "map2d-grid-line",
       })
     );

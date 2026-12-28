@@ -1,6 +1,6 @@
-import { PREREQ_SLOTS } from "./roadmap-data.js?v=19";
-import { loadState, saveState, bumpActivity } from "./store.js?v=19";
-import { escapeHtml, initSharedShell } from "./ui-shell.js?v=19";
+import { PREREQ_SLOTS } from "./roadmap-data.js?v=21";
+import { loadState, saveState, bumpActivity } from "./store.js?v=21";
+import { escapeHtml, initSharedShell } from "./ui-shell.js?v=21";
 
 initSharedShell();
 

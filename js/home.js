@@ -1,5 +1,5 @@
-import { initHeroCanvas } from "./canvas.js?v=19";
-import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=19";
+import { initHeroCanvas } from "./canvas.js?v=21";
+import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=21";
 import {
   PATH_GUIDES,
   COMMON_MYTHS,
@@ -7,10 +7,10 @@ import {
   INTERVIEW_SLOTS,
   PROJECT_SLOTS,
   AUTUMN_SECTIONS,
-} from "./site-modules-data.js?v=19";
-import { loadState } from "./store.js?v=19";
-import { createMap2D } from "./map2d.js?v=19";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=19";
+} from "./site-modules-data.js?v=21";
+import { loadState } from "./store.js?v=21";
+import { createMap2D } from "./map2d.js?v=21";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=21";
 
 initSharedShell({ scrollHeader: true });
 

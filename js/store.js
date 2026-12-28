@@ -49,13 +49,20 @@ const LEGACY_BRANCH_MAP = {
   "branch-a": "vla",
   "branch-b": "wam",
   "branch-c": "rua",
+  "wam-cas": "wam-render",
+  "wam-joint": "wam-latent",
+  "rua-harness": "rua-amp",
+  "rua-train": "rua-native",
+  "rl-manip": "main",
+  "rl-loco": "main",
+  data: "main",
 };
 
 const VALID_BRANCH_IDS = new Set([
   "main", "vla", "vla-flow", "vla-disc",
-  "wam", "wam-cas", "wam-joint",
-  "rua", "rua-harness", "rua-train",
-  "rl-manip", "rl-loco", "data", "converge",
+  "wam", "wam-render", "wam-latent", "wam-novid",
+  "rua", "rua-tool", "rua-amp", "rua-native",
+  "converge",
 ]);
 
 export function loadState() {
