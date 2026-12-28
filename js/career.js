@@ -1,12 +1,13 @@
 import {
+  COMMON_MYTHS,
   INTERVIEW_CATEGORIES,
   INTERVIEW_SLOTS,
   PROJECT_TIERS,
   PROJECT_SLOTS,
   AUTUMN_SECTIONS,
-} from "./site-modules-data.js?v=23";
-import { loadState, saveState, bumpActivity } from "./store.js?v=23";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=23";
+} from "./site-modules-data.js?v=24";
+import { loadState, saveState, bumpActivity } from "./store.js?v=24";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=24";
 
 initSharedShell();
 
@@ -115,6 +116,20 @@ function renderInterview() {
       </article>`
     )
     .join("");
+  const mythsGrid = document.getElementById("interviewMythsGrid");
+  if (mythsGrid) {
+    mythsGrid.innerHTML = COMMON_MYTHS.map(
+      (m) => `
+      <article class="interview-card bracket-card">
+        <div class="paper-card-top">
+          <span class="portal-status is-accent">${escapeHtml(m.tag)}</span>
+          <div class="chip-row">${renderNodeChips(m.relatedNodes)}</div>
+        </div>
+        <h3 class="interview-q">${escapeHtml(m.question)}</h3>
+        <p class="myth-answer">${escapeHtml(m.answer)}</p>
+      </article>`
+    ).join("");
+  }
 }
 
 /* ---- Tab 2: Projects ---- */

@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>具身智能图谱 — Embodied AI Field Guide</title>
-  <meta name="description" content="面向入门小白、兼顾学术热点跟进、面经、项目推荐与秋招清单的零服务器具身智能交互图谱。" />
+  <title>具身智能图谱 — Embodied AI Atlas</title>
+  <meta name="description" content="以第一视角梳理具身大脑的演进脉络，涵盖前置知识、3D 分枝星图、学术热点、面经、项目推荐与秋招清单。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./css/styles.css?v=23" />
+  <link rel="stylesheet" href="./css/styles.css?v=24" />
 </head>
-<body>
+<body class="atlas-home">
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <a href="./index.html" class="brand" aria-label="具身智能图谱 首页">
@@ -44,7 +44,7 @@
         </a>
         <a href="./roadmap.html" class="progress-pill" id="headerResumePill" title="继续探索 3D 演进路线">
           <span class="progress-dot" aria-hidden="true"></span>
-          <span id="headerProgressText">1 / 27 节点</span>
+          <span id="headerProgressText">1 / 27</span>
         </a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
           <span></span>
@@ -62,18 +62,18 @@
   </header>
 
   <main>
-    <!-- 01 INTRO HERO (Paper-white skeleton preserved) -->
-    <section class="hero hero-portal" id="intro">
+    <!-- 01 COVER HERO -->
+    <section class="hero atlas-hero" id="intro">
       <canvas class="hero-field" id="heroCanvas" aria-hidden="true"></canvas>
 
       <div class="hero-inner container">
         <div class="hero-content">
-          <div class="chapter-tag">
+          <div class="atlas-eyebrow">
             <span class="sq-dot" aria-hidden="true"></span>
-            <span>01 / 具身智能图谱 · 白纸框架版</span>
+            <span>具身智能图谱 · EMBODIED BRAIN</span>
           </div>
 
-          <h1 class="hero-title">
+          <h1 class="hero-title atlas-hero-title">
             <span class="hero-title-main">embodied AI</span>
             <span class="hero-verb-row">
               <span class="hero-verb" id="heroVerb">perceive</span>
@@ -81,52 +81,42 @@
             </span>
           </h1>
 
-          <p class="hero-lead">
-            面向入门小白的具身智能互动学习图谱。先补前置知识、走完 3D 分枝演进主干，再按需切入学术热点跟进、面经考点、项目推荐与秋招清单。
+          <p class="atlas-hero-lead">
+            以第一视角漫游具身大脑的演进脉络。
           </p>
 
           <div class="hero-cta-row">
-            <a href="./roadmap.html" class="btn btn-primary btn-lg" id="heroEnterRoadBtn">
+            <a href="./roadmap.html" class="btn btn-primary btn-lg atlas-cta-primary" id="heroEnterRoadBtn">
               <span id="heroEnterRoadText">进入 3D 演进路线</span>
               <span aria-hidden="true">→</span>
             </a>
-            <a href="./prerequisites.html" class="btn btn-ghost btn-lg">
-              <span>从前置知识开始</span>
+            <a href="./prerequisites.html" class="atlas-cta-link">
+              <span>前置知识</span>
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
 
-          <div class="resume-banner" id="resumeBanner" hidden>
+          <a href="./roadmap.html" class="atlas-resume-link" id="resumeBanner" hidden>
             <span class="sq-dot sq-dot-accent" aria-hidden="true"></span>
-            <span id="resumeBannerText">上次停靠：起点节点 M1</span>
-            <a href="./roadmap.html" class="text-link-btn">从这里继续走 →</a>
-          </div>
-        </div>
-
-        <div class="hero-canvas-legend" aria-hidden="true">
-          <span class="target-box"></span>
-          <span class="legend-text">BEGINNER FIRST · STATIC &amp; ZERO-SERVER</span>
+            <span id="resumeBannerText">继续上次进度</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
 
-      <div class="hero-bottom-bar container">
-        <span>01 序章</span>
-        <span class="hero-scroll-hint">向下浏览全景与模块 ↓</span>
+      <div class="hero-bottom-bar container atlas-hero-foot">
+        <span class="mono-label">27 MILESTONES · VLA / WAM / RUA</span>
+        <span class="hero-scroll-hint">向下探索 ↓</span>
       </div>
     </section>
 
-    <!-- 02 INTERACTIVE 2D MAP OVERVIEW + ROLE PATH SWITCHER -->
-    <section class="section section-paper portal-map-section" id="overview-map">
+    <!-- 02 PANORAMA 2D MAP (Frameless on open paper) -->
+    <section class="atlas-section atlas-paper" id="overview-map">
       <div class="container">
-        <div class="section-head">
-          <div class="section-head-left">
-            <div class="chapter-tag">
-              <span class="sq-dot" aria-hidden="true"></span>
-              <span>02 / 演进全景地图</span>
-            </div>
-            <h2 class="section-title">先看懂全貌，再走进路线</h2>
-            <p class="section-desc">
-              聚焦「具身大脑模型」：公共主干 <code>M1–M9</code>（含 <code>Code as Policies</code> 与 <code>PaLM-E</code>）跨过双系统奇点后分出三大正交支柱——<strong>VLA</strong>、<strong>WAM</strong> 与 <strong>RUA</strong>（RL / HG-DAgger 进阶归入学术热点，不扰主线）。
-            </p>
+        <div class="atlas-section-head">
+          <div>
+            <span class="atlas-kicker">01 / PANORAMA</span>
+            <h2 class="atlas-heading">演进全景</h2>
           </div>
           <div class="portal-map-legend" aria-label="图例">
             <span><i class="pml-dot pml-unvisited"></i>未抵达</span>
@@ -135,252 +125,174 @@
           </div>
         </div>
 
-        <div class="portal-map-card bracket-card">
+        <div class="atlas-map-stage">
           <div class="portal-map-wrap" id="homeMap2d"></div>
-          <div class="portal-map-foot">
-            <span id="homeMapStatus">当前主干 9 站 → 3 大具身大脑支柱（共 27 站 · 含 AW-0 汇合）</span>
-            <a href="./roadmap.html" class="text-link-btn">打开全屏 3D 漫游 →</a>
-          </div>
         </div>
 
-        <!-- Beginner / Transfer / Career Route Switcher -->
-        <div class="path-switcher bracket-card">
-          <div class="path-switcher-head">
-            <span class="mono-label">START BY BACKGROUND · 按你的背景推荐顺序</span>
-            <div class="path-tabs" role="tablist" aria-label="学习背景选择" id="pathTabs"></div>
-          </div>
-          <div class="path-panel" id="pathPanel" role="tabpanel"></div>
+        <div class="atlas-map-meta">
+          <span class="mono-label" id="homeMapStatus">1 / 27 节点</span>
+          <a href="./roadmap.html" class="atlas-inline-link">打开全屏 3D →</a>
         </div>
       </div>
     </section>
 
-    <!-- 03 BEGINNER CORE ENTRIES (2 PRIMARY CARDS) -->
-    <section class="section section-soft portal-section" id="core-entries">
+    <!-- 03 CORE ENTRIES (Minimal architectural diptych) -->
+    <section class="atlas-section atlas-soft" id="core-entries">
       <div class="container">
-        <div class="section-head">
-          <div class="section-head-left">
-            <div class="chapter-tag">
-              <span class="sq-dot" aria-hidden="true"></span>
-              <span>03 / 入门主线</span>
-            </div>
-            <h2 class="section-title">从零建立具身坐标</h2>
-            <p class="section-desc">
-              第一次接触具身智能，只需顺着这两个入口推进；所有进度与打卡均自动保存在本地浏览器。
-            </p>
+        <div class="atlas-section-head">
+          <div>
+            <span class="atlas-kicker">02 / START</span>
+            <h2 class="atlas-heading">核心入口</h2>
           </div>
         </div>
 
-        <div class="portal-grid">
-          <a href="./prerequisites.html" class="portal-card bracket-card">
-            <div class="portal-card-top">
-              <span class="mono-label">CORE 01 · 入门必过</span>
-              <span class="portal-status" id="portalPrereqStatus">0 / 8 占位打卡</span>
+        <div class="atlas-diptych">
+          <a href="./prerequisites.html" class="atlas-diptych-item">
+            <div class="atlas-diptych-top">
+              <span class="atlas-index">01</span>
+              <span class="atlas-metric" id="portalPrereqStatus">0 / 8</span>
             </div>
-            <h3 class="portal-card-title">前置知识与打卡</h3>
-            <p class="portal-card-desc">
-              进主干 M1 前的最小准备清单。已预留 4 组模块槽位与本地打卡接口，后续逐步填入推荐免费资料与自测要点。
-            </p>
-            <div class="portal-visual" aria-hidden="true">
-              <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="20" y="20" width="72" height="48" stroke="#242525" stroke-width="1"/>
-                <rect x="108" y="20" width="72" height="48" stroke="#242525" stroke-width="1" stroke-dasharray="3 3"/>
-                <rect x="196" y="20" width="72" height="48" stroke="#242525" stroke-width="1" stroke-dasharray="3 3"/>
-                <rect x="284" y="20" width="56" height="48" stroke="#C84B24" stroke-width="1.2"/>
-                <path d="M92 44H108M180 44H196M268 44H284" stroke="#888B8B" stroke-width="1"/>
-                <circle cx="56" cy="44" r="4" fill="#242525"/>
-                <circle cx="144" cy="44" r="4" stroke="#888B8B"/>
-                <circle cx="232" cy="44" r="4" stroke="#888B8B"/>
-                <path d="M306 44L311 49L320 39" stroke="#C84B24" stroke-width="1.5"/>
+            <div class="atlas-diptych-body">
+              <h3 class="atlas-diptych-title">前置知识</h3>
+              <p class="atlas-diptych-sub">基础清单与本地打卡</p>
+            </div>
+            <div class="atlas-diptych-art" aria-hidden="true">
+              <svg viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="16" width="68" height="40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.72"/>
+                <rect x="96" y="16" width="68" height="40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.34" stroke-dasharray="3 3"/>
+                <rect x="188" y="16" width="68" height="40" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.34" stroke-dasharray="3 3"/>
+                <rect x="280" y="16" width="68" height="40" stroke="#C84B24" stroke-width="1.1"/>
+                <path d="M72 36H96M164 36H188M256 36H280" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.3"/>
+                <circle cx="38" cy="36" r="3" fill="currentColor"/>
+                <circle cx="130" cy="36" r="3" stroke="currentColor" stroke-opacity="0.45"/>
+                <circle cx="222" cy="36" r="3" stroke="currentColor" stroke-opacity="0.45"/>
+                <path d="M308 36L313 41L322 31" stroke="#C84B24" stroke-width="1.4"/>
               </svg>
             </div>
-            <div class="portal-card-foot">
-              <span>进入前置知识清单</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
+            <div class="atlas-diptych-foot">
+              <span>进入清单</span>
+              <span class="atlas-arrow" aria-hidden="true">→</span>
             </div>
           </a>
 
-          <a href="./roadmap.html" class="portal-card bracket-card portal-card-featured">
-            <div class="portal-card-top">
-              <span class="mono-label">CORE 02 · 3D + 2D 联动</span>
-              <span class="portal-status is-accent" id="portalRoadStatus">已经过 1 / 27 节点</span>
+          <a href="./roadmap.html" class="atlas-diptych-item is-featured">
+            <div class="atlas-diptych-top">
+              <span class="atlas-index">02</span>
+              <span class="atlas-metric is-accent" id="portalRoadStatus">1 / 27</span>
             </div>
-            <h3 class="portal-card-title">具身演进路线（第一视角）</h3>
-            <p class="portal-card-desc">
-              漫游第一视角 3D 深空星轨并逐站阅览 LaTeX 论文卡；顶部可随时切换隐藏或展开超大尺寸 2D 嵌套分枝图。
-            </p>
-            <div class="portal-visual" aria-hidden="true">
-              <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12,44 C52,22 92,66 134,44" stroke="#1E2228" stroke-width="1.6"/>
-                <path d="M134,44 C162,42 178,16 208,16" stroke="#B84722" stroke-width="1.2"/>
-                <path d="M208,16 C236,14 250,9 322,9" stroke="#B84722" stroke-width="1.1"/>
-                <path d="M208,16 C236,18 250,23 322,23" stroke="#A86614" stroke-width="1.1"/>
-                <path d="M134,44 C164,44 182,44 208,44" stroke="#1B6E7A" stroke-width="1.2"/>
-                <path d="M208,44 C236,42 250,34 322,34" stroke="#185E8A" stroke-width="1.1"/>
-                <path d="M208,44 C236,44 250,44 322,44" stroke="#1B7564" stroke-width="1.1"/>
-                <path d="M208,44 C236,46 250,54 322,54" stroke="#2A7A52" stroke-width="1.1"/>
-                <path d="M134,44 C162,46 178,72 208,72" stroke="#445494" stroke-width="1.2"/>
-                <path d="M208,72 C236,70 250,64 322,64" stroke="#345C9E" stroke-width="1.1"/>
-                <path d="M208,72 C236,72 250,72 322,72" stroke="#5448A2" stroke-width="1.1"/>
-                <path d="M208,72 C236,74 250,80 322,80" stroke="#7A3AA8" stroke-width="1.1"/>
-                <path d="M322,23 C336,23 338,44 348,44" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
-                <path d="M322,44 C336,44 338,44 348,44" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
-                <path d="M322,80 C336,80 338,44 348,44" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
-                <circle cx="30" cy="39" r="3" fill="#1E2228"/>
-                <circle cx="86" cy="49" r="3" fill="#1E2228"/>
-                <circle cx="134" cy="44" r="4.6" fill="#FFFFFF" stroke="#B84722" stroke-width="1.8"/>
-                <circle cx="208" cy="16" r="3" fill="#FFFFFF" stroke="#B84722" stroke-width="1.3"/>
-                <circle cx="208" cy="44" r="3" fill="#FFFFFF" stroke="#1B6E7A" stroke-width="1.3"/>
-                <circle cx="208" cy="72" r="3" fill="#FFFFFF" stroke="#445494" stroke-width="1.3"/>
-                <polygon points="348,39 353,44 348,49 343,44" fill="#FFFDF5" stroke="#8A6512" stroke-width="1.2"/>
+            <div class="atlas-diptych-body">
+              <h3 class="atlas-diptych-title">3D 演进路线</h3>
+              <p class="atlas-diptych-sub">第一视角星轨与论文笔记</p>
+            </div>
+            <div class="atlas-diptych-art" aria-hidden="true">
+              <svg viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4,36 C46,18 88,54 132,36" stroke="#1E2228" stroke-width="1.4"/>
+                <path d="M132,36 C160,34 176,12 208,12" stroke="#B84722" stroke-width="1.1"/>
+                <path d="M208,12 C238,10 256,6 322,6" stroke="#B84722" stroke-width="0.95"/>
+                <path d="M208,12 C238,14 256,19 322,19" stroke="#A86614" stroke-width="0.95"/>
+                <path d="M132,36 C162,36 180,36 208,36" stroke="#1B6E7A" stroke-width="1.1"/>
+                <path d="M208,36 C238,34 256,28 322,28" stroke="#185E8A" stroke-width="0.95"/>
+                <path d="M208,36 C238,36 256,36 322,36" stroke="#1B7564" stroke-width="0.95"/>
+                <path d="M208,36 C238,38 256,44 322,44" stroke="#2A7A52" stroke-width="0.95"/>
+                <path d="M132,36 C160,38 176,60 208,60" stroke="#445494" stroke-width="1.1"/>
+                <path d="M208,60 C238,58 256,53 322,53" stroke="#345C9E" stroke-width="0.95"/>
+                <path d="M208,60 C238,60 256,60 322,60" stroke="#5448A2" stroke-width="0.95"/>
+                <path d="M208,60 C238,62 256,67 322,67" stroke="#7A3AA8" stroke-width="0.95"/>
+                <path d="M322,19 C338,19 342,36 352,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
+                <path d="M322,36 C338,36 342,36 352,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
+                <path d="M322,67 C338,67 342,36 352,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
+                <circle cx="24" cy="31" r="2.6" fill="#1E2228"/>
+                <circle cx="80" cy="40" r="2.6" fill="#1E2228"/>
+                <circle cx="132" cy="36" r="4" fill="#FFFFFF" stroke="#B84722" stroke-width="1.6"/>
+                <circle cx="208" cy="12" r="2.6" fill="#FFFFFF" stroke="#B84722" stroke-width="1.2"/>
+                <circle cx="208" cy="36" r="2.6" fill="#FFFFFF" stroke="#1B6E7A" stroke-width="1.2"/>
+                <circle cx="208" cy="60" r="2.6" fill="#FFFFFF" stroke="#445494" stroke-width="1.2"/>
+                <polygon points="352,31.5 356.5,36 352,40.5 347.5,36" fill="#FFFDF5" stroke="#8A6512" stroke-width="1.1"/>
               </svg>
             </div>
-            <div class="portal-card-foot">
-              <span id="portalRoadCta">开启 3D 第一视角漫游</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
+            <div class="atlas-diptych-foot">
+              <span id="portalRoadCta">开始漫游</span>
+              <span class="atlas-arrow" aria-hidden="true">→</span>
             </div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- 04 ADVANCED & CAREER SATELLITE MODULES (4-CARD MATRIX) -->
-    <section class="section section-paper portal-sat-section" id="advanced-modules">
+    <!-- 04 EXTENSION INDEX (Swiss minimal — title only) -->
+    <section class="atlas-section atlas-paper atlas-index-section" id="advanced-modules">
       <div class="container">
-        <div class="section-head">
-          <div class="section-head-left">
-            <div class="chapter-tag">
-              <span class="sq-dot" aria-hidden="true"></span>
-              <span>04 / 进阶与求职</span>
-            </div>
-            <h2 class="section-title">走完主干之后去哪里？</h2>
-            <p class="section-desc">
-              四个卫星板块均与 3D 图谱节点双向挂钩，框架与状态接口已就绪，后续可持续往里填充精读、题解与实战项目。
-            </p>
+        <div class="atlas-section-head">
+          <div>
+            <span class="atlas-kicker">03 / ARCHIVE</span>
+            <h2 class="atlas-heading">进阶模块</h2>
           </div>
         </div>
 
-        <div class="sat-grid">
-          <a href="./papers.html" class="sat-card bracket-card">
-            <div class="sat-card-top">
-              <span class="mono-label">SAT 01 · FRONTIER</span>
-              <span class="portal-status" id="satPapersStatus">0 / 4 已读</span>
-            </div>
-            <h3 class="sat-card-title">学术热点与论文跟进</h3>
-            <p class="sat-card-desc">
-              含 HG-DAgger &amp; RL 优化进阶以及 VLA / WAM / RUA 三大支柱的最新前沿精读与观察样本。
-            </p>
-            <div class="sat-card-foot">
-              <span>查看热点雷达骨架</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
-            </div>
+        <div class="atlas-index-grid">
+          <a href="./papers.html" class="atlas-index-tile">
+            <span class="atlas-index-num">01 / PAPERS</span>
+            <span class="atlas-index-title">学术热点</span>
+            <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#interview" class="sat-card bracket-card">
-            <div class="sat-card-top">
-              <span class="mono-label">SAT 02 · INTERVIEW</span>
-              <span class="portal-status" id="satInterviewStatus">6 题考点占位</span>
-            </div>
-            <h3 class="sat-card-title">面经与高频考点</h3>
-            <p class="sat-card-desc">
-              按策略基础、VLA、世界模型与部署工程整理面试问题，点击节点标签直达 3D 路线补概念。
-            </p>
-            <div class="sat-card-foot">
-              <span>进入面经题库骨架</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
-            </div>
+          <a href="./career.html#interview" class="atlas-index-tile">
+            <span class="atlas-index-num">02 / INTERVIEW</span>
+            <span class="atlas-index-title">面经</span>
+            <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#projects" class="sat-card bracket-card">
-            <div class="sat-card-top">
-              <span class="mono-label">SAT 03 · PROJECTS</span>
-              <span class="portal-status" id="satProjectsStatus">0 / 4 已收藏</span>
-            </div>
-            <h3 class="sat-card-title">项目推荐与动手生态</h3>
-            <p class="sat-card-desc">
-              按零显卡、单卡仿真、低成本真机与简历综合项目四档分级，解决“看完论文没法动手”的断层。
-            </p>
-            <div class="sat-card-foot">
-              <span>浏览项目槽位骨架</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
-            </div>
+          <a href="./career.html#projects" class="atlas-index-tile">
+            <span class="atlas-index-num">03 / PROJECTS</span>
+            <span class="atlas-index-title">项目推荐</span>
+            <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#autumn" class="sat-card bracket-card">
-            <div class="sat-card-top">
-              <span class="mono-label">SAT 04 · CAREER</span>
-              <span class="portal-status" id="satAutumnStatus">0 / 8 清单打卡</span>
-            </div>
-            <h3 class="sat-card-title">秋招注意事项与清单</h3>
-            <p class="sat-card-desc">
-              覆盖时间线节奏、简历项目包装、岗位方向拆解与面试反问避坑清单，支持本地进度勾选。
-            </p>
-            <div class="sat-card-foot">
-              <span>打开秋招检查清单</span>
-              <span class="portal-arrow" aria-hidden="true">→</span>
-            </div>
+          <a href="./career.html#autumn" class="atlas-index-tile">
+            <span class="atlas-index-num">04 / CAREER</span>
+            <span class="atlas-index-title">秋招清单</span>
+            <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 DUAL FEED: PAPER HOTSPOT PREVIEW + VERIFIED MYTH BUSTERS -->
-    <section class="section section-soft portal-feed-section" id="highlights">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-head-left">
-            <div class="chapter-tag">
-              <span class="sq-dot" aria-hidden="true"></span>
-              <span>05 / 精选透出与避坑</span>
-            </div>
-            <h2 class="section-title">前沿跟进槽位 &amp; 高频误区澄清</h2>
-          </div>
-        </div>
-
-        <div class="feed-grid">
-          <div class="feed-col bracket-card">
-            <div class="feed-col-head">
-              <span class="mono-label">LATEST · 学术热点槽位预览</span>
-              <a href="./papers.html" class="text-link-btn">查看全部 →</a>
-            </div>
-            <div class="feed-list" id="homePapersPreview"></div>
-          </div>
-
-          <div class="feed-col bracket-card">
-            <div class="feed-col-head">
-              <span class="mono-label">MYTH BUSTERS · 已核实的 3 个常见误区</span>
-              <a href="./career.html#interview" class="text-link-btn">去刷考点 →</a>
-            </div>
-            <div class="feed-list" id="homeMythsPreview"></div>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="atlas-footer">
     <div class="container">
-      <div class="footer-rule"></div>
-      <div class="footer-portal-row">
-        <div>
-          <span class="mono-label">RECOMMENDED READING ORDER</span>
-          <p class="footer-order-text">前置知识 → 公共主干 M1–M9 → A · VLA（流式/离散）→ B · WAM（渲染/隐空间/无视频）→ C · RUA（调工具/AMP/原生）→ AW-0</p>
+      <div class="atlas-footer-top">
+        <div class="atlas-footer-brand">
+          <span class="atlas-footer-wordmark">embodied atlas</span>
+          <span class="atlas-footer-tagline">具身智能图谱 · 开源 · 零服务器</span>
         </div>
-        <div class="footer-quick-links">
+
+        <nav class="atlas-footer-nav" aria-label="页脚导航">
           <a href="./prerequisites.html">前置知识</a>
-          <a href="./roadmap.html">3D 路线</a>
+          <a href="./roadmap.html">3D 演进路线</a>
           <a href="./papers.html">学术热点</a>
           <a href="./career.html#interview">面经</a>
-          <a href="./career.html#projects">项目</a>
-          <a href="./career.html#autumn">秋招</a>
-        </div>
+          <a href="./career.html#projects">项目推荐</a>
+          <a href="./career.html#autumn">秋招清单</a>
+        </nav>
+
+        <a
+          href="https://github.com/Escapist-coder/embodied-ai-atlas"
+          class="atlas-footer-gh"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>★</span>
+          <span>GitHub</span>
+        </a>
       </div>
-      <div class="footer-bottom">
-        <span>具身智能图谱 · 具身大脑版（主干 9 站 → 3 大正交支柱，共 27 站）</span>
-        <span>Zero-Server · GitHub Pages Ready</span>
+
+      <div class="atlas-footer-bottom">
+        <span>27 Milestones · VLA / WAM / RUA</span>
+        <span>Built on GitHub Pages</span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./js/home.js?v=23"></script>
+  <script type="module" src="./js/home.js?v=24"></script>
 </body>
 </html>

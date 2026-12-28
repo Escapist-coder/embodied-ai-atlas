@@ -50,6 +50,7 @@
   left: 0;
   right: 0;
   z-index: 32;
+  pointer-events: none;
 }
 
 .map-hud-bar {
@@ -63,6 +64,7 @@
   border-bottom: 1px solid var(--hud-border);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
 }
 
 .map-hud-left {
@@ -182,7 +184,10 @@
 
 /* ---- Toggleable LARGE 2D Map Dropdown Panel ---- */
 .map2d-panel {
-  position: relative;
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
   width: 100%;
   background: var(--hud-panel-bg);
   border-bottom: 1px solid var(--hud-border);
@@ -498,7 +503,8 @@
   left: 50%;
   top: 96px;
   transform: translateX(-50%);
-  z-index: 25;
+  z-index: 30;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;

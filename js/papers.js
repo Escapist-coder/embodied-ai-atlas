@@ -1,6 +1,6 @@
-import { PAPER_CATEGORIES, PAPERS_HOTSPOTS } from "./site-modules-data.js?v=23";
-import { loadState, saveState, bumpActivity } from "./store.js?v=23";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=23";
+import { PAPER_CATEGORIES, PAPERS_HOTSPOTS } from "./site-modules-data.js?v=24";
+import { loadState, saveState, bumpActivity } from "./store.js?v=24";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=24";
 
 initSharedShell();
 
