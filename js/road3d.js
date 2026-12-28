@@ -20,7 +20,7 @@ import {
   getBranchById,
   getNodeById,
   getAncestorBranchIds,
-} from "./roadmap-data.js?v=21";
+} from "./roadmap-data.js?v=23";
 
 const NEAR_CLIP = 0.9;
 const FAR_CLIP = 380;
@@ -966,9 +966,10 @@ export function createRoad3D({
       cruisePauseUntil = 0;
       wheelMomentum = 0;
       const p = clamp((now - teleport.startTime) / teleport.duration, 0, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
+      // Quintic smoothstep glide for silky cinema-grade transitions
+      const ease = p < 0.5 ? 16 * Math.pow(p, 5) : 1 - Math.pow(-2 * p + 2, 5) / 2;
       if (teleport.targetBranchId !== branchId) {
-        if (p >= 0.45) {
+        if (p >= 0.48) {
           branchId = teleport.targetBranchId;
           onBranchChange?.(branchId);
           s = teleport.startSOnTarget;
@@ -979,7 +980,7 @@ export function createRoad3D({
           camYaw = Math.atan2(sp.tx, sp.tz);
           camPitch = Math.asin(clamp(sp.ty || 0, -0.7, 0.7));
         } else {
-          s = lerp(s, teleport.fadeS, dt * 7);
+          s = lerp(s, teleport.fadeS, dt * 6);
         }
       } else {
         s = lerp(teleport.fromS, teleport.targetS, ease);

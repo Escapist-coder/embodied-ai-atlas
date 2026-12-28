@@ -7,64 +7,73 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./css/styles.css?v=21" />
-  <link rel="stylesheet" href="./css/roadmap.css?v=21" />
+  <link rel="stylesheet" href="./css/styles.css?v=23" />
+  <link rel="stylesheet" href="./css/roadmap.css?v=23" />
 </head>
 <body class="roadmap-body" data-theme="dark">
-  <!-- Full-viewport 3D First-Person Road Canvas -->
-  <canvas id="roadCanvas" class="road-canvas" aria-label="第一视角 3D 具身演进道路"></canvas>
+  <!-- Full-viewport 3D First-Person Deep-Space Canvas -->
+  <canvas id="roadCanvas" class="road-canvas" aria-label="第一视角 3D 具身演进星轨"></canvas>
 
-  <!-- Top Pinned 2D Curved Branching Map HUD -->
+  <!-- Minimal Single-Row Top Bar (2D map toggles cleanly between hidden & large overlay!) -->
   <header class="map-hud" id="mapHud">
-    <div class="map-hud-left">
-      <a href="./index.html" class="hud-back-btn" title="返回首页">← 首页</a>
-      <div class="hud-branch-meta">
-        <span class="hud-dot" aria-hidden="true"></span>
-        <span class="hud-branch-label" id="hudBranchLabel">主干 · 共同起点</span>
+    <div class="map-hud-bar">
+      <div class="map-hud-left">
+        <a href="./index.html" class="hud-back-btn" title="返回首页">← 首页</a>
+        <span class="hud-sep" aria-hidden="true">·</span>
+        <span class="hud-branch-meta">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <span class="hud-branch-label" id="hudBranchLabel">公共主干 · 具身大脑奠基</span>
+        </span>
       </div>
-      <div class="hud-legend">
-        <span><i class="lg-dot lg-unvisited"></i>未抵达</span>
-        <span><i class="lg-dot lg-visited"></i>已抵达</span>
-        <span><i class="lg-dot lg-learned"></i>已学完</span>
-      </div>
-    </div>
 
-    <div class="map-hud-center">
-      <div class="map2d-wrap" id="map2dContainer"></div>
-    </div>
-
-    <div class="map-hud-right">
-      <button type="button" class="hud-link-btn" id="autoWalkBtn" aria-pressed="false" title="自动巡航预览整条演进星轨">巡航</button>
-      <button type="button" class="hud-link-btn audio-btn" id="toggleAudioBtn" aria-pressed="false" title="开启/关闭原创深空声景">
-        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="audioBtnLabel">声景</span>
-      </button>
-      <button type="button" class="hud-link-btn" id="toggleMapExpandBtn" title="展开/收起 2D 地图">展开地图</button>
-      <button type="button" class="hud-link-btn" id="toggleThemeBtn" title="切换深空星轨 / 星昼银白">星昼银白</button>
-      <div class="hud-menu-wrap">
-        <button type="button" class="hud-link-btn" id="menuBtn" aria-expanded="false">进度 ▾</button>
-        <div class="hud-popover" id="menuPopover" hidden>
-          <div class="popover-stat" id="popoverStat">已经过 1 / 27 · 已学 0</div>
-          <label class="popover-volume">
-            <span>声景音量</span>
-            <input type="range" id="volumeSlider" min="0" max="100" value="72" />
-          </label>
-          <button type="button" class="popover-item" id="exportBtn">导出进度 JSON</button>
-          <label class="popover-item file-label">
-            导入进度 JSON
-            <input type="file" id="importInput" accept="application/json" hidden />
-          </label>
-          <button type="button" class="popover-item" id="resetPosBtn">回到起点 M1</button>
-          <button type="button" class="popover-item is-danger" id="resetAllBtn">清空全部记录</button>
+      <div class="map-hud-right">
+        <button type="button" class="hud-link-btn" id="autoWalkBtn" aria-pressed="false" title="自动巡航预览演进星轨">巡航</button>
+        <button type="button" class="hud-link-btn audio-btn" id="toggleAudioBtn" aria-pressed="false" title="开启/关闭原创深空声景">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="audioBtnLabel">声景</span>
+        </button>
+        <button type="button" class="hud-link-btn map-toggle-btn" id="toggleMapBtn" aria-expanded="false" title="显示或隐藏大尺寸 2D 演进图">显示地图</button>
+        <button type="button" class="hud-link-btn" id="toggleThemeBtn" title="切换深空星轨 / 星昼银白">星昼银白</button>
+        <div class="hud-menu-wrap">
+          <button type="button" class="hud-link-btn" id="menuBtn" aria-expanded="false">进度 ▾</button>
+          <div class="hud-popover" id="menuPopover" hidden>
+            <div class="popover-stat" id="popoverStat">已抵达 1 / 27 · 已学 0</div>
+            <label class="popover-volume">
+              <span>声景音量</span>
+              <input type="range" id="volumeSlider" min="0" max="100" value="72" />
+            </label>
+            <button type="button" class="popover-item" id="exportBtn">导出进度 JSON</button>
+            <label class="popover-item file-label">
+              导入进度 JSON
+              <input type="file" id="importInput" accept="application/json" hidden />
+            </label>
+            <button type="button" class="popover-item" id="resetPosBtn">回到起点 M1</button>
+            <button type="button" class="popover-item is-danger" id="resetAllBtn">清空全部记录</button>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Full-Width Large 2D Branching Map Drawer -->
+    <div class="map2d-panel" id="map2dPanel" aria-hidden="true">
+      <div class="map2d-panel-inner">
+        <div class="map2d-panel-meta">
+          <span class="hud-legend">
+            <span><i class="lg-dot lg-unvisited"></i>未抵达</span>
+            <span><i class="lg-dot lg-visited"></i>已抵达</span>
+            <span><i class="lg-dot lg-learned"></i>已学完</span>
+          </span>
+          <span class="map2d-panel-tip">点击任意节点直达对应 3D 星轨</span>
+        </div>
+        <div class="map2d-wrap" id="map2dContainer"></div>
       </div>
     </div>
   </header>
 
-  <!-- Natural borderless edge station triggers (no heavy bottom box bar!) -->
+  <!-- Subtle edge station triggers -->
   <button type="button" class="edge-nav edge-nav-prev" id="prevNodeBtn" title="上一站" aria-label="上一站">
     <span class="edge-chevron" aria-hidden="true">‹</span>
     <span class="edge-label">上一站</span>
@@ -74,85 +83,62 @@
     <span class="edge-chevron" aria-hidden="true">›</span>
   </button>
 
-  <!-- Minimal borderless dynamic fork branch selector (appears near M9 / A1 / B2 / C1) -->
+  <!-- Dynamic borderless fork selector (appears only near M9 / A1 / B1 / C1) -->
   <div class="fork-overlay" id="forkOverlay" hidden></div>
 
-  <!-- Slide-Over Milestone Explanation & Draft Editor Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-  <aside class="milestone-drawer" id="milestoneDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
-    <div class="drawer-topbar">
-      <div class="drawer-nav-group">
-        <span class="drawer-index mono-label" id="drawerIndex">NODE 01</span>
-        <div class="drawer-arrows">
-          <button type="button" class="icon-btn" id="drawerPrevBtn" title="跳到上一节点" aria-label="跳到上一节点">←</button>
-          <button type="button" class="icon-btn" id="drawerNextBtn" title="跳到下一节点" aria-label="跳到下一节点">→</button>
-        </div>
+  <!-- Silky-Smooth LaTeX-Style Reading Sheet Drawer (Zero boxes, zero stage clutter!) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="milestone-drawer latex-drawer" id="milestoneDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="latex-topbar">
+      <div class="latex-nav">
+        <button type="button" class="latex-icon-btn" id="drawerPrevBtn" title="上一站" aria-label="上一站">←</button>
+        <button type="button" class="latex-icon-btn" id="drawerNextBtn" title="下一站" aria-label="下一站">→</button>
       </div>
-      <div class="drawer-top-actions">
-        <button type="button" class="btn btn-sm btn-ghost" id="drawerEditToggle">编辑讲解草稿</button>
-        <button type="button" class="icon-btn" id="drawerCloseBtn" title="关闭 (ESC)" aria-label="关闭抽屉">✕</button>
+      <div class="latex-top-actions">
+        <button type="button" class="latex-text-btn" id="drawerEditToggle">编辑</button>
+        <button type="button" class="latex-icon-btn" id="drawerCloseBtn" title="关闭 (ESC)" aria-label="关闭">✕</button>
       </div>
     </div>
 
-    <div class="drawer-body" id="drawerBody">
-      <div class="drawer-meta">
-        <span class="drawer-year" id="drawerCode">01</span>
-        <span class="drawer-era" id="drawerBranch">主干 · 共同起点</span>
-      </div>
-      <h2 class="drawer-title" id="drawerTitle">起点节点 01</h2>
-      <p class="drawer-subtitle" id="drawerSubtitle"></p>
-
-      <div class="takeaway-box">
-        <span class="mono-label">节点定位（骨架占位）</span>
-        <p id="drawerSummary"></p>
-      </div>
+    <div class="latex-body" id="drawerBody">
+      <header class="latex-doc-head">
+        <div class="latex-eyebrow">
+          <span id="drawerCode">M1</span>
+          <span class="latex-dot">·</span>
+          <span id="drawerDate">2022.04 — 2023.03</span>
+          <span class="latex-draft-mark" id="drawerDraftBadge" hidden>本地草稿</span>
+        </div>
+        <h2 class="latex-title" id="drawerTitle">语言破冰：SayCan &amp; PaLM-E</h2>
+        <p class="latex-abstract" id="drawerSummary"></p>
+      </header>
 
       <div id="drawerReadView">
-        <div class="author-note-head">
-          <div class="author-note-title-wrap">
-            <span class="mono-label">作者讲解 · MARKDOWN</span>
-            <span class="draft-badge" id="drawerDraftBadge" hidden>本地草稿</span>
-          </div>
-          <span class="author-note-tip">定稿后可复制到 js/roadmap-data.js</span>
-        </div>
-        <article class="markdown-body" id="drawerContent"></article>
+        <article class="markdown-body latex-prose" id="drawerContent"></article>
       </div>
 
       <div id="drawerEditView" hidden>
-        <div class="editor-banner">
-          本地草稿会即时保存到浏览器。完成后点击「复制为 roadmap-data.js 片段」粘回代码仓库即可永久上线。
+        <div class="latex-editor-tools">
+          <button type="button" class="latex-text-btn is-primary" id="saveDraftBtn">保存草稿</button>
+          <button type="button" class="latex-text-btn" id="copySnippetBtn">复制片段</button>
+          <button type="button" class="latex-text-btn" id="restoreDefaultBtn">恢复默认</button>
         </div>
-        <div class="editor-toolbar">
-          <button type="button" class="btn btn-sm btn-primary" id="saveDraftBtn">保存草稿</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="copySnippetBtn">复制片段</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="restoreDefaultBtn">恢复占位模板</button>
-        </div>
-        <div class="editor-split">
-          <textarea id="draftTextarea" class="draft-textarea" rows="10"></textarea>
+        <div class="editor-split latex-editor-split">
+          <textarea id="draftTextarea" class="draft-textarea latex-textarea" rows="12"></textarea>
           <div class="draft-preview-wrap">
-            <span class="mono-label">实时预览</span>
-            <div class="markdown-body draft-preview" id="draftPreview"></div>
+            <div class="markdown-body latex-prose draft-preview" id="draftPreview"></div>
           </div>
         </div>
       </div>
 
-      <div class="drawer-checkin-card">
-        <div class="drawer-checkin-row">
-          <div>
-            <span class="mono-label">学习打卡状态</span>
-            <p class="drawer-checkin-desc" id="drawerLearnedDesc">经过时自动标记「已经过」，点击按钮标记「已学完」。</p>
-          </div>
-          <button type="button" class="btn btn-primary" id="drawerLearnedBtn">标记为已学完</button>
-        </div>
-        <div class="drawer-continue-row">
-          <button type="button" class="btn btn-ghost btn-sm" id="drawerContinueWalkBtn">关闭并继续往前走 →</button>
-        </div>
-      </div>
+      <footer class="latex-footer">
+        <button type="button" class="latex-text-btn" id="drawerLearnedBtn">标记为已学完</button>
+        <button type="button" class="latex-text-btn" id="drawerContinueWalkBtn">关闭并继续前行 →</button>
+      </footer>
     </div>
   </aside>
 
   <div class="toast-notice" id="toastNotice" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/roadmap-page.js?v=21"></script>
+  <script type="module" src="./js/roadmap-page.js?v=23"></script>
 </body>
 </html>

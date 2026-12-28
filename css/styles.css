@@ -2501,14 +2501,9 @@ button {
     padding-right: 20px;
   }
 
-  .site-nav,
   .pointer-hud,
   .hero-canvas-legend {
     display: none;
-  }
-
-  .menu-toggle {
-    display: flex;
   }
 
   .hero-metrics {
@@ -3401,7 +3396,11 @@ button {
 
 @media (max-width: 1120px) {
   .site-nav {
-    gap: 24px;
+    gap: 20px;
+  }
+
+  .brand-zh {
+    display: none;
   }
 
   .sat-grid,
@@ -3411,12 +3410,52 @@ button {
 }
 
 @media (max-width: 980px) {
+  /* Keep all top-level modules visibly expanded side-by-side instead of hiding in hamburger! */
+  .header-inner {
+    padding: 0 18px;
+    gap: 12px;
+  }
+
   .site-nav {
+    display: flex;
+    gap: 14px;
+  }
+
+  .site-nav a {
+    font-size: 13px;
+  }
+
+  .github-star-btn {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .progress-pill {
     display: none;
   }
 
   .menu-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .brand-en {
+    font-size: 16px;
+  }
+  .site-nav {
     display: flex;
+    gap: 10px;
+    overflow-x: auto;
+  }
+  .site-nav a {
+    font-size: 12px;
+  }
+  .github-star-btn {
+    display: none;
+  }
+  .menu-toggle {
+    display: none;
   }
 }
 

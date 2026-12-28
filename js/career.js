@@ -4,9 +4,9 @@ import {
   PROJECT_TIERS,
   PROJECT_SLOTS,
   AUTUMN_SECTIONS,
-} from "./site-modules-data.js?v=21";
-import { loadState, saveState, bumpActivity } from "./store.js?v=21";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=21";
+} from "./site-modules-data.js?v=23";
+import { loadState, saveState, bumpActivity } from "./store.js?v=23";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=23";
 
 initSharedShell();
 

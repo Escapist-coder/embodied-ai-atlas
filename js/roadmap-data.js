@@ -350,7 +350,15 @@ export const NODES = [
     title: "语言破冰：SayCan & PaLM-E",
     subtitle: "外挂可供性打分 → 视觉状态嵌入词空间",
     summary: "两条奠基尝试：SayCan 用「LLM 语义 × 技能可行性」做高层规划，PaLM-E 把图像与本体状态直接嵌进大模型词空间并验证正向迁移。",
-    note: `> **聚合站占位（SayCan / PaLM-E）**：讲解待补。\n\n### 核心工作\n- **SayCan**（2022.04，\`arXiv:2204.01691\`）：LLM 语义得分 × 物理可供性 Affordance（受限于预定义技能库）\n- **PaLM-E**（2023.03，\`arXiv:2303.03378\`）：最大 562B，把图像与连续状态直接嵌入词空间，展示具身正向迁移（但仍输出文字计划）`,
+    note: `### 相关论文
+
+1. **Do As I Can, Not As I Say: Grounding Language in Robotic Affordances (SayCan)** · \`2022.04\`
+   将 LLM 的语义规划得分与技能的物理可行性（Affordance）相乘，首次让大模型安全落到长程机器人任务规划。
+   [原文 · arXiv:2204.01691](https://arxiv.org/abs/2204.01691)
+
+2. **PaLM-E: An Embodied Multimodal Language Model** · \`2023.03\`
+   不再外挂打分模块，直接把视觉与连续本体状态嵌入大模型词空间做端到端多模态推理，验证具身与通用视觉语言的正向迁移。
+   [原文 · arXiv:2303.03378](https://arxiv.org/abs/2303.03378)`,
   },
   {
     id: "m2",
@@ -362,7 +370,11 @@ export const NODES = [
     title: "Code as Policies",
     subtitle: "LLM 直接写可执行 Python 调用控制 API",
     summary: "独立成站！语言模型第一次不挑固定技能，而是现场写出带逻辑和空间推理的控制代码——是后来 VoxPoser、ReKep 乃至整个 RUA 范式的共同祖师爷。",
-    note: `> **里程碑占位（Code as Policies）**：讲解待补。\n\n- **Code as Policies**（2022.09，\`arXiv:2209.07753\`，Google）：LLM 编写调用感知/控制 API 的 Python 程序（遗留痛点：一次写完，执行中看不到场景反馈）\n- 向后直接引出 **支柱 C · RUA**（\`C1\`）。`,
+    note: `### 相关论文
+
+1. **Code as Policies: Language Model Programs for Embodied Control** · \`2022.09\`
+   让 LLM 直接编写可执行 Python 代码调用感知与控制 API，突破固定技能库上限，是后续 VoxPoser、ReKep 与整个 RUA 范式的共同起点。
+   [原文 · arXiv:2209.07753](https://arxiv.org/abs/2209.07753)`,
   },
   {
     id: "m3",
@@ -374,7 +386,11 @@ export const NODES = [
     title: "RT-1：规模化策略起点",
     subtitle: "单一 Robotics Transformer · 离散动作 token",
     summary: "纠偏：RT-1 尚未使用互联网预训练 VLM，而是用 13 台机器人 17 个月采的 13 万条轨迹验证「动作 token 化 + 扩展律」。",
-    note: `> **站点占位（RT-1）**：讲解待补。\n\n- **RT-1**（2022.12，\`arXiv:2212.06817\`）：35M，EfficientNet + FiLM + TokenLearner，3Hz，256 bins 离散动作\n- 关键澄清：真正的首个 VLA 是 **RT-2（M5）**。`,
+    note: `### 相关论文
+
+1. **RT-1: Robotics Transformer for Real-World Control at Scale** · \`2022.12\`
+   用 13 台机器人历时 17 个月采集 13 万条轨迹，验证「单一 Robotics Transformer + 动作离散化 token」的规模化路线。注：未接入互联网预训练 VLM，不是首个 VLA。
+   [原文 · arXiv:2212.06817](https://arxiv.org/abs/2212.06817)`,
   },
   {
     id: "m4",
@@ -386,7 +402,19 @@ export const NODES = [
     title: "两大控制根痛点：ACT & Diffusion Policy",
     subtitle: "Action Chunking 抗误差累积 · 扩散表达多峰分布",
     summary: "理解所有后续大脑必过的两关：ACT 用动作块把误差累积从 O(T²) 压下来；Diffusion Policy 解决「绕左/绕右」被 MSE 平均成撞障碍。",
-    note: `> **聚合站占位（ALOHA/ACT & Diffusion Policy）**：讲解待补。\n\n- **ALOHA / ACT**（2023.04，\`arXiv:2304.13705\`；续作 Mobile ALOHA \`2401.02117\`）：开源双臂遥操 + Action Chunking（仿真的 1% → 44%）\n- **Diffusion Policy**（2023.03，\`arXiv:2303.04137\`）：用去噪扩散表达多模态动作分布\n- 延伸优化（不在大脑主线展开）：关于误差累积的另一条补救「在访问状态采纠偏」详见 \`papers.html\` 中的 **HG-DAgger**（\`1810.02890\`）与 RL 进阶。`,
+    note: `### 相关论文
+
+1. **Diffusion Policy: Visuomotor Policy Learning via Action Diffusion** · \`2023.03\`
+   将动作序列预测改写为去噪扩散过程，从数学上解决「绕左 / 绕右」多峰动作被回归平均成撞障的根本痛点。
+   [原文 · arXiv:2303.04137](https://arxiv.org/abs/2303.04137)
+
+2. **Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ALOHA / ACT)** · \`2023.04\`
+   开源低成本双臂遥操平台并提出 Action Chunking（一次预测 K 步动作），将闭环决策次数缩为 1/K 以缓解误差累积。
+   [原文 · arXiv:2304.13705](https://arxiv.org/abs/2304.13705)
+
+3. **Mobile ALOHA** · \`2024.01\`
+   将双臂遥操与动作块框架扩展至移动全身操作场景。
+   [原文 · arXiv:2401.02117](https://arxiv.org/abs/2401.02117)`,
   },
   {
     id: "m5",
@@ -398,7 +426,11 @@ export const NODES = [
     title: "RT-2：首个真正的 VLA",
     subtitle: "互联网 VLM 首次直接吐动作 · 语义 vs 运动",
     summary: "单独成站：证明预训练 VLM 初始化（9% → 42%）带来强语义与概念泛化，但也首次点破真相——VLM 带来语义，不带来新运动技能。",
-    note: `> **站点占位（RT-2）**：讲解待补。\n\n- **RT-2**（2023.07，\`arXiv:2307.15818\`，PaLI-X 55B / PaLM-E）：Co-Fine-Tuning 混合网络图文数据与机器人轨迹，1–3Hz 云端运行。`,
+    note: `### 相关论文
+
+1. **RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control** · \`2023.07\`
+   真正意义上的首个 VLA：将互联网预训练 VLM 与机器人轨迹联合微调直接吐出动作 token，验证预训练带来强语义泛化，同时指明其不直接赋予新运动技能。
+   [原文 · arXiv:2307.15818](https://arxiv.org/abs/2307.15818)`,
   },
   {
     id: "m6",
@@ -410,7 +442,19 @@ export const NODES = [
     title: "Open X-Embodiment & 数据金字塔",
     subtitle: "跨本体补技能 · 燃料归位主干",
     summary: "具身版 ImageNet：跨 22 种本体汇集 100 万条轨迹，证明「他机数据增加新技能，不增加新视觉泛化」。DROID / UMI / MimicGen / LAPA 等燃料层均收归本站。",
-    note: `> **数据底座聚合站（OXE & Data Pyramid）**：讲解待补。\n\n- **Open X-Embodiment**（2023.10，\`arXiv:2310.08864\`）：21 机构 60 数据集，RT-1-X / RT-2-X 验证容量门槛\n- **数据金字塔延伸**（不单开大脑分支）：**DROID**（\`2403.12945\`，350h 野外）、**UMI**（\`2402.10329\`，无本体手持夹爪）、**MimicGen**（\`2310.17596\`，合成扩增）、**EgoMimic**（\`2410.24221\`，第一人称人手）、**LAPA**（\`2410.11758\`，无动作标签隐动作预训练）、**HPT**（\`2409.20537\`，异构 stem 共享主干）。`,
+    note: `### 相关论文
+
+1. **Open X-Embodiment: Robotic Learning Datasets and RT-X Models** · \`2023.10\`
+   跨 21 家机构、22 种本体汇集超 100 万条真机轨迹，确立「具身版 ImageNet」并证实跨本体数据增加运动技能而非视觉泛化。
+   [原文 · arXiv:2310.08864](https://arxiv.org/abs/2310.08864)
+
+2. **DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset** · \`2024.03\`
+   350 小时、564 个真实野外场景的标准化双视角遥操数据集。
+   [原文 · arXiv:2403.12945](https://arxiv.org/abs/2403.12945)
+
+3. **MimicGen** · \`2023.10\` / **UMI** · \`2024.02\` / **HPT** · \`2024.09\` / **LAPA** · \`2024.10\` / **EgoMimic** · \`2024.10\`
+   分别探索种子示范合成扩增、无本体手持野外采集、异构本体共享主干、无动作标签隐动作预训练与第一人称人类视频联合训练。
+   [MimicGen](https://arxiv.org/abs/2310.17596) · [UMI](https://arxiv.org/abs/2402.10329) · [HPT](https://arxiv.org/abs/2409.20537) · [LAPA](https://arxiv.org/abs/2410.11758) · [EgoMimic](https://arxiv.org/abs/2410.24221)`,
   },
   {
     id: "m7",
@@ -422,7 +466,19 @@ export const NODES = [
     title: "OpenVLA：开源 VLA 生态起点",
     subtitle: "7B 开源基座 · 反直觉配方与单卡 LoRA",
     summary: "与 π0 正式拆开：延续 RT-2 离散 token 范式并民主化开源，还发现「解冻视觉编码器 + 训 27 epochs」等与 VLM 常规相反的控制配方。",
-    note: `> **站点占位（OpenVLA）**：讲解待补。\n\n- **OpenVLA**（2024.06，\`arXiv:2406.09246\`）：SigLIP + DINOv2 + Llama 2 7B，97 万轨迹，约 6Hz（RTX 4090）\n- 同系对比：**Octo**（\`2405.12213\`，先驱开源通用 Diffusion 策略）、**OpenVLA-OFT**（\`2502.19645\`，单任务并行 L1 回归 97.1%）、**SmolVLA**（\`2506.01844\`，0.45B 轻量端侧）。`,
+    note: `### 相关论文
+
+1. **OpenVLA: An Open-Source Vision-Language-Action Model** · \`2024.06\`
+   将 RT-2 离散动作范式与 OXE 数据彻底开源（7B，SigLIP + DINOv2 + Llama 2），发现解冻视觉编码器与多轮训练等反直觉控制配方，引爆社区微调生态。
+   [原文 · arXiv:2406.09246](https://arxiv.org/abs/2406.09246)
+
+2. **Octo: An Open-Source Generalist Robot Policy** · \`2024.05\`
+   早于 OpenVLA 的开源轻量通用策略（27M/93M，OXE 预训练 + Diffusion 动作头）。
+   [原文 · arXiv:2405.12213](https://arxiv.org/abs/2405.12213)
+
+3. **OpenVLA-OFT** · \`2025.02\` / **SmolVLA** · \`2025.06\`
+   前者验证单任务微调时并行解码 + 连续 L1 回归的高吞吐高成功率；后者将 Flow VLA 压缩至 0.45B 便于消费级显卡部署。
+   [OpenVLA-OFT](https://arxiv.org/abs/2502.19645) · [SmolVLA](https://arxiv.org/abs/2506.01844)`,
   },
   {
     id: "m8",
@@ -434,7 +490,11 @@ export const NODES = [
     title: "π0：Flow Matching 连续动作专家",
     subtitle: "PaliGemma 3B + 300M 连续专家 · 50Hz",
     summary: "与 OpenVLA 正式拆开：开创「VLM + 独立连续动作专家共享 Attention + Block-Wise 因果掩码缓存」，10 步欧拉积分跑通 50Hz 灵巧双臂操作。",
-    note: `> **站点占位（π0）**：讲解待补。\n\n- **π0**（2024.10，\`arXiv:2410.24164\`，Physical Intelligence）：流匹配与 Action Expert 是从 **π0** 开始引入的（本地 RTX 4090 约 73ms / chunk）。`,
+    note: `### 相关论文
+
+1. **π0: A Vision-Language-Action Flow Model for General Robot Control** · \`2024.10\`
+   在预训练 VLM（PaliGemma 3B）旁接上共享 Attention 的 300M Flow Matching 连续动作专家，配合块因果掩码缓存，以 10 步积分跑通 50Hz 高频灵巧双臂控制。
+   [原文 · arXiv:2410.24164](https://arxiv.org/abs/2410.24164)`,
   },
   {
     id: "m9",
@@ -447,7 +507,18 @@ export const NODES = [
     title: "快慢双系统：三大具身大脑总分叉",
     subtitle: "Helix · GR00T N1 · Hi Robot",
     summary: "System 2（慢思考）+ System 1（快反射）确立为公共范式；脚下的 System 0 运控不展开，跨过此站直通 VLA / WAM / RUA 三大具身大脑范式。",
-    note: `> **总分叉奇点**：讲解待补。\n\n- **Figure Helix**（2025.02）：7B VLM (7–9Hz) + 80M 快策略 (200Hz)\n- **Hi Robot**（2025.02，\`arXiv:2502.19417\`）：以自然语言为层间接口支持途中纠错\n- **GR00T N1**（2025.03，\`arXiv:2503.14734\`，NVIDIA）：发现读 VLM **第 12 层特征**既快又准（后续迭代至 N1.6）\n\n### 前方三大纯正具身大脑支柱\n- **A · VLA**：反应式大脑（语义 + 动作），分「流式连续」vs「离散统一」\n- **B · WAM**：预测式大脑（物理动力学），分「渲染解码」/「仅隐空间」/「无视频生成」\n- **C · RUA**：通用模型/编码智能体大脑，分「调工具」/「AMP Harness」/「原生后训练实时」`,
+    note: `### 相关论文
+
+1. **Hi Robot: Open-Ended Instruction Following with Hierarchical VLAs** · \`2025.02\`
+   在低层 π0 上方叠置高层 VLM，以自然语言为层间接口，支持开放指令与人类实时口头纠错。
+   [原文 · arXiv:2502.19417](https://arxiv.org/abs/2502.19417)
+
+2. **GR00T N1: An Open Foundation Model for Generalist Humanoid Robots** · \`2025.03\`
+   开源人形快慢双系统基座，并发现读取 VLM 中间层（第 12 层）特征既提速又提升成功率。
+   [原文 · arXiv:2503.14734](https://arxiv.org/abs/2503.14734)
+
+3. **Figure Helix** · \`2025.02\`
+   将 System 2（7B VLM，7–9Hz）与 System 1（80M 快策略，200Hz）端到端联合训练，正式立起快慢双系统范式（公司技术发布）。`,
   },
 
   // ---- A · VLA 反应式大脑 ----
@@ -462,7 +533,19 @@ export const NODES = [
     title: "π0.5 与 Knowledge Insulation",
     subtitle: "地点多样性 > 数量 · 梯度隔离保护 VLM",
     summary: "揭示「随机初始化动作专家的噪声梯度会冲垮 VLM 语言能力」，用 stop-gradient 隔离；并证明 104 个家庭场景的多样性胜过堆重复示范。",
-    note: `> **VLA 子分叉站**：讲解待补。\n\n- **π0.5**（2025.04，\`arXiv:2504.16054\`）：异构联合训练，第一阶段 97.6% 样本来自非目标任务\n- **Knowledge Insulation**（2025.05，\`arXiv:2505.23705\`）：骨干吃离散 FAST token 与 Web 数据，动作专家跑 Flow，中间 \`stop-gradient\` 隔离\n- 附注：**Gemini Robotics 1.0/1.5**（\`2503.20020\`）也将 ER 空间推理与控制拆层。`,
+    note: `### 相关论文
+
+1. **π0.5: A Vision-Language-Action Model with Open-World Generalization** · \`2025.04\`
+   通过异构多源数据联合训练（Web + 高层子任务 + 跨本体轨迹）打通陌生家庭长程泛化，并证实场景地点多样性比单一场景重复示范更关键。
+   [原文 · arXiv:2504.16054](https://arxiv.org/abs/2504.16054)
+
+2. **Knowledge Insulating Vision-Language-Action Models** · \`2025.05\`
+   诊断出连续动作专家的大梯度会破坏 VLM 预训练语义，提出 stop-gradient 隔离保护骨干，实现训得快、跑得快、泛化更稳。
+   [原文 · arXiv:2505.23705](https://arxiv.org/abs/2505.23705)
+
+3. **Gemini Robotics: Bringing AI into the Physical World** · \`2025.03\`
+   将具身空间推理（Gemini Robotics-ER）与高频控制解耦协同。
+   [原文 · arXiv:2503.20020](https://arxiv.org/abs/2503.20020)`,
   },
   {
     id: "af1",
@@ -474,7 +557,19 @@ export const NODES = [
     title: "流式实时：RTC & FASTER",
     subtitle: "异步块平滑衔接 + 单步即时反应流调度",
     summary: "把动作块「开环僵直」与「边界抖动」压到最小：RTC 边执行边补全下一块，FASTER 将近期反应压至单步去噪。",
-    note: `> **流式 VLA 聚合站**：讲解待补。\n\n- **RTC**（2025.06，\`arXiv:2506.07339\`）：异步推理下冻结即将执行的动作并 inpaint 剩余部分\n- **FASTER**（2026.03，\`arXiv:2603.19199\`）：Horizon-Aware 调度专攻高速动态响应（如乒乓）\n- 附注：**JADE**（\`2611.01215\`，VLM 参与每步联合去噪）。`,
+    note: `### 相关论文
+
+1. **Real-Time Execution of Action Chunking Flow Policies (RTC)** · \`2025.06\`
+   在当前动作块执行期间异步生成下一块，冻结即将执行的重叠段并通过 inpainting 平滑补全剩余轨迹，消除推理延迟造成的顿挫。
+   [原文 · arXiv:2506.07339](https://arxiv.org/abs/2506.07339)
+
+2. **FASTER: Rethinking Real-Time Flow VLAs** · \`2026.03\`
+   提出 Horizon-Aware 采样调度，将近期第一步反应压缩至单步去噪，兼顾高速动态响应与远期轨迹质量。
+   [原文 · arXiv:2603.19199](https://arxiv.org/abs/2603.19199)
+
+3. **JADE: VLMs Are Joint Denoisers in Robotic Action Generation** · \`2026.11\`
+   打破「VLM 只作静态前缀条件」惯例，让 VLM 在每一步迭代去噪中动态读取带噪动作并引导动作专家。
+   [原文 · arXiv:2611.01215](https://arxiv.org/abs/2611.01215)`,
   },
   {
     id: "af2",
@@ -486,7 +581,18 @@ export const NODES = [
     title: "MEM → π0.7 → π1",
     subtitle: "从跨尺度记忆跃迁至 Action-Native 多模态预训练",
     summary: "π 系列终极进化：MEM 补上记忆，π0.7 实现元数据可驾驭（任务时长 ~39s），π1 直接联合预训练视觉+语言+动作+视频，任务时长跃升至 6 分 53 秒！",
-    note: `> **π 系列续作里程碑**：讲解待补。\n\n- **MEM**（2026.03，\`arXiv:2603.03596\`）：短期高频视觉记忆 + 长期语义语言记忆\n- **π0.7**（2026.04，\`arXiv:2604.15483\`）：Gemma 3 4B + 860M 专家，用子目标图与质量评分元数据实现可驾驭与组合涌现\n- **π1**（2026.12.16，Physical Intelligence 技术发布）：**Action-Native** 架构，MoT 联合预训练视觉/语言/连续动作/视频生成 + 价值专家，*Physical Task Horizon* 从 ~39s 跃升至 **6m53s**。`,
+    note: `### 相关论文
+
+1. **MEM: Multi-Scale Embodied Memory for VLAs** · \`2026.03\`
+   引入短期高频视觉记忆（抗遮挡、保几何）与长期语义语言记忆（记步骤进度），治好 VLA 的「金鱼记忆」，支持 10–15 分钟长程操作。
+   [原文 · arXiv:2603.03596](https://arxiv.org/abs/2603.03596)
+
+2. **π0.7: A Steerable Generalist Robotic Foundation Model** · \`2026.04\`
+   融合 MEM、世界模型子目标图与质量评分元数据条件化，让不完美数据也可参与训练并涌现语言可驾驭性与组合泛化。
+   [原文 · arXiv:2604.15483](https://arxiv.org/abs/2604.15483)
+
+3. **π1** · \`2026.12\`
+   转向 Action-Native 多模态联合预训练（视觉、语言、连续动作、视频生成与价值专家），据 Physical Intelligence 发布，Physical Task Horizon 由约 39 秒跃升至 6 分 53 秒（公司技术报告，暂未公开正式论文链接）。`,
   },
   {
     id: "ad1",
@@ -498,7 +604,19 @@ export const NODES = [
     title: "离散反击：π0-FAST & VLA-0",
     subtitle: "频域压缩解决高频退化 · 零魔改纯文本直出",
     summary: "证明高频失败源于「每步 bin 信息量归零」而非离散本身：FAST 用 DCT+BPE 压缩（训练快 5×），VLA-0 甚至不改架构直接吐纯文本数字。",
-    note: `> **离散 VLA 聚合站**：讲解待补。\n\n- **π0-FAST**（2025.01，\`arXiv:2501.09747\`）：DCT 频域压缩 + BPE，训练快 5×（但 RTX 4090 解码约 750ms，适合训练而非极速动态控制）\n- **VLA-0**（2025.10，\`arXiv:2510.13054\`，NVIDIA）：零架构改造纯文本数字字符串直出\n- 附注：**ECoT**（\`2407.08693\`，动作前生成具身思维链）。`,
+    note: `### 相关论文
+
+1. **FAST: Efficient Action Tokenization for VLAs (π0-FAST)** · \`2025.01\`
+   指明高频控制下逐帧 bin 的信息量趋近于零，用 DCT 频域变换 + BPE 将动作块压缩为紧凑 token，训练速度最高快 5 倍。
+   [原文 · arXiv:2501.09747](https://arxiv.org/abs/2501.09747)
+
+2. **VLA-0: Building State-of-the-Art VLAs with Zero Modification** · \`2025.10\`
+   不对 VLM 做任何架构修改或新增动作头，直接以纯文本数字字符串吐出动作，正面拷问复杂动作专家是否必要。
+   [原文 · arXiv:2510.13054](https://arxiv.org/abs/2510.13054)
+
+3. **Robotic Control via Embodied Chain-of-Thought Reasoning (ECoT)** · \`2024.07\`
+   训练 VLA 在输出动作前先生成规划、子任务、边框与夹爪位置的接地思维链。
+   [原文 · arXiv:2407.08693](https://arxiv.org/abs/2407.08693)`,
   },
   {
     id: "ad2",
@@ -510,7 +628,13 @@ export const NODES = [
     title: "统一原生流：Amazon Ora (ROMA)",
     subtitle: "9B 开源无动作头 · 推理与 30Hz 动作一体",
     summary: "彻底抛弃外挂扩散/流动作专家：整段机器人任务是一条最长 1M 的多轮对话 token 流。（注意区分于 UCSD ORA Harness！）",
-    note: `> **离散 VLA 前沿站**：讲解待补。\n\n- **Amazon Ora / ROMA**（2026.12，Amazon FAR × UCB/CMU，基于 \`Qwen3.5-9B\`，Apache-2.0）：推理文本与 30Hz 双臂动作交替原生输出\n- **闭源对照**：Amazon **FAR-1**（2026.12，62B MoE 全模态进仓约 500 台）\n- **重名消歧**：不是 UC San Diego 的开源 RUA Harness **ORA**（见 \`RA1\`）。`,
+    note: `### 相关论文
+
+1. **Amazon Ora / ROMA** · \`2026.12\`
+   Amazon FAR 联合 UCB/CMU 发布的 9B 开源统一 token 流 VLA（基于 Qwen3.5-9B，Apache-2.0），移除外挂扩散/流动作专家，在同一多轮序列中交替输出推理与 30Hz 双臂动作（注意区分于 UC San Diego 开源 Harness「ORA」；厂商发布，暂未公开论文链接）。
+
+2. **Amazon FAR-1** · \`2026.12\`
+   闭源 62B MoE 机器人原生全模态重型模型，吞吐图像、深度、分割与位姿，已在仓驱动约 500 台真实机器人（厂商发布）。`,
   },
 
   // ---- B · WAM 世界动作模型（B1 纯世界模型模拟器 → 渲染 / 隐空间 / 无视频） ----
@@ -525,7 +649,19 @@ export const NODES = [
     title: "纯世界模型与神经模拟器",
     subtitle: "Dreamer V3→4 · UniSim · Genie · Cosmos 1→3",
     summary: "先划清概念铁律：它们只预测「做动作后世界会怎么变」，是模拟器而不是 WAM。接下来按「推理时还要不要渲染未来画面」分出三条 WAM 主线。",
-    note: `> **WAM 边界子分叉站**：讲解待补。\n\n- **潜空间想象**：**World Models**（\`1803.10122\`）→ **Dreamer V1→V3**（\`2301.04104\`）→ **Dreamer 4**（\`2509.24527\`，块因果 Transformer + 离线挖钻）\n- **视频神经模拟器**：**UniSim**（\`2310.06114\`）→ **Genie 1–3**（\`2402.15391\`）→ **NVIDIA Cosmos 1.0→3**（\`2501.03575\` / \`2606.02800\`）\n- **边界定义**（引自 \`world-action-models.github.io\`）：只有预测的未来直接参与动作生成/打分/优化，才叫 **WAM**；演进规律是 **「少推演、保控制」**。`,
+    note: `### 相关论文
+
+1. **World Models** · \`2018.03\`
+   奠定「将画面压缩至潜空间并在自身梦境中训练控制策略」的经典源头。
+   [原文 · arXiv:1803.10122](https://arxiv.org/abs/1803.10122)
+
+2. **Dreamer V3** · \`2023.01\` / **Dreamer 4** · \`2025.09\`
+   Dreamer V3 以固定超参横扫 150+ 任务；Dreamer 4 引入块因果 Transformer 实现实时交互，仅用离线数据在 Minecraft 挖出钻石。
+   [Dreamer V3](https://arxiv.org/abs/2301.04104) · [Dreamer 4](https://arxiv.org/abs/2509.24527)
+
+3. **UniSim** · \`2023.10\` / **Genie** · \`2024.02\` / **NVIDIA Cosmos 1.0 → 3** · \`2025.01 — 2026.06\`
+   将世界模型升级为可交互的物理神经模拟器基础设施。注意：仅预测未来而未直接参与动作决策的模型属于世界模型，尚不算 WAM。
+   [UniSim](https://arxiv.org/abs/2310.06114) · [Genie](https://arxiv.org/abs/2402.15391) · [Cosmos 1.0](https://arxiv.org/abs/2501.03575) · [Cosmos 3](https://arxiv.org/abs/2606.02800)`,
   },
   {
     id: "br1",
@@ -537,7 +673,15 @@ export const NODES = [
     title: "渲染开山：UniPi → GR-1 / GR-2",
     subtitle: "视频即策略 · 大规模视频联合生成动作",
     summary: "最直观的第一代 WAM：先完整渲染像素未来再反推/联合生成动作，证明互联网视频预训练能显著提升跨场景运动泛化。",
-    note: `> **渲染后解码 WAM**：讲解待补。\n\n- **UniPi**（2023.02，\`arXiv:2302.00111\`）：文本生未来视频 + 逆动力学模型（IDM）\n- **GR-1 / GR-2**（2023 / 2024.10 \`arXiv:2410.06158\`）：3800 万视频片段预训练，自回归联合预测画面与动作`,
+    note: `### 相关论文
+
+1. **Learning Universal Policies via Text-Guided Video Generation (UniPi)** · \`2023.02\`
+   「视频即策略」开山之作：先按指令生成未来任务视频，再由逆动力学模型（IDM）提取可执行动作。
+   [原文 · arXiv:2302.00111](https://arxiv.org/abs/2302.00111)
+
+2. **GR-2: A Generative Video-Language-Action Model** · \`2024.10\`
+   在 3800 万视频片段上预训练后微调为自回归视频—动作联合生成模型，验证互联网视频先验大幅增强跨场景泛化。
+   [原文 · arXiv:2410.06158](https://arxiv.org/abs/2410.06158)`,
   },
   {
     id: "br2",
@@ -549,7 +693,11 @@ export const NODES = [
     title: "DreamZero：14B 视频扩散 WAM",
     subtitle: "联合去噪视频与动作 · 补足运动泛化",
     summary: "正面证明 VLA 与 WAM 的互补：VLM 给语义泛化，14B 视频扩散 WAM 给未见物理运动的零样本泛化（优化后 7Hz 闭环）。",
-    note: `> **渲染后解码标杆**：讲解待补。\n\n- **DreamZero**（2026.02，\`arXiv:2602.15922\`）：14B 预训练图生视频扩散模型，仅 10–20 分钟他机或人类纯视频示范即可让未见任务相对提升 >42%。`,
+    note: `### 相关论文
+
+1. **World Action Models are Zero-shot Policies (DreamZero)** · \`2026.02\`
+   基于 14B 预训练视频扩散模型联合去噪未来画面与动作（优化后 7Hz 闭环），正面补足 VLA 缺失的「未见物理运动泛化」。
+   [原文 · arXiv:2602.15922](https://arxiv.org/abs/2602.15922)`,
   },
   {
     id: "bl1",
@@ -561,7 +709,22 @@ export const NODES = [
     title: "VPP → VPP2 · UWM · Fast-WAM",
     subtitle: "跳过像素渲染 · 隐空间前瞻与单步规划",
     summary: "把冗余像素解码扔出推理循环：VPP2 将视频规划蒸馏成单步隐表征，UWM 统一多模式扩散，Fast-WAM 直接验证推理期可跳过未来想象！",
-    note: `> **仅隐空间 WAM 聚合站**：讲解待补。\n\n- **VPP → VPP2**（\`2412.14803\` → \`2610.10270\`）：事件级视频预训练 + 单步视觉规划蒸馏 + MoT 隐式逆动力学\n- **UWM**（2025.04，\`arXiv:2504.02792\`，RSS 2025）：独立模态时间步统一策略、世界模型与视频生成\n- **Fast-WAM**（2026.03，\`arXiv:2603.16666\`）：训练用视频联合监督，**推理跳过未来画面生成**以大幅压低延迟\n- 附注：**UVA**（\`2503.00200\`）、**Cosmos Policy**（\`2601.16163\`）、**LingBot-VA**（\`2601.21998\` / 2.0 \`2607.08639\`）。`,
+    note: `### 相关论文
+
+1. **Video Prediction Policy (VPP → VPP2)** · \`2024.12 — 2026.10\`
+   截取扩散视频模型中间预测表征驱动动作；VPP2 进一步加入事件级视频预训练、单步视觉规划蒸馏与 MoT 隐式逆动力学。
+   [VPP](https://arxiv.org/abs/2412.14803) · [VPP2](https://arxiv.org/abs/2610.10270)
+
+2. **Unified World Models (UWM)** · \`2025.04\`
+   为视频与动作扩散分配独立时间步，同一 Transformer 可灵活切换策略、前向世界模型、逆动力学与纯视频生成。
+   [原文 · arXiv:2504.02792](https://arxiv.org/abs/2504.02792)
+
+3. **Fast-WAM** · \`2026.03\`
+   直击核心疑问「推理时必须渲染未来画面吗？」——训练保留视频联合监督，推理跳过像素想象，显著压低闭环延迟。
+   [原文 · arXiv:2603.16666](https://arxiv.org/abs/2603.16666)
+
+4. 同代代表：**UVA**（\`2503.00200\`）· **Cosmos Policy**（\`2601.16163\`）· **LingBot-VA 1.0/2.0**（\`2601.21998\` / \`2607.08639\`）。
+   [UVA](https://arxiv.org/abs/2503.00200) · [Cosmos Policy](https://arxiv.org/abs/2601.16163) · [LingBot-VA](https://arxiv.org/abs/2601.21998) · [LingBot-VA 2.0](https://arxiv.org/abs/2607.08639)`,
   },
   {
     id: "bl2",
@@ -574,7 +737,19 @@ export const NODES = [
     title: "MotuBrain 1→2 · OpenWAM · Phoenix",
     subtitle: "结构化 3D/CS-VAE · 模块化开源 WAM",
     summary: "隐空间 WAM 爆发期三大坐标：20B 四流实时 MotuBrain 2.0、开源对比实验台 OpenWAM，以及守住空间结构的 Phoenix。",
-    note: `> **仅隐空间 WAM 前沿**：讲解待补。\n\n- **MotuBrain 1.0 → 2.0**（\`2604.27792\`，三流 MoT 11Hz → 2026 晚 **20B 四流**：Text + Video + Action + 3D Geometry / Depth Anything 3，约 250 万小时预训练）\n- **OpenWAM**（\`2609.07398\` / \`2610.07922\`，Stanford）：模块化开源框架，统一对比 VTA / ATV / Joint\n- **Phoenix**（2026.11，\`arXiv:2611.24938\`）：DINOv3 双教师蒸馏 + **CS-VAE** 保留空间结构布局，约 3.9 万小时预训练。`,
+    note: `### 相关论文
+
+1. **MotuBrain 1.0 → 2.0** · \`2026.04 — 2026 晚\`
+   1.0 为三流 MoT 统一模型（约 11Hz）；2.0 扩展为 20B 四流 Transformer（加入 Depth Anything 3 几何流，约 250 万小时预训练）并配备可编辑 Harness。
+   [MotuBrain 1.0 · arXiv:2604.27792](https://arxiv.org/abs/2604.27792)（2.0 为团队发布报告）
+
+2. **OpenWAM: An Open Framework for Composable WAMs** · \`2026.09 — 10\`
+   斯坦福开源模块化 WAM 实验台，基于因果视频基座 Wan2.2-5B 统一对比 VTA、ATV 与 Joint 等交互程序。
+   [初版 · arXiv:2609.07398](https://arxiv.org/abs/2609.07398) · [框架版 · arXiv:2610.07922](https://arxiv.org/abs/2610.07922)
+
+3. **Phoenix: Learning Scene Structure Representations for Generalizable WAMs** · \`2026.11\`
+   以几何/时空双教师蒸馏强化 DINOv3 并提出 CS-VAE 守住空间结构布局（约 3.9 万小时预训练），突破纯像素重构忽视物理结构的局限。
+   [原文 · arXiv:2611.24938](https://arxiv.org/abs/2611.24938)`,
   },
   {
     id: "bn1",
@@ -586,7 +761,19 @@ export const NODES = [
     title: "无视频生成：JEPA 2-AC · CoT-VLA · MolmoAct",
     subtitle: "彻底去除视频扩散 · 在特征/几何/子目标预测",
     summary: "省去全部视频生成开销：V-JEPA 2-AC 在抽象嵌入空间规划，CoT-VLA 预测子目标，MolmoAct 输出可编辑的深度与 2D 轨迹草图。",
-    note: `> **无视频生成 WAM**：讲解待补。\n\n- **I-JEPA → V-JEPA → V-JEPA 2-AC**（\`2301.08243\` / \`2404.08471\` / \`2506.09985\`）：百万小时视频抽象表征 + 62 小时动作条件化零样本规划\n- **CoT-VLA**（\`2503.22020\`）：动作前先预测未来子目标图像帧\n- **MolmoAct → MolmoAct2**（\`2508.07917\` → \`2605.02881\`）：深度 token + 2D 空间轨迹草图 token（可人工编辑）。`,
+    note: `### 相关论文
+
+1. **I-JEPA / V-JEPA / V-JEPA 2-AC** · \`2023.01 — 2025.06\`
+   拒绝逐像素重建，在抽象表征空间预测未来；V-JEPA 2-AC 仅用少量交互视频即可零样本规划机器人抓取。
+   [I-JEPA](https://arxiv.org/abs/2301.08243) · [V-JEPA](https://arxiv.org/abs/2404.08471) · [V-JEPA 2](https://arxiv.org/abs/2506.09985)
+
+2. **CoT-VLA: Visual Chain-of-Thought Reasoning** · \`2025.03\`
+   动作前先自回归预测未来子目标帧，再生成短动作序列。
+   [原文 · arXiv:2503.22020](https://arxiv.org/abs/2503.22020)
+
+3. **MolmoAct → MolmoAct2** · \`2025.08 — 2026.05\`
+   提出 Action Reasoning Models：动作前显式预测可编辑的深度 token 与 2D 空间轨迹草图 token。
+   [MolmoAct](https://arxiv.org/abs/2508.07917) · [MolmoAct2](https://arxiv.org/abs/2605.02881)`,
   },
 
   // ---- C · RUA / Coding Agents（C1 双线汇合 → 调工具 / AMP / 原生后训练实时） ----
@@ -601,7 +788,17 @@ export const NODES = [
     title: "VIA：CUA × 机器人双线汇合",
     subtitle: "承接 M2 CaP 与 OSWorld → Isola 命名 RUA",
     summary: "Computer Use 十年练出的看图、定位、写代码与纠错能力，在斯坦福 VIA 虚拟夹爪双层循环处与机器人线彻底汇合。",
-    note: `> **RUA 起源子分叉**：讲解待补。\n\n- **机器人线**：承接主干 \`M2 Code as Policies\` → **VoxPoser**（\`2307.05973\`）→ **ReKep**（\`2409.01652\`）\n- **CUA 线**：\`World of Bits\` → \`WebArena / OSWorld\` → \`Set-of-Mark / SeeAct\` → \`Claude computer use\` / \`OpenAI CUA\` → \`UI-TARS\`\n- **汇合点**：斯坦福 **VIA**（2026.07，虚拟半透明夹爪预览）+ MIT **Phillip Isola**（2026.09.07）命名 *Robot-Use Agents*\n- 延伸综述：\`tingdeliu.github.io/RUA-Survey/\`（PAPAV 物理五约束）。`,
+    note: `### 相关论文
+
+1. **VoxPoser** · \`2023.07\` / **ReKep** · \`2024.09\`
+   承接 M2 Code as Policies：让 VLM 写代码构造 3D 价值场与关键点关系约束，免示范引导多阶段操作。
+   [VoxPoser](https://arxiv.org/abs/2307.05973) · [ReKep](https://arxiv.org/abs/2409.01652)
+
+2. **VIA (Visual Interface Agent)** · \`2026.07\` & **Phillip Isola — Robot-Use Agents** · \`2026.09\`
+   斯坦福 VIA 用虚拟半透明夹爪预览把 Computer Use 与机器人控制接上同一套双层循环；Isola 随笔正式命名 RUA 范式（参考 RUA-Survey 综述梳理，暂未公开独立论文链接）。
+
+3. **RUA-Survey（五万字综述参考）** · \`2026.12\`
+   [综述主页 · tingdeliu.github.io/RUA-Survey](https://tingdeliu.github.io/RUA-Survey/)`,
   },
   {
     id: "rt1",
@@ -613,7 +810,14 @@ export const NODES = [
     title: "调工具混合：Gemini 2.x · Harness2",
     subtitle: "System 2 调度 VLA/WAM 与安全急停 · 自动造工具",
     summary: "最务实的混合路径：大模型负责高层规划与安全监控，底层调 VLA；同时警惕 Anthropic 发现——让 LLM 乱改低层动作反而会掉分。",
-    note: `> **混合工具派**：讲解待补。\n\n- **Gemini Robotics 2.0 / 2.5**（引自 Majumdar 课程讲座）：LLM 做 System 2 调度 VLA 并持续监控手部安全急停\n- **Anthropic Claude + MolmoAct2**（2026.07 博客）：LLM 直接修改/替换低层 VLA 动作反而低于单独 VLA（~85% → ~60%）\n- **Harness2**（2026.11，\`arXiv:2611.41846\`，清华/北大/银河通用，*区分于 Google \`2610.14224\`*）：外层编码智能体用接管探针决定训练 VLA 技能还是关键点定位器。`,
+    note: `### 相关论文
+
+1. **Harness2** · \`2026.11\`
+   清华/北大/银河通用提出双层递归 Harness：外层编码智能体用「接管探针」判断阶段瓶颈，自动训练 VLA 技能或关键点定位器。注：区别于 Google 同名工作 Harness²（\`arXiv:2610.14224\`）。
+   [原文 · arXiv:2611.41846](https://arxiv.org/abs/2611.41846)
+
+2. **Gemini Robotics 2.0 / 2.5 & Anthropic Claude + MolmoAct2** · \`2026 暑期\`
+   前者用 LLM 做 System 2 调度 VLA 与安全急停；后者实验警示让 LLM 直接改写低层动作反而降低成功率（课程讲座与博客引述）。`,
   },
   {
     id: "ra1",
@@ -625,7 +829,15 @@ export const NODES = [
     title: "API & Harness：OpenRUA · AMP1",
     subtitle: "零抽象 ROS 2 终端 · 辅助强弱反转定律",
     summary: "用极简实验看透 Harness 光谱：OpenRUA 仅给终端即涌现闭环程序；AMP1 揭示辅助例程对弱模型是拐杖、对强模型反而是束缚。",
-    note: `> **AMP / Harness 光谱**：讲解待补。\n\n- **薄派**：**OpenRUA**（\`2610.02459\`，零抽象 ROS 2）、**HexaShell**（\`2610.23479\`，14 个通用工具）、**AMP1**（\`2611.09892\`，Apple：最强的 4 个模型加辅助反降最多 7.5 分）\n- **厚派对照**：**Robo-Harness K1**（\`2609.29389\`）、**Auriga**（\`2611.01112\`，预览/准入网关/偏差即停）、**UCSD ORA**（开源 Harness 底座，≠ Amazon Ora VLA！）\n- 附注：**uni-robot-agent**（\`2611.01560\`）、**JustRUA**（\`2611.16009\`）。`,
+    note: `### 相关论文
+
+1. **OpenRUA** · \`2026.10\` / **HexaShell** · \`2026.10\` / **AMP1** · \`2026.11\`
+   零抽象 ROS 2 工作区与极简工具谱系；Apple AMP1 揭示关键规律——辅助例程对弱模型是拐杖，对强模型反而最多掉 7.5 分。
+   [OpenRUA](https://arxiv.org/abs/2610.02459) · [HexaShell](https://arxiv.org/abs/2610.23479) · [AMP1](https://arxiv.org/abs/2611.09892)
+
+2. **Robo-Harness K1** · \`2026.09\` / **Auriga** · \`2026.11\` / **uni-robot-agent** · \`2026.11\`
+   厚 Harness 标定感知、轨迹预览、准入网关与开源统一运行层对照；另注 UCSD 开源 Harness「ORA」≠ Amazon Ora VLA 模型。
+   [K1](https://arxiv.org/abs/2609.29389) · [Auriga](https://arxiv.org/abs/2611.01112) · [uni-robot-agent](https://arxiv.org/abs/2611.01560)`,
   },
   {
     id: "ra2",
@@ -637,7 +849,19 @@ export const NODES = [
     title: "自改进与 Real-to-Sim：Kinex · RAX",
     subtitle: "设备抽象 · Harness RSI · 一下午建数字孪生",
     summary: "不改主模型权重也能持续进化：从统一异步设备、预训练 Harness，走到零示范在线探索与让 Coding Agent 自动构建仿真器。",
-    note: `> **RSI 与 Real-to-Sim**：讲解待补。\n\n- **Kinex**（\`2612.12448\`）：11 类统一设备 + 单 \`exec\` 异步编排，蒸馏出零 LLM 调用程序\n- **Robota-RSI**（\`2612.13193\`，NVIDIA）：预训练/巩固/后训练三阶段改 Harness，可跨模型迁移\n- **RAX**（\`2610.22496\`）与 **Gemini 4 Argon Cornhole**（引自 Majumdar 讲座）：先探索/自动搭建仿真器再练习改进，把数月 Real-to-Sim 压至一下午\n- 附注：**SnowBall**（\`2612.05284\`，三层条件经验库）、**COHERE**（\`2612.27471\`）。`,
+    note: `### 相关论文
+
+1. **Kinex** · \`2026.12\`
+   将硬件、神经网络与 ROS 2 统一包装为 11 类设备，单个异步 exec 工具贯通仿真与真机，并支持蒸馏出零 LLM 调用程序。
+   [原文 · arXiv:2612.12448](https://arxiv.org/abs/2612.12448)
+
+2. **Robota-RSI** · \`2026.12\` / **SnowBall** · \`2026.12\` / **COHERE** · \`2026.12\`
+   Harness 预训练—巩固—后训练三阶段自改进、带适用条件的三层经验库，以及自主复位无人值守练习。
+   [Robota-RSI](https://arxiv.org/abs/2612.13193) · [SnowBall](https://arxiv.org/abs/2612.05284) · [COHERE](https://arxiv.org/abs/2612.27471)
+
+3. **RAX: Scaling Online Exploration for Robot Agents** · \`2026.10\`
+   通用 Coding Agent 零示范在线试错，把成功过程编译为模块化感知—规划—控制程序，跨多种机器人本体（同期 Real-to-Sim 另见讲座提及的 Gemini 4 Argon 自动建仿真器案例）。
+   [原文 · arXiv:2610.22496](https://arxiv.org/abs/2610.22496)`,
   },
   {
     id: "rn1",
@@ -649,7 +873,15 @@ export const NODES = [
     title: "原生后训练：PyRUA · PEAR · Fast-RUA",
     subtitle: "GPT-6 Astra 破局 → 交互代码/RCR & 冷启动三角",
     summary: "前沿模型零样本直出位姿引爆范式危机；开源阵营用 PyRUA 行级推理（RCR）、PEAR 纯仿真 RL、Fast-RUA 工具快推与 Datum 脚本 SFT 全面接棒。",
-    note: `> **原生与开源后训练 RUA**：讲解待补。\n\n- **破局点**：**GPT-6 Astra (RoboDojo)**（2026.09，官方基线 Score 28.97）及 **Fable 5.2**（课程讲座引述）\n- **PyRUA 系列（PKU）**：**PyRUA-Lean**（\`2610.01939\`，省 65% token + 4B Coder）→ **PyRUA-Coder 1.0**（\`2612.17172\`，RCR 行级语义注释，27B 实时）\n- **冷启动三角**：**PEAR**（\`2611.18562\`，27B 无 Harness 纯仿真 RL，不伤通用能力）· **Fast-RUA**（\`2612.06021\`，<1s/轮）· **Datum**（\`2612.35146\`，4B 脚本 SFT 37.5h 追平，揭露 RL 教不会缺失技能）\n- 附注：**CaPtain**（\`2610.40799\`）、**PEAR-Go**（\`2612.29072\`）、**SPAR**（\`2612.22941\`）。`,
+    note: `### 相关论文
+
+1. **PyRUA-Lean** · \`2026.10\` / **PyRUA-Coder 1.0** · \`2026.12\`
+   用交互 Python 单元替代繁琐工具调用（成功率 +14%，token -65%）；1.0 版进一步提出行级语义注释 RCR 取代独立长思考，实现 27B 开源实时运行。
+   [PyRUA-Lean](https://arxiv.org/abs/2610.01939) · [PyRUA-Coder 1.0](https://arxiv.org/abs/2612.17172)
+
+2. **PEAR** · \`2026.11\` / **Fast-RUA** · \`2026.12\` / **Datum** · \`2026.12\`
+   开源后训练冷启动三角：纯仿真 RL 不伤通用能力、3D 工具 + 非思考 SFT 压至 <1s、脚本 SFT 仅 37.5h 追平并揭示 RL 教不会缺失技能（另见 CaPtain、PEAR-Go、SPAR）。
+   [PEAR](https://arxiv.org/abs/2611.18562) · [Fast-RUA](https://arxiv.org/abs/2612.06021) · [Datum](https://arxiv.org/abs/2612.35146) · [CaPtain](https://arxiv.org/abs/2610.40799) · [PEAR-Go](https://arxiv.org/abs/2612.29072) · [SPAR](https://arxiv.org/abs/2612.22941)`,
   },
   {
     id: "rn2",
@@ -661,7 +893,19 @@ export const NODES = [
     title: "实时化与评测真相：Lento & RoboLive",
     subtitle: "Min ARI 0.89s · 0.22M 探针 20Hz 异步跟踪",
     summary: "解决「机器人 91%–96% 时间干等模型思考」：做减法接口（Min ARI）并剥离定位循环，同时揭穿「仿真暂停」与带星号榜单的评测幻觉。",
-    note: `> **RUA 实时化与评测红线**：讲解待补。\n\n- **Lento 1.0**（2026.12，\`arXiv:2612.18627\`）：最小完备接口 Min ARI，纯仿真 SFT 真机单轮 0.89s（排除网络）\n- **RoboLive**（2026.12，\`arXiv:2612.15093\`）：0.22M 注意力探针 0.19s 读 3D 目标 + 20Hz 跟踪\n- **延伸与红线**：**StreamRUA**（\`2612.26902\`）、**RUABench**（\`2612.25287\`）；RoboDojo 合规第 1 名 \`45.93\` vs 带星号 \`89.80*\` 不可混排比较，且 OpenRUA 不暂停仿真时 100s 内成功率 0%。`,
+    note: `### 相关论文
+
+1. **Lento 1.0** · \`2026.12\`
+   通过系统消融确立最小完备接口（Min ARI），纯仿真闭环 SFT 即可在 Franka 真机实现 0.89 秒单轮控制（排除网络）。
+   [原文 · arXiv:2612.18627](https://arxiv.org/abs/2612.18627)
+
+2. **RoboLive** · \`2026.12\`
+   以 0.22M 注意力探针将定位从文本解码剥离，达成 20Hz 异步跟踪，并揭露「仿真暂停」掩盖的 47–345s 空闲延迟。
+   [原文 · arXiv:2612.15093](https://arxiv.org/abs/2612.15093)
+
+3. **StreamRUA** · \`2026.12\` / **RUABench** · \`2026.12\`
+   逐行 SSE 下发与即时重绑定，以及墙钟延迟严格绑定仿真时间的动态基准（RoboDojo 合规榜 45.93 与带星榜 89.80* 不可混排对比）。
+   [StreamRUA](https://arxiv.org/abs/2612.26902) · [RUABench](https://arxiv.org/abs/2612.25287)`,
   },
 
   // ---- 终章虚线汇合点：AW-0 ----
@@ -675,7 +919,11 @@ export const NODES = [
     title: "AW-0：Agentic World Action Model",
     subtitle: "Code + Future Video + Action 三流合一",
     summary: "三大具身大脑支柱正在更高维度重新汇流：用统一 MoT 同时联合生成代码规划（RUA）、未来视频预演（WAM）与机器人动作（VLA）。",
-    note: `> **终章汇合站（AW-0）**：讲解待补。\n\n- **AW-0**（2026.10，\`arXiv:2610.30136\`，UC Berkeley / NVIDIA / UPenn）：桥接 **VLA 动作（支柱 A）**、**WAM 视频（支柱 B）** 与 **RUA 代码（支柱 C）**。`,
+    note: `### 相关论文
+
+1. **AW-0: Agentic World Action Models** · \`2026.10\`
+   UC Berkeley / NVIDIA / UPenn 提出的统一 Mixture-of-Transformers，同时联合生成代码规划（RUA）、未来视频预演（WAM）与机器人动作（VLA），标志着三大具身大脑支柱在更高维度的重新汇合。
+   [原文 · arXiv:2610.30136](https://arxiv.org/abs/2610.30136)`,
   },
 ];
 

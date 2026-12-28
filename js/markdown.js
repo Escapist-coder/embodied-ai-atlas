@@ -49,6 +49,7 @@ export function renderMarkdown(source) {
   let codeBuffer = [];
   let listType = null;
   let listItems = [];
+  let listStart = 1;
   let quoteLines = [];
   let paraLines = [];
 
@@ -61,10 +62,17 @@ export function renderMarkdown(source) {
   const flushList = () => {
     if (!listType || !listItems.length) return;
     const tag = listType;
-    const itemsHtml = listItems.map((item) => `<li>${renderInline(escapeHtml(item))}</li>`).join("");
-    blocks.push(`<${tag}>${itemsHtml}</${tag}>`);
+    const startAttr = tag === "ol" && listStart !== 1 ? ` start="${listStart}"` : "";
+    const itemsHtml = listItems
+      .map((itemLines) => {
+        const html = itemLines.map((l) => renderInline(escapeHtml(l))).join("<br />");
+        return `<li>${html}</li>`;
+      })
+      .join("");
+    blocks.push(`<${tag}${startAttr}>${itemsHtml}</${tag}>`);
     listType = null;
     listItems = [];
+    listStart = 1;
   };
 
   const flushQuote = () => {
@@ -74,8 +82,16 @@ export function renderMarkdown(source) {
     quoteLines = [];
   };
 
-  for (const rawLine of lines) {
-    const line = rawLine;
+  const nextNonEmptyLine = (fromIndex) => {
+    for (let j = fromIndex + 1; j < lines.length; j += 1) {
+      const t = lines[j].trim();
+      if (t) return t;
+    }
+    return "";
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
 
     if (line.trim().startsWith("```")) {
       flushParagraph();
@@ -104,8 +120,15 @@ export function renderMarkdown(source) {
 
     if (!trimmed) {
       flushParagraph();
-      flushList();
       flushQuote();
+      // Keep an active list open across blank lines when the next item continues it (loose lists)
+      if (listType) {
+        const upcoming = nextNonEmptyLine(i);
+        const continuesSameList =
+          (listType === "ol" && /^\d+\.\s+/.test(upcoming)) ||
+          (listType === "ul" && /^[-*]\s+/.test(upcoming));
+        if (!continuesSameList) flushList();
+      }
       continue;
     }
 
@@ -141,16 +164,25 @@ export function renderMarkdown(source) {
       flushParagraph();
       if (listType && listType !== "ul") flushList();
       listType = "ul";
-      listItems.push(ulMatch[1]);
+      listItems.push([ulMatch[1]]);
       continue;
     }
 
-    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    const olMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
     if (olMatch) {
       flushParagraph();
       if (listType && listType !== "ol") flushList();
-      listType = "ol";
-      listItems.push(olMatch[1]);
+      if (!listType) {
+        listType = "ol";
+        listStart = Number(olMatch[1]) || 1;
+      }
+      listItems.push([olMatch[2]]);
+      continue;
+    }
+
+    // Continuation lines indented inside a list item stay grouped with the hanging indent
+    if (listType && listItems.length && /^[ \t]{2,}\S/.test(line)) {
+      listItems[listItems.length - 1].push(trimmed);
       continue;
     }
 
