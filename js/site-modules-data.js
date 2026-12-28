@@ -1,10 +1,125 @@
 /**
  * =========================================================================
- * 具身智能图谱 — 扩展板块数据配置（学术热点 / 后续优化进阶 / 面经 / 项目 / 秋招）
+ * 具身智能图谱 — 扩展板块数据配置（专项进阶 / 好文解读 / 面经 / 项目 / 秋招）
  * =========================================================================
  * 所有 `relatedNodes` 均与 `js/roadmap-data.js`（27 站 · 纯粹具身大脑 3 大正交支柱）同步。
- * RL 与 HG-DAgger 等交互式优化进阶方法统一收归 `papers.html`，不干扰大脑主星图。
+ * RL、DAgger、RTC 与训练推理加速收归独立的 `topics.html`（专项进阶），不扰大脑主星图。
  */
+
+export const TOPIC_MODULES = [
+  {
+    id: "topic-rl",
+    code: "01 / RL",
+    shortLabel: "强化学习",
+    title: "强化学习后训练",
+    subtitle: "突破纯模仿学习（BC）上限：离线/在线真机 RL 与价值建模。",
+    relatedNodes: ["m4", "m8", "af2"],
+    checkpoints: [
+      {
+        id: "tp-rl-1",
+        label: "真机在线 RL 与人类接管：HIL-SERL / PA-RL / ConRFT",
+        ref: "arXiv:2410.21845",
+        url: "https://arxiv.org/abs/2410.21845",
+      },
+      {
+        id: "tp-rl-2",
+        label: "VLA 后训练微调：iRe-VLA / SimpleVLA-RL / PPO vs GRPO 实证",
+        ref: "arXiv:2509.09674",
+        url: "https://arxiv.org/abs/2509.09674",
+      },
+      {
+        id: "tp-rl-3",
+        label: "价值引导与奖励设计：π*0.6 (RECAP) / VLAC / Eureka",
+        ref: "arXiv:2511.14759",
+        url: "https://arxiv.org/abs/2511.14759",
+      },
+    ],
+  },
+  {
+    id: "topic-dagger",
+    code: "02 / DAGGER",
+    shortLabel: "DAgger",
+    title: "DAgger 与交互纠偏",
+    subtitle: "在策略访问状态上采样纠偏，正面缓解分布偏移与误差累积。",
+    relatedNodes: ["m4", "m6"],
+    checkpoints: [
+      {
+        id: "tp-dg-1",
+        label: "理解 Covariate Shift 与经典 DAgger 理论框架",
+        ref: "Ross et al., AISTATS 2011",
+        url: "",
+      },
+      {
+        id: "tp-dg-2",
+        label: "人类门控在线纠偏：HG-DAgger 范式与数据回流",
+        ref: "arXiv:1810.02890",
+        url: "https://arxiv.org/abs/1810.02890",
+      },
+      {
+        id: "tp-dg-3",
+        label: "辨析 Action Chunking 与 DAgger 在 O(T²) 误差上的互补性",
+        ref: "对照 M4",
+        url: "",
+      },
+    ],
+  },
+  {
+    id: "topic-rtc",
+    code: "03 / RTC",
+    shortLabel: "RTC 实时控制",
+    title: "实时控制与异步推理",
+    subtitle: "消除动作块边界顿挫、推理空闲等待与「仿真暂停」评测幻觉。",
+    relatedNodes: ["m8", "af1", "rn2"],
+    checkpoints: [
+      {
+        id: "tp-rtc-1",
+        label: "异步块平滑衔接：RTC（冻结重叠段 + inpainting 补全）",
+        ref: "arXiv:2506.07339",
+        url: "https://arxiv.org/abs/2506.07339",
+      },
+      {
+        id: "tp-rtc-2",
+        label: "高速动态反应调度：FASTER（近期单步去噪）",
+        ref: "arXiv:2603.19199",
+        url: "https://arxiv.org/abs/2603.19199",
+      },
+      {
+        id: "tp-rtc-3",
+        label: "墙钟实时评测红线：RoboLive 与 RUABench 动态基准",
+        ref: "arXiv:2612.15093",
+        url: "https://arxiv.org/abs/2612.15093",
+      },
+    ],
+  },
+  {
+    id: "topic-accel",
+    code: "04 / ACCEL",
+    shortLabel: "训练推理加速",
+    title: "训练与推理加速",
+    subtitle: "覆盖轻量基座、动作步数压缩、KV 缓存与 RUA Token 瘦身。",
+    relatedNodes: ["m7", "m8", "bl1", "rn1", "rn2"],
+    checkpoints: [
+      {
+        id: "tp-ac-1",
+        label: "轻量与并行解码：OpenVLA-OFT / SmolVLA / 量化部署",
+        ref: "arXiv:2502.19645",
+        url: "https://arxiv.org/abs/2502.19645",
+      },
+      {
+        id: "tp-ac-2",
+        label: "跳过冗余生成：Block-Wise KV Cache 与 Fast-WAM 推理瘦身",
+        ref: "arXiv:2603.16666",
+        url: "https://arxiv.org/abs/2603.16666",
+      },
+      {
+        id: "tp-ac-3",
+        label: "RUA 低延迟接口：PyRUA-Coder RCR / Lento 1.0 Min ARI",
+        ref: "arXiv:2612.18627",
+        url: "https://arxiv.org/abs/2612.18627",
+      },
+    ],
+  },
+];
 
 export const PATH_GUIDES = [
   {
@@ -82,30 +197,30 @@ export const COMMON_MYTHS = [
 
 export const PAPER_CATEGORIES = [
   { id: "all", label: "全部" },
-  { id: "posttrain", label: "后续优化进阶（HG-DAgger & RL）" },
-  { id: "vla", label: "VLA 前沿" },
-  { id: "wam", label: "WAM 前沿" },
-  { id: "rua", label: "RUA 前沿" },
+  { id: "survey", label: "综述与体系" },
+  { id: "vla", label: "VLA" },
+  { id: "wam", label: "WAM" },
+  { id: "rua", label: "RUA" },
 ];
 
 export const PAPERS_HOTSPOTS = [
   {
-    id: "paper-dagger-rl",
-    date: "进阶专题 · 2018 — 2025",
-    status: "后续进阶",
-    category: "posttrain",
-    title: "突破模仿学习上限：HG-DAgger → HIL-SERL → PA-RL / ConRFT",
-    venue: "arXiv:1810.02890 / 2410.21845 / 2412.06685 / 2502.05450",
-    summary: "不在大脑主星图展开，但它是真实部署必学的优化进阶：通过人类在线接管纠偏（HG-DAgger / HIL-SERL）与策略无关离线-在线 RL（PA-RL / ConRFT），消解 O(T²) 分布偏移。",
-    tags: ["HG-DAgger", "HIL-SERL", "真机 RL"],
-    relatedNodes: ["m4"],
-    url: "",
-    note: "另可延伸：iRe-VLA (2501.16664)、PPO > GRPO 实证 (2505.19789)、SimpleVLA-RL (2509.09674)、VLAC (2509.15937)、π*0.6 / RECAP (2511.14759) 与 Eureka (2310.12931)。",
+    id: "paper-rua-survey",
+    date: "综述 · 2026.12",
+    status: "精选推荐",
+    category: "survey",
+    title: "五万字学习 RUA：从 Computer-Use 到 Robot-Use Agent 全景梳理",
+    venue: "tingdeliu.github.io/RUA-Survey",
+    summary: "沿「起源 → Harness 光谱 → 后训练冷启动 → 实时化 → 评测红线」系统串起 2026 下半年五十余篇 RUA 工作，区分合规榜 45.93 与带星号榜 89.80*。",
+    tags: ["RUA", "综述", "评测红线"],
+    relatedNodes: ["c1", "rn1", "rn2"],
+    url: "https://tingdeliu.github.io/RUA-Survey/",
+    note: "建议搭配普林斯顿 Anirudha Majumdar 讲座一起阅读，厘清「编码智能体 vs VLA / WAM / RL」的边界。",
   },
   {
     id: "paper-vla-pi1",
-    date: "跟踪中 · 2026.12",
-    status: "待填精读",
+    date: "深度对照 · 2026.12",
+    status: "待填解读",
     category: "vla",
     title: "VLA 续作与原生统一流：π1 vs Amazon Ora (ROMA) / FAR-1",
     venue: "PI 技术发布 (2026.12) / Amazon FAR (2026.12)",
@@ -117,29 +232,29 @@ export const PAPERS_HOTSPOTS = [
   },
   {
     id: "paper-wam-seq",
-    date: "跟踪中 · 2026.10 — 11",
-    status: "待填精读",
+    date: "深度对照 · 2026.10 — 11",
+    status: "待填解读",
     category: "wam",
     title: "WAM「少推演、保控制」：VPP2 / Fast-WAM / MotuBrain 2.0 / Phoenix / OpenWAM",
     venue: "2610.10270 / 2603.16666 / 2610.07922 / 2611.24938",
-    summary: "紧扣 WAM 全架构综述（world-action-models.github.io）的三类演进：像素渲染、仅隐空间（含 20B 四流 MotuBrain 2.0 与结构表征 Phoenix）、无视频生成。",
+    summary: "紧扣 WAM 全架构综述的三类演进：像素渲染、仅隐空间（含 20B 四流 MotuBrain 2.0 与结构表征 Phoenix）、无视频生成。",
     tags: ["WAM", "VPP2", "MotuBrain 2.0"],
     relatedNodes: ["bl1", "bl2", "bn1"],
     url: "",
-    note: "另附行业观察样本：Natura-1 / CO01（暂不占主星轨，留作动态观察）。",
+    note: "另附行业观察样本：Natura-1 / CO01（留作动态观察，不占主星轨）。",
   },
   {
-    id: "paper-rua-survey",
-    date: "跟踪中 · 2026.07 — 12",
-    status: "待填精读",
-    category: "rua",
-    title: "RUA 精选精读与评测红线：PyRUA-Coder 1.0 / PEAR / Fast-RUA / Lento / RoboLive",
-    venue: "参考 RUA-Survey & Majumdar 普林斯顿讲座",
-    summary: "整理 2026 下半年 RUA 的冷启动三角、RCR 行级语义推理、Min ARI 接口，以及「仿真暂停」与 RoboDojo 带星号榜（45.93 vs 89.80*）两大评测陷阱。",
-    tags: ["RUA", "PyRUA", "评测红线"],
-    relatedNodes: ["c1", "rn1", "rn2"],
+    id: "paper-dagger-rl",
+    date: "延伸长文 · 2018 — 2025",
+    status: "待填解读",
+    category: "survey",
+    title: "突破模仿学习上限：HG-DAgger → HIL-SERL → PA-RL / ConRFT",
+    venue: "arXiv:1810.02890 / 2410.21845 / 2412.06685 / 2502.05450",
+    summary: "配合「专项进阶」里的 RL 与 DAgger 模块阅读：梳理如何通过人类在线接管与离线-在线 RL 消解 O(T²) 分布偏移。",
+    tags: ["HG-DAgger", "HIL-SERL", "真机 RL"],
+    relatedNodes: ["m4"],
     url: "",
-    note: "可继续跟踪 AW-0 (2610.30136) 三流合一进展与 RoboPAIR 物理越狱安全议题。",
+    note: "延伸文献：iRe-VLA (2501.16664)、PPO > GRPO 实证 (2505.19789)、SimpleVLA-RL (2509.09674)、VLAC (2509.15937)、π*0.6 / RECAP (2511.14759) 与 Eureka (2310.12931)。",
   },
 ];
 

@@ -3994,3 +3994,209 @@ button {
     align-self: center;
   }
 }
+
+/* ============================================================
+   3-Column Learning Triptych & Minimalist Topics Ledger
+   ============================================================ */
+
+.atlas-triptych {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.atlas-triptych .atlas-diptych-item {
+  padding: 36px 32px 32px;
+  min-height: 316px;
+  border-right: 1px solid rgba(16, 17, 17, 0.14);
+}
+
+.atlas-triptych .atlas-diptych-item:first-child {
+  padding-left: 0;
+}
+
+.atlas-triptych .atlas-diptych-item:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+
+.atlas-triptych .atlas-diptych-title {
+  font-size: clamp(23px, 2vw, 28px);
+}
+
+.atlas-triptych .atlas-diptych-art svg {
+  max-width: 320px;
+}
+
+/* Minimalist Editorial Ledger for topics.html */
+.topics-progress-quiet {
+  width: 240px;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+
+.topics-progress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.topics-pct {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+
+.topics-progress-foot {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.topics-ledger {
+  border-top: 1px solid var(--ink-strong);
+  margin-top: 8px;
+}
+
+.topic-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+  gap: 48px;
+  padding: 40px 0;
+  border-bottom: 1px solid rgba(16, 17, 17, 0.14);
+}
+
+.topic-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topic-row-title {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink-strong);
+}
+
+.topic-row-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
+.topic-row-nodes {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topic-body-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(16, 17, 17, 0.1);
+}
+
+.topic-cp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topic-cp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(16, 17, 17, 0.08);
+}
+
+.topic-cp-item:last-child {
+  border-bottom: none;
+}
+
+.topic-cp-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-strong);
+}
+
+.topic-cp-label input[type="checkbox"] {
+  margin-top: 4px;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.topic-cp-item.is-checked .topic-cp-text {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.topic-cp-link,
+.topic-cp-ref {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topic-cp-link {
+  color: var(--accent);
+  border-bottom: 1px solid rgba(200, 75, 36, 0.35);
+  padding-bottom: 1px;
+}
+
+.topic-cp-link:hover {
+  border-bottom-color: var(--accent);
+}
+
+.topic-cp-ref {
+  color: var(--ink-muted);
+}
+
+.topics-next-bar {
+  margin-top: 48px;
+  padding: 28px 0 0;
+  border-top: 1px solid rgba(16, 17, 17, 0.14);
+}
+
+@media (max-width: 960px) {
+  .atlas-triptych {
+    grid-template-columns: 1fr;
+  }
+  .atlas-triptych .atlas-diptych-item,
+  .atlas-triptych .atlas-diptych-item:first-child,
+  .atlas-triptych .atlas-diptych-item:last-child {
+    padding: 32px 0;
+    min-height: 250px;
+    border-right: none;
+    border-bottom: 1px solid rgba(16, 17, 17, 0.14);
+  }
+  .atlas-triptych .atlas-diptych-item:last-child {
+    border-bottom: none;
+  }
+  .topic-row {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 32px 0;
+  }
+  .topics-progress-quiet {
+    width: 100%;
+  }
+}

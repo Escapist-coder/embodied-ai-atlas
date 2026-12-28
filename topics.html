@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>专项进阶 — 具身智能图谱</title>
+  <meta name="description" content="走完具身大脑 3D 演进路线后的横向工程与后训练专项模块：RL、DAgger、RTC 与训练推理加速。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css?v=25" />
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="./index.html" class="brand" aria-label="具身智能图谱 首页">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-en">embodied atlas</span>
+        <span class="brand-zh">具身图谱</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="./index.html">总览</a>
+        <a href="./prerequisites.html">前置知识</a>
+        <a href="./roadmap.html">3D 演进路线</a>
+        <a href="./topics.html" class="is-active">专项进阶</a>
+        <a href="./papers.html">好文解读</a>
+        <a href="./career.html">求职</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="./roadmap.html" class="btn btn-sm btn-primary">3D 演进路线 →</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开导航菜单" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航" hidden>
+      <a href="./index.html">总览</a>
+      <a href="./prerequisites.html">前置知识</a>
+      <a href="./roadmap.html">3D 演进路线</a>
+      <a href="./topics.html">专项进阶</a>
+      <a href="./papers.html">好文解读</a>
+      <a href="./career.html">求职</a>
+    </nav>
+  </header>
+
+  <main class="subpage-main">
+    <section class="section section-paper topics-section">
+      <div class="container">
+        <div class="section-head topics-head">
+          <div class="section-head-left">
+            <div class="chapter-tag">
+              <span class="sq-dot" aria-hidden="true"></span>
+              <span>TOPICS / 专项进阶</span>
+            </div>
+            <h1 class="section-title">专项进阶</h1>
+            <p class="section-desc">
+              跨 VLA / WAM / RUA 通用的后训练、实时控制与系统加速模块，建议走完 3D 主线后按需选修。
+            </p>
+          </div>
+
+          <div class="topics-progress-quiet">
+            <div class="topics-progress-top">
+              <span class="mono-label">PROGRESS</span>
+              <span class="topics-pct" id="topicsPct">0%</span>
+            </div>
+            <div class="hairline-progress">
+              <div class="hairline-progress-fill" id="topicsProgressFill"></div>
+            </div>
+            <div class="topics-progress-foot">
+              <span id="topicsStatusText">已完成 0 / 12 项</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-toolbar">
+          <div class="filter-bar" id="topicFilterBar" role="tablist" aria-label="筛选专项模块"></div>
+          <span class="mono-label" id="topicCountHint">4 个模块</span>
+        </div>
+
+        <div class="topics-ledger" id="topicsGrid"></div>
+
+        <div class="prereq-next-bar topics-next-bar">
+          <div>
+            <span class="mono-label">NEXT</span>
+            <p>模块主干与专项技能建立后，可切入「好文解读」或整理「求职」内容。</p>
+          </div>
+          <div class="prereq-next-actions">
+            <a href="./roadmap.html" class="btn btn-ghost">← 3D 演进路线</a>
+            <a href="./papers.html" class="btn btn-primary">好文解读 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/topics.js?v=25"></script>
+</body>
+</html>

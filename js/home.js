@@ -1,8 +1,9 @@
-import { initHeroCanvas } from "./canvas.js?v=24";
-import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=24";
-import { loadState } from "./store.js?v=24";
-import { createMap2D } from "./map2d.js?v=24";
-import { initSharedShell } from "./ui-shell.js?v=24";
+import { initHeroCanvas } from "./canvas.js?v=25";
+import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=25";
+import { TOPIC_MODULES } from "./site-modules-data.js?v=25";
+import { loadState } from "./store.js?v=25";
+import { createMap2D } from "./map2d.js?v=25";
+import { initSharedShell } from "./ui-shell.js?v=25";
 
 initSharedShell({ scrollHeader: true });
 
@@ -42,6 +43,11 @@ const visitedCount = Object.keys(state.visitedNodes || {}).length;
 const learnedCount = Object.keys(state.learnedNodes || {}).length;
 const totalPrereq = PREREQ_SLOTS.reduce((acc, m) => acc + m.checkpoints.length, 0);
 const donePrereq = Object.keys(state.prereqChecked || {}).length;
+const totalTopics = TOPIC_MODULES.reduce((acc, m) => acc + m.checkpoints.length, 0);
+const doneTopics = TOPIC_MODULES.reduce(
+  (acc, m) => acc + m.checkpoints.filter((c) => state.topicsChecked?.[c.id]).length,
+  0
+);
 
 const setText = (id, text) => {
   const node = document.getElementById(id);
@@ -51,6 +57,7 @@ const setText = (id, text) => {
 setText("headerProgressText", `${visitedCount} / ${totalNodes}`);
 setText("portalPrereqStatus", `${donePrereq} / ${totalPrereq}`);
 setText("portalRoadStatus", `${visitedCount} / ${totalNodes}`);
+setText("portalTopicsStatus", `${doneTopics} / ${totalTopics}`);
 setText(
   "homeMapStatus",
   learnedCount > 0
