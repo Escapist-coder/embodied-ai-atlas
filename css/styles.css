@@ -4246,6 +4246,42 @@ button {
   }
 }
 
+/* 04 Community / Feedback closing band on homepage */
+.atlas-community-section {
+  padding: 96px 0 104px;
+}
+
+.atlas-community-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+
+.atlas-community-sub {
+  margin: 14px 0 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.atlas-community-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 680px) {
+  .atlas-community-section {
+    padding: 72px 0 80px;
+  }
+  .atlas-community-row {
+    align-items: flex-start;
+  }
+}
+
 /* ============================================================
    3-Column Learning Triptych & Minimalist Topics Ledger
    ============================================================ */

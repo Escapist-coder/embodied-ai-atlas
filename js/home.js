@@ -1,10 +1,10 @@
-import { initHeroCanvas } from "./canvas.js?v=27";
-import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=27";
-import { TOPIC_MODULES } from "./site-modules-data.js?v=27";
-import { loadState } from "./store.js?v=27";
-import { createMap2D } from "./map2d.js?v=27";
-import { initSharedShell } from "./ui-shell.js?v=27";
-import { initScrollReveal } from "./scroll-reveal.js?v=27";
+import { initHeroCanvas } from "./canvas.js?v=28";
+import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=28";
+import { TOPIC_MODULES } from "./site-modules-data.js?v=28";
+import { loadState } from "./store.js?v=28";
+import { createMap2D } from "./map2d.js?v=28";
+import { initSharedShell } from "./ui-shell.js?v=28";
+import { initScrollReveal } from "./scroll-reveal.js?v=28";
 
 initSharedShell({ scrollHeader: true });
 initScrollReveal();
