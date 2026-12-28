@@ -4,7 +4,7 @@ import {
   BRANCH_PALETTE,
   getBranchById,
   getNodeById,
-} from "./roadmap-data.js?v=26";
+} from "./roadmap-data.js?v=27";
 import {
   loadState,
   saveState,
@@ -13,11 +13,11 @@ import {
   exportStateJson,
   importStateJson,
   resetState,
-} from "./store.js?v=26";
-import { createMap2D } from "./map2d.js?v=26";
-import { createRoad3D } from "./road3d.js?v=26";
-import { renderMarkdown } from "./markdown.js?v=26";
-import { createSpaceAudio } from "./audio.js?v=26";
+} from "./store.js?v=27";
+import { createMap2D } from "./map2d.js?v=27";
+import { createRoad3D } from "./road3d.js?v=27";
+import { renderMarkdown } from "./markdown.js?v=27";
+import { createSpaceAudio } from "./audio.js?v=27";
 
 let state = loadState();
 let openNodeId = null;

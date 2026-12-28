@@ -1,7 +1,7 @@
-import { TOPIC_MODULES } from "./site-modules-data.js?v=26";
-import { loadState, saveState, bumpActivity } from "./store.js?v=26";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=26";
-import { initScrollReveal } from "./scroll-reveal.js?v=26";
+import { TOPIC_MODULES } from "./site-modules-data.js?v=27";
+import { loadState, saveState, bumpActivity } from "./store.js?v=27";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=27";
+import { initScrollReveal } from "./scroll-reveal.js?v=27";
 
 initSharedShell();
 

@@ -9,7 +9,7 @@
 
 - **GitHub 公开仓库**：`https://github.com/Escapist-coder/embodied-ai-atlas`
 - **GitHub Pages**：`https://escapist-coder.github.io/embodied-ai-atlas/`
-  - 首页 `index.html` · 前置知识 `prerequisites.html` · 3D 演进路线 `roadmap.html` · 专项进阶（RL / DAgger / RTC / 训练推理加速）`topics.html` · 好文解读 `papers.html` · 求职 `career.html`（当前统一 **`?v=26`**）
+  - 首页 `index.html` · 前置知识 `prerequisites.html` · 3D 演进路线 `roadmap.html` · 专项进阶（RL / DAgger / RTC / 训练推理加速）`topics.html` · 好文解读 `papers.html` · 求职 `career.html`（当前统一 **`?v=27`**）
 - **参考资料体系**：
   - Anirudha Majumdar（Princeton / Google DeepMind）《从 VLA 学到 RUA》讲座
   - Anirudh Srinivasan《From VLMs to VLAs》（`srini-anirudh.github.io/blogs/from-vlms-to-vlas/`）
