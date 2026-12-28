@@ -1,4 +1,4 @@
-import { SITE_CONFIG, getNodeById } from "./roadmap-data.js?v=25";
+import { SITE_CONFIG, getNodeById } from "./roadmap-data.js?v=26";
 
 export function escapeHtml(raw) {
   return String(raw ?? "")

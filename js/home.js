@@ -1,11 +1,13 @@
-import { initHeroCanvas } from "./canvas.js?v=25";
-import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=25";
-import { TOPIC_MODULES } from "./site-modules-data.js?v=25";
-import { loadState } from "./store.js?v=25";
-import { createMap2D } from "./map2d.js?v=25";
-import { initSharedShell } from "./ui-shell.js?v=25";
+import { initHeroCanvas } from "./canvas.js?v=26";
+import { HERO_VERBS, NODES, PREREQ_SLOTS, getNodeById } from "./roadmap-data.js?v=26";
+import { TOPIC_MODULES } from "./site-modules-data.js?v=26";
+import { loadState } from "./store.js?v=26";
+import { createMap2D } from "./map2d.js?v=26";
+import { initSharedShell } from "./ui-shell.js?v=26";
+import { initScrollReveal } from "./scroll-reveal.js?v=26";
 
 initSharedShell({ scrollHeader: true });
+initScrollReveal();
 
 // Point-cloud manifold wave
 const heroCanvas = document.getElementById("heroCanvas");

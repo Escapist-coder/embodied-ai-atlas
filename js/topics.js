@@ -1,6 +1,7 @@
-import { TOPIC_MODULES } from "./site-modules-data.js?v=25";
-import { loadState, saveState, bumpActivity } from "./store.js?v=25";
-import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=25";
+import { TOPIC_MODULES } from "./site-modules-data.js?v=26";
+import { loadState, saveState, bumpActivity } from "./store.js?v=26";
+import { escapeHtml, initSharedShell, renderNodeChips } from "./ui-shell.js?v=26";
+import { initScrollReveal } from "./scroll-reveal.js?v=26";
 
 initSharedShell();
 
@@ -48,12 +49,12 @@ function renderFilters() {
     btn.addEventListener("click", () => {
       activeFilter = btn.dataset.topicFilter;
       renderFilters();
-      renderModules();
+      renderModules(true);
     });
   });
 }
 
-function renderModules() {
+function renderModules(instant = false) {
   const items =
     activeFilter === "all"
       ? TOPIC_MODULES
@@ -86,7 +87,7 @@ function renderModules() {
         .join("");
 
       return `
-        <article id="${escapeHtml(mod.id)}" class="topic-row">
+        <article id="${escapeHtml(mod.id)}" class="topic-row${instant ? " is-revealed" : ""}" data-reveal="up">
           <div class="topic-row-meta">
             <span class="atlas-index">${escapeHtml(mod.code)}</span>
             <h2 class="topic-row-title">${escapeHtml(mod.title)}</h2>
@@ -119,7 +120,7 @@ function renderModules() {
         saveState(state);
       }
       syncProgress();
-      renderModules();
+      renderModules(true);
     });
   });
 }
@@ -127,3 +128,4 @@ function renderModules() {
 syncProgress();
 renderFilters();
 renderModules();
+initScrollReveal();

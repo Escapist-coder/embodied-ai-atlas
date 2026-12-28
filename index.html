@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./css/styles.css?v=25" />
+  <link rel="stylesheet" href="./css/styles.css?v=26" />
 </head>
 <body class="atlas-home">
   <header class="site-header" id="siteHeader">
@@ -65,7 +65,7 @@
 
   <main>
     <!-- 01 COVER HERO -->
-    <section class="hero atlas-hero" id="intro">
+    <section class="hero atlas-hero" id="intro" data-scroll-scrub="hero">
       <canvas class="hero-field" id="heroCanvas" aria-hidden="true"></canvas>
 
       <div class="hero-inner container">
@@ -115,7 +115,7 @@
     <!-- 02 PANORAMA 2D MAP (Frameless on open paper) -->
     <section class="atlas-section atlas-paper" id="overview-map">
       <div class="container">
-        <div class="atlas-section-head">
+        <div class="atlas-section-head" data-reveal="up">
           <div>
             <span class="atlas-kicker">01 / PANORAMA</span>
             <h2 class="atlas-heading">演进全景</h2>
@@ -127,161 +127,146 @@
           </div>
         </div>
 
-        <div class="atlas-map-stage">
+        <div class="atlas-map-stage" data-scroll-scrub="stage">
           <div class="portal-map-wrap" id="homeMap2d"></div>
         </div>
 
-        <div class="atlas-map-meta">
+        <div class="atlas-map-meta" data-reveal="up" data-reveal-delay="1">
           <span class="mono-label" id="homeMapStatus">1 / 27 节点</span>
           <a href="./roadmap.html" class="atlas-inline-link">打开全屏 3D →</a>
         </div>
       </div>
     </section>
 
-    <!-- 03 LEARNING PATH (Symmetrical 3-column architectural triptych) -->
-    <section class="atlas-section atlas-soft" id="core-entries">
+    <!-- 03 LEARNING PATH (Borderless open-air Apple-editorial columns) -->
+    <section class="atlas-section atlas-soft atlas-learning-section" id="core-entries">
       <div class="container">
-        <div class="atlas-section-head">
+        <div class="atlas-section-head" data-reveal="up">
           <div>
             <span class="atlas-kicker">02 / LEARNING</span>
             <h2 class="atlas-heading">学习主线</h2>
           </div>
         </div>
 
-        <div class="atlas-diptych atlas-triptych">
-          <a href="./prerequisites.html" class="atlas-diptych-item">
-            <div class="atlas-diptych-top">
+        <div class="atlas-open-triptych">
+          <a href="./prerequisites.html" class="atlas-open-item" data-reveal="up" data-reveal-delay="1">
+            <div class="atlas-open-top">
               <span class="atlas-index">01</span>
               <span class="atlas-metric" id="portalPrereqStatus">0 / 8</span>
             </div>
-            <div class="atlas-diptych-body">
-              <h3 class="atlas-diptych-title">前置知识</h3>
-              <p class="atlas-diptych-sub">基础清单与本地打卡</p>
-            </div>
-            <div class="atlas-diptych-art" aria-hidden="true">
-              <svg viewBox="0 0 320 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="4" y="18" width="58" height="36" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.72"/>
-                <rect x="82" y="18" width="58" height="36" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.34" stroke-dasharray="3 3"/>
-                <rect x="160" y="18" width="58" height="36" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.34" stroke-dasharray="3 3"/>
-                <rect x="238" y="18" width="58" height="36" stroke="#C84B24" stroke-width="1.1"/>
-                <path d="M62 36H82M140 36H160M218 36H238" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.3"/>
-                <circle cx="33" cy="36" r="2.8" fill="currentColor"/>
-                <circle cx="111" cy="36" r="2.8" stroke="currentColor" stroke-opacity="0.45"/>
-                <circle cx="189" cy="36" r="2.8" stroke="currentColor" stroke-opacity="0.45"/>
-                <path d="M262 36L266.5 40.5L274 31.5" stroke="#C84B24" stroke-width="1.35"/>
+            <div class="atlas-open-art" aria-hidden="true">
+              <svg viewBox="0 0 320 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="24" width="58" height="36" rx="4" fill="#EAEAE6"/>
+                <rect x="82" y="24" width="58" height="36" rx="4" fill="#F0F0EC"/>
+                <rect x="160" y="24" width="58" height="36" rx="4" fill="#F0F0EC"/>
+                <rect x="238" y="24" width="58" height="36" rx="4" fill="#101111"/>
+                <path d="M62 42H82M140 42H160M218 42H238" stroke="#101111" stroke-width="0.9" stroke-opacity="0.18"/>
+                <circle cx="33" cy="42" r="3" fill="#101111"/>
+                <circle cx="111" cy="42" r="3" fill="#101111" fill-opacity="0.22"/>
+                <circle cx="189" cy="42" r="3" fill="#101111" fill-opacity="0.22"/>
+                <path d="M261 42L265.5 46.5L274 37.5" stroke="#E06238" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <div class="atlas-diptych-foot">
-              <span>进入清单</span>
-              <span class="atlas-arrow" aria-hidden="true">→</span>
-            </div>
+            <h3 class="atlas-open-title">前置知识</h3>
+            <p class="atlas-open-sub">基础清单与本地打卡</p>
+            <span class="atlas-open-cta">进入清单 <span class="atlas-arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a href="./roadmap.html" class="atlas-diptych-item is-featured">
-            <div class="atlas-diptych-top">
+          <a href="./roadmap.html" class="atlas-open-item is-featured" data-reveal="up" data-reveal-delay="2">
+            <div class="atlas-open-top">
               <span class="atlas-index">02</span>
               <span class="atlas-metric is-accent" id="portalRoadStatus">1 / 27</span>
             </div>
-            <div class="atlas-diptych-body">
-              <h3 class="atlas-diptych-title">3D 演进路线</h3>
-              <p class="atlas-diptych-sub">具身大脑星轨与论文笔记</p>
-            </div>
-            <div class="atlas-diptych-art" aria-hidden="true">
-              <svg viewBox="0 0 320 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M4,36 C40,18 76,54 114,36" stroke="#1E2228" stroke-width="1.4"/>
-                <path d="M114,36 C138,34 152,12 180,12" stroke="#B84722" stroke-width="1.1"/>
-                <path d="M180,12 C208,10 226,6 282,6" stroke="#B84722" stroke-width="0.95"/>
-                <path d="M180,12 C208,14 226,19 282,19" stroke="#A86614" stroke-width="0.95"/>
-                <path d="M114,36 C140,36 156,36 180,36" stroke="#1B6E7A" stroke-width="1.1"/>
-                <path d="M180,36 C208,34 226,28 282,28" stroke="#185E8A" stroke-width="0.95"/>
-                <path d="M180,36 C208,36 226,36 282,36" stroke="#1B7564" stroke-width="0.95"/>
-                <path d="M180,36 C208,38 226,44 282,44" stroke="#2A7A52" stroke-width="0.95"/>
-                <path d="M114,36 C138,38 152,60 180,60" stroke="#445494" stroke-width="1.1"/>
-                <path d="M180,60 C208,58 226,53 282,53" stroke="#345C9E" stroke-width="0.95"/>
-                <path d="M180,60 C208,60 226,60 282,60" stroke="#5448A2" stroke-width="0.95"/>
-                <path d="M180,60 C208,62 226,67 282,67" stroke="#7A3AA8" stroke-width="0.95"/>
-                <path d="M282,19 C296,19 300,36 308,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
-                <path d="M282,36 C296,36 300,36 308,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
-                <path d="M282,67 C296,67 300,36 308,36" stroke="#8A6512" stroke-width="0.8" stroke-dasharray="2 2"/>
-                <circle cx="22" cy="31" r="2.5" fill="#1E2228"/>
-                <circle cx="70" cy="40" r="2.5" fill="#1E2228"/>
-                <circle cx="114" cy="36" r="3.8" fill="#FFFFFF" stroke="#B84722" stroke-width="1.5"/>
-                <circle cx="180" cy="12" r="2.4" fill="#FFFFFF" stroke="#B84722" stroke-width="1.15"/>
-                <circle cx="180" cy="36" r="2.4" fill="#FFFFFF" stroke="#1B6E7A" stroke-width="1.15"/>
-                <circle cx="180" cy="60" r="2.4" fill="#FFFFFF" stroke="#445494" stroke-width="1.15"/>
-                <polygon points="308,32 312,36 308,40 304,36" fill="#FFFDF5" stroke="#8A6512" stroke-width="1.05"/>
+            <div class="atlas-open-art" aria-hidden="true">
+              <svg viewBox="0 0 320 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4,42 C40,22 76,62 114,42" stroke="#1E2228" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M114,42 C138,40 152,16 180,16" stroke="#B84722" stroke-width="1.2"/>
+                <path d="M180,16 C208,14 226,10 282,10" stroke="#B84722" stroke-width="1.05"/>
+                <path d="M180,16 C208,18 226,23 282,23" stroke="#A86614" stroke-width="1.05"/>
+                <path d="M114,42 C140,42 156,42 180,42" stroke="#1B6E7A" stroke-width="1.2"/>
+                <path d="M180,42 C208,40 226,34 282,34" stroke="#185E8A" stroke-width="1.05"/>
+                <path d="M180,42 C208,42 226,42 282,42" stroke="#1B7564" stroke-width="1.05"/>
+                <path d="M180,42 C208,44 226,50 282,50" stroke="#2A7A52" stroke-width="1.05"/>
+                <path d="M114,42 C138,44 152,68 180,68" stroke="#445494" stroke-width="1.2"/>
+                <path d="M180,68 C208,66 226,60 282,60" stroke="#345C9E" stroke-width="1.05"/>
+                <path d="M180,68 C208,68 226,68 282,68" stroke="#5448A2" stroke-width="1.05"/>
+                <path d="M180,68 C208,70 226,74 282,74" stroke="#7A3AA8" stroke-width="1.05"/>
+                <path d="M282,23 C296,23 300,42 308,42" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <path d="M282,42 C296,42 300,42 308,42" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <path d="M282,74 C296,74 300,42 308,42" stroke="#8A6512" stroke-width="0.9" stroke-dasharray="2 2"/>
+                <circle cx="22" cy="36" r="2.8" fill="#1E2228"/>
+                <circle cx="70" cy="46" r="2.8" fill="#1E2228"/>
+                <circle cx="114" cy="42" r="4.2" fill="#F5F5F3" stroke="#B84722" stroke-width="1.8"/>
+                <circle cx="180" cy="16" r="2.6" fill="#F5F5F3" stroke="#B84722" stroke-width="1.25"/>
+                <circle cx="180" cy="42" r="2.6" fill="#F5F5F3" stroke="#1B6E7A" stroke-width="1.25"/>
+                <circle cx="180" cy="68" r="2.6" fill="#F5F5F3" stroke="#445494" stroke-width="1.25"/>
+                <polygon points="308,37.5 312.5,42 308,46.5 303.5,42" fill="#FFFDF5" stroke="#8A6512" stroke-width="1.1"/>
               </svg>
             </div>
-            <div class="atlas-diptych-foot">
-              <span id="portalRoadCta">开始漫游</span>
-              <span class="atlas-arrow" aria-hidden="true">→</span>
-            </div>
+            <h3 class="atlas-open-title">3D 演进路线</h3>
+            <p class="atlas-open-sub">具身大脑星轨与论文笔记</p>
+            <span class="atlas-open-cta"><span id="portalRoadCta">开始漫游</span> <span class="atlas-arrow" aria-hidden="true">→</span></span>
           </a>
 
-          <a href="./topics.html" class="atlas-diptych-item">
-            <div class="atlas-diptych-top">
+          <a href="./topics.html" class="atlas-open-item" data-reveal="up" data-reveal-delay="3">
+            <div class="atlas-open-top">
               <span class="atlas-index">03</span>
               <span class="atlas-metric" id="portalTopicsStatus">0 / 12</span>
             </div>
-            <div class="atlas-diptych-body">
-              <h3 class="atlas-diptych-title">专项进阶</h3>
-              <p class="atlas-diptych-sub">RL · DAgger · RTC · 加速</p>
-            </div>
-            <div class="atlas-diptych-art" aria-hidden="true">
-              <svg viewBox="0 0 320 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="4" y1="15" x2="296" y2="15" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.22"/>
-                <line x1="4" y1="29" x2="296" y2="29" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.22"/>
-                <line x1="4" y1="43" x2="296" y2="43" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.22"/>
-                <line x1="4" y1="57" x2="296" y2="57" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.22"/>
-                <line x1="4" y1="15" x2="188" y2="15" stroke="currentColor" stroke-width="1.5"/>
-                <line x1="4" y1="29" x2="132" y2="29" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.72"/>
-                <line x1="4" y1="43" x2="236" y2="43" stroke="#C84B24" stroke-width="1.6"/>
-                <line x1="4" y1="57" x2="164" y2="57" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.56"/>
-                <circle cx="188" cy="15" r="2.8" fill="currentColor"/>
-                <circle cx="132" cy="29" r="2.6" fill="currentColor" fill-opacity="0.72"/>
-                <circle cx="236" cy="43" r="3" fill="#C84B24"/>
-                <circle cx="164" cy="57" r="2.6" fill="currentColor" fill-opacity="0.56"/>
+            <div class="atlas-open-art" aria-hidden="true">
+              <svg viewBox="0 0 320 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="4" y1="18" x2="296" y2="18" stroke="#101111" stroke-width="1.1" stroke-opacity="0.1" stroke-linecap="round"/>
+                <line x1="4" y1="34" x2="296" y2="34" stroke="#101111" stroke-width="1.1" stroke-opacity="0.1" stroke-linecap="round"/>
+                <line x1="4" y1="50" x2="296" y2="50" stroke="#101111" stroke-width="1.1" stroke-opacity="0.1" stroke-linecap="round"/>
+                <line x1="4" y1="66" x2="296" y2="66" stroke="#101111" stroke-width="1.1" stroke-opacity="0.1" stroke-linecap="round"/>
+                <line x1="4" y1="18" x2="188" y2="18" stroke="#101111" stroke-width="2" stroke-linecap="round"/>
+                <line x1="4" y1="34" x2="132" y2="34" stroke="#101111" stroke-width="2" stroke-opacity="0.62" stroke-linecap="round"/>
+                <line x1="4" y1="50" x2="242" y2="50" stroke="#C84B24" stroke-width="2.1" stroke-linecap="round"/>
+                <line x1="4" y1="66" x2="164" y2="66" stroke="#101111" stroke-width="2" stroke-opacity="0.46" stroke-linecap="round"/>
+                <circle cx="188" cy="18" r="3.4" fill="#101111"/>
+                <circle cx="132" cy="34" r="3.2" fill="#101111" fill-opacity="0.62"/>
+                <circle cx="242" cy="50" r="3.6" fill="#C84B24"/>
+                <circle cx="164" cy="66" r="3.2" fill="#101111" fill-opacity="0.46"/>
               </svg>
             </div>
-            <div class="atlas-diptych-foot">
-              <span>进入模块</span>
-              <span class="atlas-arrow" aria-hidden="true">→</span>
-            </div>
+            <h3 class="atlas-open-title">专项进阶</h3>
+            <p class="atlas-open-sub">RL · DAgger · RTC · 加速</p>
+            <span class="atlas-open-cta">进入模块 <span class="atlas-arrow" aria-hidden="true">→</span></span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- 04 EXTENSION INDEX (Swiss minimal — title only) -->
+    <!-- 04 EXTENSION INDEX (Borderless tonal tiles — title only) -->
     <section class="atlas-section atlas-paper atlas-index-section" id="advanced-modules">
       <div class="container">
-        <div class="atlas-section-head">
+        <div class="atlas-section-head" data-reveal="up">
           <div>
             <span class="atlas-kicker">03 / ARCHIVE</span>
             <h2 class="atlas-heading">延伸模块</h2>
           </div>
         </div>
 
-        <div class="atlas-index-grid">
-          <a href="./papers.html" class="atlas-index-tile">
+        <div class="atlas-index-grid is-borderless">
+          <a href="./papers.html" class="atlas-index-tile" data-reveal="up" data-reveal-delay="1">
             <span class="atlas-index-num">01 / READINGS</span>
             <span class="atlas-index-title">好文解读</span>
             <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#interview" class="atlas-index-tile">
+          <a href="./career.html#interview" class="atlas-index-tile" data-reveal="up" data-reveal-delay="2">
             <span class="atlas-index-num">02 / INTERVIEW</span>
             <span class="atlas-index-title">面经</span>
             <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#projects" class="atlas-index-tile">
+          <a href="./career.html#projects" class="atlas-index-tile" data-reveal="up" data-reveal-delay="3">
             <span class="atlas-index-num">03 / PROJECTS</span>
             <span class="atlas-index-title">项目推荐</span>
             <span class="atlas-index-arrow" aria-hidden="true">→</span>
           </a>
 
-          <a href="./career.html#autumn" class="atlas-index-tile">
+          <a href="./career.html#autumn" class="atlas-index-tile" data-reveal="up" data-reveal-delay="4">
             <span class="atlas-index-num">04 / CAREER</span>
             <span class="atlas-index-title">秋招清单</span>
             <span class="atlas-index-arrow" aria-hidden="true">→</span>
@@ -327,6 +312,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./js/home.js?v=25"></script>
+  <script type="module" src="./js/home.js?v=26"></script>
 </body>
 </html>

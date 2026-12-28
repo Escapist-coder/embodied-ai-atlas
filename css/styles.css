@@ -3591,8 +3591,6 @@ button {
 
 .atlas-soft {
   background: var(--paper-soft);
-  border-top: 1px solid rgba(16, 17, 17, 0.08);
-  border-bottom: 1px solid rgba(16, 17, 17, 0.08);
 }
 
 .atlas-section-head {
@@ -3622,12 +3620,12 @@ button {
   color: var(--ink-strong);
 }
 
-/* 01 Panorama Map — frameless between hairlines */
+/* 01 Panorama Map — completely frameless floating on pure paper */
 .atlas-map-stage {
-  border-top: 1px solid rgba(16, 17, 17, 0.14);
-  border-bottom: 1px solid rgba(16, 17, 17, 0.14);
-  padding: 28px 0 20px;
+  border: none;
+  padding: 20px 0 12px;
   background: transparent;
+  will-change: transform, opacity;
 }
 
 .atlas-map-meta {
@@ -3992,6 +3990,181 @@ button {
   }
   .atlas-index-arrow {
     align-self: center;
+  }
+}
+
+/* ============================================================
+   Borderless Apple-Editorial Learning Row & Scroll Reveal
+   ============================================================ */
+
+.atlas-hero {
+  border-bottom: none;
+  overflow: hidden;
+}
+
+.atlas-hero .hero-inner,
+.atlas-hero .hero-field {
+  will-change: transform, opacity;
+}
+
+.atlas-hero-foot {
+  border-top: none;
+}
+
+.atlas-learning-section {
+  padding: 120px 0 128px;
+}
+
+.atlas-open-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px;
+}
+
+.atlas-open-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 16px;
+  border: none;
+  background: transparent;
+  color: var(--ink-strong);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atlas-open-item:hover {
+  transform: translate3d(0, -6px, 0);
+}
+
+.atlas-open-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.atlas-open-art {
+  margin-bottom: 30px;
+  padding: 26px 0;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atlas-open-item:hover .atlas-open-art {
+  transform: scale(1.03);
+}
+
+.atlas-open-art svg {
+  width: 100%;
+  max-width: 320px;
+  height: 84px;
+  display: block;
+}
+
+.atlas-open-title {
+  margin: 0 0 10px;
+  font-size: clamp(25px, 2.2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.18;
+  transition: color 0.25s ease;
+}
+
+.atlas-open-item:hover .atlas-open-title {
+  color: var(--accent);
+}
+
+.atlas-open-sub {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.atlas-open-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-strong);
+  transition: color 0.25s ease, gap 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atlas-open-item:hover .atlas-open-cta {
+  color: var(--accent);
+  gap: 10px;
+}
+
+/* Soft frameless tonal tiles for 03 / ARCHIVE */
+.atlas-index-grid.is-borderless {
+  border: none;
+  gap: 18px;
+}
+
+.atlas-index-grid.is-borderless .atlas-index-tile {
+  border: none;
+  border-radius: 14px;
+  background: var(--paper-soft);
+  min-height: 212px;
+  padding: 28px 28px 26px;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atlas-index-grid.is-borderless .atlas-index-tile:hover {
+  background: var(--ink-strong);
+  color: #fcfcfc;
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Apple-style Scroll Reveal Choreography (only hidden once JS marks .reveal-ready) */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.985);
+  transition:
+    opacity 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.reveal-ready [data-reveal][data-reveal-delay="1"] {
+  transition-delay: 0.08s;
+}
+
+.reveal-ready [data-reveal][data-reveal-delay="2"] {
+  transition-delay: 0.17s;
+}
+
+.reveal-ready [data-reveal][data-reveal-delay="3"] {
+  transition-delay: 0.26s;
+}
+
+.reveal-ready [data-reveal][data-reveal-delay="4"] {
+  transition-delay: 0.35s;
+}
+
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (max-width: 960px) {
+  .atlas-open-triptych {
+    grid-template-columns: 1fr;
+    gap: 52px;
+  }
+  .atlas-learning-section {
+    padding: 84px 0 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
